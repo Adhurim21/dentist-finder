@@ -16,7 +16,7 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
 
     boolean existsByEmail(String email);
 
-    Optional<Patient> findByPhone(String phone);
+    List<Patient> findByPhone(String phone);
 
-    List<Patient> findByInsuranceProvider_Id(Long insuranceProviderId);
+    List<Patient> findByInsurancePlan_Id(Long insurancePlanId);
 }

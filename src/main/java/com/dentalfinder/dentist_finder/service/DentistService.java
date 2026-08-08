@@ -21,9 +21,21 @@ public class DentistService {
         }
         return dentistRepository.save(newDentist);
     }
+
+    public Dentist login(String email, String password) {
+        Dentist dentist = dentistRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
+        return dentist;
+    }
+
+    public Dentist getDentistById(Long id){
+        return dentistRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Dentist not found"));
+    }
+
     public List<Dentist> searchByFirstName(String firstName){
         return dentistRepository.findByFirstNameContainingIgnoreCase(firstName);
-    }e
+    }
 
     public List<Dentist> searchByLastName(String lastName){
         return dentistRepository.findByLastNameContainingIgnoreCase(lastName);
@@ -40,6 +52,6 @@ public class DentistService {
         return dentistRepository.findByAcceptedInsurancePlans_Id(insurancePlanId);
     }
     public List<Dentist>searchBySpeciality(String specialty){
-        return dentistRepository.findBySpecialty(specialty);
+        return dentistRepository.findBySpecialtiesContainingIgnoreCase(specialty);
     }
 }

@@ -9,4 +9,7 @@ import java.util.Optional;
 public interface InsuranceProviderRepository extends JpaRepository<InsuranceProvider, Long> {
 
     List<InsuranceProvider>findByNameContainingIgnoreCase(String name);
+
+    boolean existsByName(String name);
+
 }

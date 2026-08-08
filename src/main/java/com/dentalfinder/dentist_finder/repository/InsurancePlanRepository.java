@@ -9,8 +9,7 @@ import java.util.List;
 public interface InsurancePlanRepository extends JpaRepository<InsurancePlan, Long> {
 
 
-    List<InsurancePlan> findPlansOfferByProvider(Long providerId);
-
+    List<InsurancePlan> findByInsuranceProvider_Id(Long providerId);
 
 }
 

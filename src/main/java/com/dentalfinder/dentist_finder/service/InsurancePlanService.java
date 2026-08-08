@@ -16,6 +16,6 @@ public class InsurancePlanService {
     }
 
     public List<InsurancePlan> findAllInsurancePlansByProvider(Long providerId){
-        return insurancePlanRepository.findPlansOfferByProvider(providerId);
+        return insurancePlanRepository.findByInsuranceProvider_Id(providerId);
     }
 }

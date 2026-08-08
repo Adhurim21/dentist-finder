@@ -17,7 +17,7 @@ public interface DentistRepository extends JpaRepository<Dentist,Long> {
 
     List<Dentist> findByAcceptedInsurancePlans_Id(Long insurancePlanId);
 
-    List<Dentist> findBySpecialty(String specialty);
+    List<Dentist> findBySpecialtiesContainingIgnoreCase(String specialty);
 
     boolean existsByEmail(String email);
 }
