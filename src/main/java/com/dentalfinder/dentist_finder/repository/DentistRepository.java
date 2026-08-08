@@ -19,5 +19,5 @@ public interface DentistRepository extends JpaRepository<Dentist,Long> {
 
     List<Dentist> findBySpecialty(String specialty);
 
-    boolean existByEmail(String email);
+    boolean existsByEmail(String email);
 }

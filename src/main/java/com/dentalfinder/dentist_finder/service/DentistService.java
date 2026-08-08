@@ -16,14 +16,14 @@ public class DentistService {
     }
 
     public Dentist registerDentist(Dentist newDentist) {
-        if (dentistRepository.existByEmail(newDentist.getEmail())) {
+        if (dentistRepository.existsByEmail(newDentist.getEmail())) {
             throw new IllegalArgumentException("Dentist already has an account with this email");
         }
         return dentistRepository.save(newDentist);
     }
     public List<Dentist> searchByFirstName(String firstName){
         return dentistRepository.findByFirstNameContainingIgnoreCase(firstName);
-    }
+    }e
 
     public List<Dentist> searchByLastName(String lastName){
         return dentistRepository.findByLastNameContainingIgnoreCase(lastName);
