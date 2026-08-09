@@ -11,7 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 
-public class PatientDto {
+public class PatientResponseDto {
 
     private Long id;
     private String firstName;
