@@ -6,13 +6,12 @@ import com.dentalfinder.dentist_finder.dto.LogInRequestDto;
 import com.dentalfinder.dentist_finder.model.Dentist;
 import com.dentalfinder.dentist_finder.service.DentistService;
 import org.modelmapper.ModelMapper;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
-@RequestMapping("/DentistController")
+@RequestMapping("/dentists")
 public class DentistController {
 
     private final DentistService dentistService;
@@ -33,5 +32,27 @@ public class DentistController {
     public DentistResponseDTO logIn(@RequestBody LogInRequestDto request){
         Dentist newDentist=dentistService.login(request.getEmail(),request.getPassword());
         return modelMapper.map(newDentist,DentistResponseDTO.class);
+    }
+
+    @GetMapping("/search")
+    public List<DentistResponseDTO>searchByCityDentist(@RequestParam String city ){
+        List<Dentist> dentists=dentistService.searchByCity(city);
+        return dentists.stream()
+                .map(dentist->modelMapper.map(dentist,DentistResponseDTO.class))
+                .toList();
+    }
+    @GetMapping("/search/insurance")
+    public List<DentistResponseDTO>searchByInsurancePlan(@RequestParam Long insurancePlanId){
+        List<Dentist>dentists=dentistService.searchByInsurancePlan(insurancePlanId);
+        return dentists.stream()
+                .map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class))
+                .toList();
+    }
+    @GetMapping("/search/speciality")
+    public List<DentistResponseDTO>searchBySpeciality(@RequestParam String speciality){
+        List<Dentist> dentists=dentistService.searchBySpeciality(speciality);
+        return dentists.stream()
+                .map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class))
+                .toList();
     }
 }

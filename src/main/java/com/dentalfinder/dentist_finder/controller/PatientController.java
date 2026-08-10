@@ -34,6 +34,10 @@ public class PatientController {
     @PostMapping("/logIn")
     public PatientResponseDto logIn(@RequestBody LogInRequestDto request){
         Patient patient=patientService.logInPatient(request.getEmail(),request.getPassword());
-        return modelMapper.map(patient, PatientResponseDto.class);
+        PatientResponseDto dto=modelMapper.map(patient, PatientResponseDto.class);
+        dto.setInsurancePlanName(patient.getInsurancePlan().getName());
+        return dto;
     }
+
+
 }
