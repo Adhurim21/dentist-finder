@@ -38,6 +38,12 @@ public class DentistController {
                 .toList();
     }
 
+    @GetMapping("/{id}")
+    public DentistResponseDTO getDentistById(@PathVariable Long id){
+        Dentist dentist=dentistService.getDentistById(id);
+        return modelMapper.map(dentist, DentistResponseDTO.class);
+    }
+
     @PostMapping("/register")
     public DentistResponseDTO register(@RequestBody  Dentist dentist){
         Dentist newDentist=dentistService.registerDentist(dentist);
@@ -51,7 +57,7 @@ public class DentistController {
     }
 
     @GetMapping("/search/city")
-    public List<DentistResponseDTO>searchByCityDentist(@RequestParam String city ){
+    public List<DentistResponseDTO>searchByCity(@RequestParam String city ){
         List<Dentist> dentists=dentistService.searchByCity(city);
         return dentists.stream()
                 .map(dentist->modelMapper.map(dentist,DentistResponseDTO.class))
@@ -71,7 +77,4 @@ public class DentistController {
                 .map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class))
                 .toList();
     }
-
-
-
 }

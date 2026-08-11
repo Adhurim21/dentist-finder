@@ -47,6 +47,7 @@ public class PatientService {
         return patientRepository.findByPhone(phone);
     }
 
+    //Latter add when appoitment request is made
     public List<Patient>searchByInsurancePlan(Long insurancePlanId){
         return patientRepository.findByInsurancePlan_Id(insurancePlanId);
     }

@@ -23,7 +23,7 @@ public class PatientController {
     }
 
     @GetMapping("/search/firstName")
-    public List<PatientResponseDto>searchByPatientFirstName(@RequestParam String firstName){
+    public List<PatientResponseDto>searchByFirstName(@RequestParam String firstName){
         List<Patient>patients=patientService.searchByFirstName(firstName);
         return patients.stream()
                 .map(patient -> modelMapper.map(patient, PatientResponseDto.class))
@@ -31,7 +31,7 @@ public class PatientController {
     }
 
     @GetMapping("/search/lastName")
-    public List<PatientResponseDto> searchByPatientLastName(@RequestParam String lastName){
+    public List<PatientResponseDto> searchByLastName(@RequestParam String lastName){
         List<Patient> patients=patientService.searchByLastName(lastName);
         return patients.stream()
                 .map(patient -> modelMapper.map(patient, PatientResponseDto.class))
@@ -39,7 +39,7 @@ public class PatientController {
     }
 
     @PostMapping("/register")
-    public PatientResponseDto registerPatient(@RequestBody Patient newPatient){
+    public PatientResponseDto register(@RequestBody Patient newPatient){
         Patient savedPatient=patientService.registerPatient(newPatient);
         PatientResponseDto dto=modelMapper.map(savedPatient, PatientResponseDto.class);
         dto.setInsurancePlanName(savedPatient.getInsurancePlan().getName());
@@ -47,7 +47,7 @@ public class PatientController {
     }
 
     @PostMapping("/logIn")
-    public PatientResponseDto logInPatient(@RequestBody LogInRequestDto request){
+    public PatientResponseDto login(@RequestBody LogInRequestDto request){
         Patient patient=patientService.logInPatient(request.getEmail(),request.getPassword());
         PatientResponseDto dto=modelMapper.map(patient, PatientResponseDto.class);
         dto.setInsurancePlanName(patient.getInsurancePlan().getName());
