@@ -1,5 +1,5 @@
 package com.dentalfinder.dentist_finder.model;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import lombok.*;
@@ -26,7 +26,7 @@ public class Patient {
     private String lastName;
 
     @Column(nullable = false)
-    @JsonIgnore
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     @Column(nullable = false, unique = true)
@@ -41,6 +41,6 @@ public class Patient {
     private int age;
 
     @ManyToOne
-    @JoinColumn(name = "insurance_plan_id")
+    @JoinColumn(name = "insurance_plan_id",nullable = false)
     private InsurancePlan insurancePlan;
 }

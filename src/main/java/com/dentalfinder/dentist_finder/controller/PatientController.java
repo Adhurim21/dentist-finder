@@ -39,14 +39,13 @@ public class PatientController {
     }
 
     @PostMapping("/register")
-    public PatientResponseDto register(@RequestBody Patient newPatient){
-        Patient savedPatient=patientService.registerPatient(newPatient);
-        PatientResponseDto dto=modelMapper.map(savedPatient, PatientResponseDto.class);
-        dto.setInsurancePlanName(savedPatient.getInsurancePlan().getName());
+    public PatientResponseDto register(@RequestBody Patient newPatient) {
+        Patient savedPatient = patientService.registerPatient(newPatient);
+        PatientResponseDto dto = modelMapper.map(savedPatient, PatientResponseDto.class);
+            dto.setInsurancePlanName(savedPatient.getInsurancePlan().getName());
         return dto;
     }
-
-    @PostMapping("/logIn")
+    @PostMapping("/login")
     public PatientResponseDto login(@RequestBody LogInRequestDto request){
         Patient patient=patientService.logInPatient(request.getEmail(),request.getPassword());
         PatientResponseDto dto=modelMapper.map(patient, PatientResponseDto.class);
