@@ -22,19 +22,35 @@ public class DentistController {
         this.modelMapper = modelMapper;
     }
 
+    @GetMapping("/search/firstName")
+    public List<DentistResponseDTO>searchByFirstName(@RequestParam String firstName){
+        List<Dentist>dentists=dentistService.searchByFirstName(firstName);
+        return dentists.stream()
+                .map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class))
+                .toList();
+    }
+
+    @GetMapping("/search/lastName")
+    public List<DentistResponseDTO>searchByLastName(@RequestParam String lastName){
+        List<Dentist> dentists =dentistService.searchByLastName(lastName);
+        return dentists.stream()
+                .map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class))
+                .toList();
+    }
+
     @PostMapping("/register")
     public DentistResponseDTO register(@RequestBody  Dentist dentist){
         Dentist newDentist=dentistService.registerDentist(dentist);
         return modelMapper.map(newDentist,DentistResponseDTO.class);
     }
 
-    @PostMapping("/logIn")
-    public DentistResponseDTO logIn(@RequestBody LogInRequestDto request){
+    @PostMapping("/login")
+    public DentistResponseDTO login(@RequestBody LogInRequestDto request){
         Dentist newDentist=dentistService.login(request.getEmail(),request.getPassword());
         return modelMapper.map(newDentist,DentistResponseDTO.class);
     }
 
-    @GetMapping("/search")
+    @GetMapping("/search/city")
     public List<DentistResponseDTO>searchByCityDentist(@RequestParam String city ){
         List<Dentist> dentists=dentistService.searchByCity(city);
         return dentists.stream()
@@ -55,4 +71,7 @@ public class DentistController {
                 .map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class))
                 .toList();
     }
+
+
+
 }

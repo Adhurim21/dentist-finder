@@ -45,9 +45,6 @@ public class DentistService {
         return dentistRepository.findByCityContainingIgnoreCase(city);
     }
 
-    public Optional<Dentist>searchByEmail(String email){
-        return dentistRepository.findByEmail(email);
-    }
     public List<Dentist>searchByInsurancePlan(Long insurancePlanId){
         return dentistRepository.findByAcceptedInsurancePlans_Id(insurancePlanId);
     }
