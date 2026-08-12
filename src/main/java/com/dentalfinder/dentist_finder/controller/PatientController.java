@@ -6,6 +6,8 @@ import com.dentalfinder.dentist_finder.dto.PatientResponseDto;
 import com.dentalfinder.dentist_finder.model.Patient;
 import com.dentalfinder.dentist_finder.service.PatientService;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,29 +25,25 @@ public class PatientController {
     }
 
     @GetMapping("/search/firstName")
-    public List<PatientResponseDto>searchByFirstName(@RequestParam String firstName){
-        List<Patient>patients=patientService.searchByFirstName(firstName);
-        return patients.stream()
-                .map(patient -> modelMapper.map(patient, PatientResponseDto.class))
-                .toList();
+    public Page<PatientResponseDto> searchByFirstName(@RequestParam String firstName, Pageable pageable){
+        Page<Patient>patients=patientService.searchByFirstName(firstName,pageable);
+        return patients.map(patient -> modelMapper.map(patient, PatientResponseDto.class));
     }
 
+    @PostMapping("/login")
     @GetMapping("/search/lastName")
-    public List<PatientResponseDto> searchByLastName(@RequestParam String lastName){
-        List<Patient> patients=patientService.searchByLastName(lastName);
-        return patients.stream()
-                .map(patient -> modelMapper.map(patient, PatientResponseDto.class))
-                .toList();
+    public Page<PatientResponseDto> searchByLastName(@RequestParam String lastName,Pageable pageable){
+        Page<Patient> patients=patientService.searchByLastName(lastName,pageable);
+        return patients.map(patient -> modelMapper.map(patient, PatientResponseDto.class));
     }
 
     @PostMapping("/register")
     public PatientResponseDto register(@RequestBody Patient newPatient) {
         Patient savedPatient = patientService.registerPatient(newPatient);
         PatientResponseDto dto = modelMapper.map(savedPatient, PatientResponseDto.class);
-            dto.setInsurancePlanName(savedPatient.getInsurancePlan().getName());
+        dto.setInsurancePlanName(savedPatient.getInsurancePlan().getName());
         return dto;
     }
-    @PostMapping("/login")
     public PatientResponseDto login(@RequestBody LogInRequestDto request){
         Patient patient=patientService.logInPatient(request.getEmail(),request.getPassword());
         PatientResponseDto dto=modelMapper.map(patient, PatientResponseDto.class);

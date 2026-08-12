@@ -1,10 +1,11 @@
 package com.dentalfinder.dentist_finder.service;
 import com.dentalfinder.dentist_finder.model.Dentist;
 import com.dentalfinder.dentist_finder.repository.DentistRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class DentistService {
@@ -41,14 +42,14 @@ public class DentistService {
         return dentistRepository.findByLastNameContainingIgnoreCase(lastName);
     }
 
-    public List<Dentist>searchByCity(String city){
-        return dentistRepository.findByCityContainingIgnoreCase(city);
+    public Page<Dentist> searchByCity(String city, Pageable pageable){
+        return dentistRepository.findByCityContainingIgnoreCase(city, pageable);
     }
 
-    public List<Dentist>searchByInsurancePlan(Long insurancePlanId){
-        return dentistRepository.findByAcceptedInsurancePlans_Id(insurancePlanId);
+    public Page<Dentist>searchByInsurancePlan(Long insurancePlanId,Pageable pageable){
+        return dentistRepository.findByAcceptedInsurancePlans_Id(insurancePlanId,pageable);
     }
-    public List<Dentist>searchBySpeciality(String specialty){
-        return dentistRepository.findBySpecialtiesContainingIgnoreCase(specialty);
+    public Page<Dentist>searchBySpeciality(String specialty, Pageable pageable){
+        return dentistRepository.findBySpecialtiesContainingIgnoreCase(specialty,pageable);
     }
 }

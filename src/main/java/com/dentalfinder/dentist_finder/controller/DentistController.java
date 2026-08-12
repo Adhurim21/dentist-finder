@@ -6,6 +6,8 @@ import com.dentalfinder.dentist_finder.dto.LogInRequestDto;
 import com.dentalfinder.dentist_finder.model.Dentist;
 import com.dentalfinder.dentist_finder.service.DentistService;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -57,24 +59,20 @@ public class DentistController {
     }
 
     @GetMapping("/search/city")
-    public List<DentistResponseDTO>searchByCity(@RequestParam String city ){
-        List<Dentist> dentists=dentistService.searchByCity(city);
-        return dentists.stream()
-                .map(dentist->modelMapper.map(dentist,DentistResponseDTO.class))
-                .toList();
+    public Page<DentistResponseDTO> searchByCity(@RequestParam String city, Pageable pageable){
+        Page<Dentist> dentists = dentistService.searchByCity(city, pageable);
+        return dentists.map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class));
     }
+
     @GetMapping("/search/insurance")
-    public List<DentistResponseDTO>searchByInsurancePlan(@RequestParam Long insurancePlanId){
-        List<Dentist>dentists=dentistService.searchByInsurancePlan(insurancePlanId);
-        return dentists.stream()
-                .map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class))
-                .toList();
+    public Page<DentistResponseDTO>searchByInsurancePlan(@RequestParam Long insurancePlanId,Pageable pageable){
+        Page<Dentist>dentists=dentistService.searchByInsurancePlan(insurancePlanId,pageable);
+        return dentists.map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class));
     }
+
     @GetMapping("/search/speciality")
-    public List<DentistResponseDTO>searchBySpeciality(@RequestParam String speciality){
-        List<Dentist> dentists=dentistService.searchBySpeciality(speciality);
-        return dentists.stream()
-                .map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class))
-                .toList();
+    public Page<DentistResponseDTO>searchBySpeciality(@RequestParam String speciality,Pageable pageable){
+        Page<Dentist> dentists=dentistService.searchBySpeciality(speciality,pageable);
+        return dentists.map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class));
     }
 }

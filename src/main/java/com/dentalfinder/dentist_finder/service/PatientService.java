@@ -3,6 +3,8 @@ package com.dentalfinder.dentist_finder.service;
 import com.dentalfinder.dentist_finder.model.Dentist;
 import com.dentalfinder.dentist_finder.model.Patient;
 import com.dentalfinder.dentist_finder.repository.PatientRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -35,12 +37,12 @@ public class PatientService {
                 .orElseThrow(() -> new IllegalArgumentException("Patient not found"));
     }
 
-    public List<Patient>searchByFirstName(String firstName){
-       return patientRepository.findByFirstNameContainingIgnoreCase(firstName);
+    public Page<Patient> searchByFirstName(String firstName, Pageable pageable){
+       return patientRepository.findByFirstNameContainingIgnoreCase(firstName,pageable);
     }
 
-    public List<Patient>searchByLastName(String lastName){
-        return patientRepository.findByLastNameContainingIgnoreCase(lastName);
+    public Page<Patient>searchByLastName(String lastName,Pageable pageable){
+        return patientRepository.findByLastNameContainingIgnoreCase(lastName,pageable);
     }
 
     public List<Patient>searchByPhone(String phone){
