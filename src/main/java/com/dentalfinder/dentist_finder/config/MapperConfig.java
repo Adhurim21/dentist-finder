@@ -4,10 +4,9 @@ package com.dentalfinder.dentist_finder.config;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import tools.jackson.databind.cfg.MapperConfig;
 
 @Configuration
-public class mapperConfig {
+public class MapperConfig {
 
     @Bean
     public ModelMapper modelMapper(){
