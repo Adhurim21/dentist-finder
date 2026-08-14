@@ -3,6 +3,7 @@ import com.dentalfinder.dentist_finder.model.Dentist;
 import com.dentalfinder.dentist_finder.repository.DentistRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,21 +12,27 @@ import java.util.List;
 public class DentistService {
 
     private final DentistRepository dentistRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public DentistService(DentistRepository dentistRepository) {
+    public DentistService(DentistRepository dentistRepository, PasswordEncoder passwordEncoder) {
         this.dentistRepository = dentistRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public Dentist registerDentist(Dentist newDentist) {
         if (dentistRepository.existsByEmail(newDentist.getEmail())) {
             throw new IllegalArgumentException("Dentist already has an account with this email");
         }
+        newDentist.setPassword(passwordEncoder.encode(newDentist.getPassword()));
         return dentistRepository.save(newDentist);
     }
 
     public Dentist login(String email, String password) {
         Dentist dentist = dentistRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
+        if(!passwordEncoder.matches(password,dentist.getPassword())){
+            throw new IllegalArgumentException("Wrong email or password");
+        }
         return dentist;
     }
 
