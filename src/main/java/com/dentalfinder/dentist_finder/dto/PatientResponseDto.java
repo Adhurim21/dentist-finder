@@ -20,5 +20,6 @@ public class PatientResponseDto {
     private String phone;
     private Integer age;
     private String insurancePlanName;
+    private String token;
 
 }

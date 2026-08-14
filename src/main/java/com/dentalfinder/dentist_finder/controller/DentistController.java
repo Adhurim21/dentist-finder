@@ -4,13 +4,16 @@ package com.dentalfinder.dentist_finder.controller;
 import com.dentalfinder.dentist_finder.dto.DentistResponseDTO;
 import com.dentalfinder.dentist_finder.dto.LogInRequestDto;
 import com.dentalfinder.dentist_finder.model.Dentist;
+import com.dentalfinder.dentist_finder.security.JwtService;
 import com.dentalfinder.dentist_finder.service.DentistService;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/dentists")
@@ -18,10 +21,12 @@ public class DentistController {
 
     private final DentistService dentistService;
     private final ModelMapper modelMapper;
+    private final JwtService jwtService;
 
-    public DentistController(DentistService dentistService, ModelMapper modelMapper) {
+    public DentistController(DentistService dentistService, ModelMapper modelMapper, JwtService jwtService) {
         this.dentistService = dentistService;
         this.modelMapper = modelMapper;
+        this.jwtService = jwtService;
     }
 
     @GetMapping("/search/firstName")
@@ -48,14 +53,26 @@ public class DentistController {
 
     @PostMapping("/register")
     public DentistResponseDTO register(@RequestBody  Dentist dentist){
-        Dentist newDentist=dentistService.registerDentist(dentist);
-        return modelMapper.map(newDentist,DentistResponseDTO.class);
+        Dentist savedDentist=dentistService.registerDentist(dentist);
+        Map<String,Object>claims=new HashMap<>();
+        claims.put("role","Dentist");
+        claims.put("id",savedDentist.getId());
+        String token=jwtService.generateToken(dentist.getEmail(),claims);
+        DentistResponseDTO dto= modelMapper.map(dentist,DentistResponseDTO.class);
+        dto.setToken(token);
+        return dto;
     }
 
     @PostMapping("/login")
     public DentistResponseDTO login(@RequestBody LogInRequestDto request){
-        Dentist newDentist=dentistService.login(request.getEmail(),request.getPassword());
-        return modelMapper.map(newDentist,DentistResponseDTO.class);
+        Dentist dentist=dentistService.login(request.getEmail(),request.getPassword());
+        Map<String,Object> claims=new HashMap<>();
+        claims.put("role","Dentist");
+        claims.put("id",dentist.getId());
+        String token=jwtService.generateToken(dentist.getEmail(),claims);
+        DentistResponseDTO dto= modelMapper.map(dentist,DentistResponseDTO.class);
+        dto.setToken(token);
+        return dto;
     }
 
     @GetMapping("/search/city")

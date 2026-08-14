@@ -4,13 +4,17 @@ package com.dentalfinder.dentist_finder.controller;
 import com.dentalfinder.dentist_finder.dto.LogInRequestDto;
 import com.dentalfinder.dentist_finder.dto.PatientResponseDto;
 import com.dentalfinder.dentist_finder.model.Patient;
+import com.dentalfinder.dentist_finder.security.JwtService;
 import com.dentalfinder.dentist_finder.service.PatientService;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/patients")
@@ -18,10 +22,12 @@ public class PatientController {
 
     private final PatientService patientService;
     private final ModelMapper modelMapper;
+    private final JwtService jwtService;
 
-    public PatientController(PatientService patientService, ModelMapper modelMapper) {
+    public PatientController(PatientService patientService, ModelMapper modelMapper, JwtService jwtService) {
         this.patientService = patientService;
         this.modelMapper = modelMapper;
+        this.jwtService = jwtService;
     }
 
     @GetMapping("/search/firstName")
@@ -30,7 +36,6 @@ public class PatientController {
         return patients.map(patient -> modelMapper.map(patient, PatientResponseDto.class));
     }
 
-    @PostMapping("/login")
     @GetMapping("/search/lastName")
     public Page<PatientResponseDto> searchByLastName(@RequestParam String lastName,Pageable pageable){
         Page<Patient> patients=patientService.searchByLastName(lastName,pageable);
@@ -40,14 +45,25 @@ public class PatientController {
     @PostMapping("/register")
     public PatientResponseDto register(@RequestBody Patient newPatient) {
         Patient savedPatient = patientService.registerPatient(newPatient);
+        Map<String,Object> claims=new HashMap<>();
+        claims.put("role","Patient");
+        claims.put("id",savedPatient.getId());
+        String token=jwtService.generateToken(savedPatient.getEmail(),claims);
         PatientResponseDto dto = modelMapper.map(savedPatient, PatientResponseDto.class);
         dto.setInsurancePlanName(savedPatient.getInsurancePlan().getName());
+        dto.setToken(token);
         return dto;
     }
+    @PostMapping("/login")
     public PatientResponseDto login(@RequestBody LogInRequestDto request){
         Patient patient=patientService.logInPatient(request.getEmail(),request.getPassword());
+        Map<String, Object>claims=new HashMap<>();
+        claims.put("role","Patient");
+        claims.put("id",patient.getId());
+        String token=jwtService.generateToken(patient.getEmail(),claims);
         PatientResponseDto dto=modelMapper.map(patient, PatientResponseDto.class);
         dto.setInsurancePlanName(patient.getInsurancePlan().getName());
+        dto.setToken(token);
         return dto;
     }
     @GetMapping("/{id}")
