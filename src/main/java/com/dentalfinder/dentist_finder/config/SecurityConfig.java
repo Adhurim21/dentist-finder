@@ -15,6 +15,8 @@ public class SecurityConfig {
             return new BCryptPasswordEncoder();
         }
 
+        //Authenticate and permit
+        //Add filterBefore
         @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
             http
@@ -24,4 +26,6 @@ public class SecurityConfig {
                     );
             return http.build();
         }
+
+
     }
