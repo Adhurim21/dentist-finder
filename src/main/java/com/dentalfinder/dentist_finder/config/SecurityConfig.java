@@ -29,7 +29,11 @@ public class SecurityConfig {
             http
                     .csrf(csrf -> csrf.disable())
                     .authorizeHttpRequests(auth -> auth
-                            .anyRequest().permitAll()
+                            .requestMatchers("/patients/register", "patients/login").permitAll()
+                            .requestMatchers("/dentists/register", "dentists/login").permitAll()
+                            .requestMatchers("/insuranceProviders/**").permitAll()
+                            .requestMatchers("/insurancePlans/**").permitAll()
+                            .anyRequest().authenticated()
                     )
                     .addFilterBefore(jwtFilter, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
             return http.build();
