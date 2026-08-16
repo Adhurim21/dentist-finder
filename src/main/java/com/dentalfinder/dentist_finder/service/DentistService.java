@@ -1,22 +1,27 @@
 package com.dentalfinder.dentist_finder.service;
 import com.dentalfinder.dentist_finder.model.Dentist;
+import com.dentalfinder.dentist_finder.model.InsurancePlan;
 import com.dentalfinder.dentist_finder.repository.DentistRepository;
+import com.dentalfinder.dentist_finder.repository.InsurancePlanRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class DentistService {
 
     private final DentistRepository dentistRepository;
     private final PasswordEncoder passwordEncoder;
+    private final InsurancePlanRepository insurancePlanRepository;
 
-    public DentistService(DentistRepository dentistRepository, PasswordEncoder passwordEncoder) {
+    public DentistService(DentistRepository dentistRepository, PasswordEncoder passwordEncoder, InsurancePlanRepository insurancePlanRepository) {
         this.dentistRepository = dentistRepository;
         this.passwordEncoder = passwordEncoder;
+        this.insurancePlanRepository = insurancePlanRepository;
     }
 
     public Dentist registerDentist(Dentist newDentist) {
@@ -64,5 +69,22 @@ public class DentistService {
             throw new IllegalArgumentException("Dentist not found");
         }
         dentistRepository.deleteById(id);
+    }
+
+    public Dentist removeInsurancePlan(Long dentistId, Long insurancePlanId) {
+        Dentist dentist = dentistRepository.findById(dentistId)
+                .orElseThrow(() -> new IllegalArgumentException("Dentist not found"));
+
+        dentist.getAcceptedInsurancePlans().removeIf(plan -> plan.getId().equals(insurancePlanId));
+        return dentistRepository.save(dentist);
+    }
+    public Dentist addInsurancePlan(Long dentistId,Long insurancePlanId){
+        Dentist dentist=dentistRepository.findById(dentistId)
+                .orElseThrow(()->new IllegalArgumentException("Dentist not found"));
+        InsurancePlan plan=insurancePlanRepository.findById(insurancePlanId)
+                .orElseThrow(()->new IllegalArgumentException("Insurance Plan not found"));
+
+        dentist.getAcceptedInsurancePlans().add(plan);
+        return dentistRepository.save(dentist);
     }
 }
