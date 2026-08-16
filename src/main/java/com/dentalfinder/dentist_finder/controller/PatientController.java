@@ -9,6 +9,7 @@ import com.dentalfinder.dentist_finder.service.PatientService;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -70,5 +71,11 @@ public class PatientController {
     public PatientResponseDto getPatientById(@PathVariable Long id){
         Patient patient=patientService.getPatientById(id);
         return modelMapper.map(patient, PatientResponseDto.class);
+    }
+
+    @GetMapping("/delete")
+    public ResponseEntity<Void>deletePatient(@PathVariable Long id){
+        patientService.deletePatient(id);
+        return ResponseEntity.noContent().build();
     }
 }

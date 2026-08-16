@@ -60,4 +60,11 @@ public class PatientService {
     public List<Patient>searchByInsurancePlan(Long insurancePlanId){
         return patientRepository.findByInsurancePlan_Id(insurancePlanId);
     }
+
+    public void deletePatient(Long id){
+        if(!patientRepository.existsById(id)){
+            throw  new IllegalArgumentException("Patient not found");
+        }
+        patientRepository.deleteById(id);
+    }
 }

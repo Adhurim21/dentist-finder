@@ -59,4 +59,10 @@ public class DentistService {
     public Page<Dentist>searchBySpeciality(String specialty, Pageable pageable){
         return dentistRepository.findBySpecialtiesContainingIgnoreCase(specialty,pageable);
     }
+    public void deleteDentist(Long id){
+        if(!dentistRepository.existsById(id)) {
+            throw new IllegalArgumentException("Dentist not found");
+        }
+        dentistRepository.deleteById(id);
+    }
 }
