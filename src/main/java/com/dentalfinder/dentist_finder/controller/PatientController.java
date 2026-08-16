@@ -13,9 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 @RestController
 @RequestMapping("/patients")
@@ -67,6 +65,7 @@ public class PatientController {
         dto.setToken(token);
         return dto;
     }
+
     @GetMapping("/{id}")
     public PatientResponseDto getPatientById(@PathVariable Long id){
         Patient patient=patientService.getPatientById(id);
@@ -77,5 +76,11 @@ public class PatientController {
     public ResponseEntity<Void>deletePatient(@PathVariable Long id){
         patientService.deletePatient(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    public PatientResponseDto updatePatient(@PathVariable Long id, @RequestBody Patient updateInfo){
+        Patient updatedPatient = patientService.updatePatient(id, updateInfo);
+        return modelMapper.map(updatedPatient, PatientResponseDto.class);
     }
 }

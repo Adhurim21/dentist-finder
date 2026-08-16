@@ -35,80 +35,86 @@ public class DentistController {
     }
 
     @GetMapping("/search/firstName")
-    public List<DentistResponseDTO>searchByFirstName(@RequestParam String firstName){
-        List<Dentist>dentists=dentistService.searchByFirstName(firstName);
+    public List<DentistResponseDTO> searchByFirstName(@RequestParam String firstName) {
+        List<Dentist> dentists = dentistService.searchByFirstName(firstName);
         return dentists.stream()
                 .map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class))
                 .toList();
     }
 
     @GetMapping("/search/lastName")
-    public List<DentistResponseDTO>searchByLastName(@RequestParam String lastName){
-        List<Dentist> dentists =dentistService.searchByLastName(lastName);
+    public List<DentistResponseDTO> searchByLastName(@RequestParam String lastName) {
+        List<Dentist> dentists = dentistService.searchByLastName(lastName);
         return dentists.stream()
                 .map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class))
                 .toList();
     }
 
     @GetMapping("/{id}")
-    public DentistResponseDTO getDentistById(@PathVariable Long id){
-        Dentist dentist=dentistService.getDentistById(id);
+    public DentistResponseDTO getDentistById(@PathVariable Long id) {
+        Dentist dentist = dentistService.getDentistById(id);
         return modelMapper.map(dentist, DentistResponseDTO.class);
     }
 
     @PostMapping("/register")
-    public DentistResponseDTO register(@RequestBody  Dentist dentist){
-        Dentist savedDentist=dentistService.registerDentist(dentist);
-        Map<String,Object>claims=new HashMap<>();
-        claims.put("role","Dentist");
-        claims.put("id",savedDentist.getId());
-        String token=jwtService.generateToken(dentist.getEmail(),claims);
-        DentistResponseDTO dto= modelMapper.map(dentist,DentistResponseDTO.class);
+    public DentistResponseDTO register(@RequestBody Dentist dentist) {
+        Dentist savedDentist = dentistService.registerDentist(dentist);
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("role", "Dentist");
+        claims.put("id", savedDentist.getId());
+        String token = jwtService.generateToken(dentist.getEmail(), claims);
+        DentistResponseDTO dto = modelMapper.map(dentist, DentistResponseDTO.class);
         dto.setToken(token);
         return dto;
     }
 
     @PostMapping("/login")
-    public DentistResponseDTO login(@RequestBody LogInRequestDto request){
-        Dentist dentist=dentistService.login(request.getEmail(),request.getPassword());
-        Map<String,Object> claims=new HashMap<>();
-        claims.put("role","Dentist");
-        claims.put("id",dentist.getId());
-        String token=jwtService.generateToken(dentist.getEmail(),claims);
-        DentistResponseDTO dto= modelMapper.map(dentist,DentistResponseDTO.class);
+    public DentistResponseDTO login(@RequestBody LogInRequestDto request) {
+        Dentist dentist = dentistService.login(request.getEmail(), request.getPassword());
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("role", "Dentist");
+        claims.put("id", dentist.getId());
+        String token = jwtService.generateToken(dentist.getEmail(), claims);
+        DentistResponseDTO dto = modelMapper.map(dentist, DentistResponseDTO.class);
         dto.setToken(token);
         return dto;
     }
 
     @GetMapping("/search/city")
-    public Page<DentistResponseDTO> searchByCity(@RequestParam String city, Pageable pageable){
+    public Page<DentistResponseDTO> searchByCity(@RequestParam String city, Pageable pageable) {
         Page<Dentist> dentists = dentistService.searchByCity(city, pageable);
         return dentists.map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class));
     }
 
     @GetMapping("/search/insurance")
-    public Page<DentistResponseDTO>searchByInsurancePlan(@RequestParam Long insurancePlanId,Pageable pageable){
-        Page<Dentist>dentists=dentistService.searchByInsurancePlan(insurancePlanId,pageable);
+    public Page<DentistResponseDTO> searchByInsurancePlan(@RequestParam Long insurancePlanId, Pageable pageable) {
+        Page<Dentist> dentists = dentistService.searchByInsurancePlan(insurancePlanId, pageable);
         return dentists.map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class));
     }
 
     @GetMapping("/search/speciality")
-    public Page<DentistResponseDTO>searchBySpeciality(@RequestParam String speciality,Pageable pageable){
-        Page<Dentist> dentists=dentistService.searchBySpeciality(speciality,pageable);
+    public Page<DentistResponseDTO> searchBySpeciality(@RequestParam String speciality, Pageable pageable) {
+        Page<Dentist> dentists = dentistService.searchBySpeciality(speciality, pageable);
         return dentists.map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class));
     }
 
     @PutMapping("/{id}/insurance-plans/{planId}")
-    public DentistResponseDTO addInsurancePlan(@PathVariable Long id, @PathVariable("planId") Long insurancePlanId){
+    public DentistResponseDTO addInsurancePlan(@PathVariable Long id, @PathVariable("planId") Long insurancePlanId) {
         Dentist dentist = dentistService.addInsurancePlan(id, insurancePlanId);
         DentistResponseDTO dto = modelMapper.map(dentist, DentistResponseDTO.class);
         return dto;
     }
 
     @DeleteMapping("/{id}/insurance-plans/{planId}")
-    public DentistResponseDTO removeInsurancePlan(@PathVariable Long id, @PathVariable("planId") Long insurancePlanId){
+    public DentistResponseDTO removeInsurancePlan(@PathVariable Long id, @PathVariable("planId") Long insurancePlanId) {
         Dentist dentist = dentistService.removeInsurancePlan(id, insurancePlanId);
         DentistResponseDTO dto = modelMapper.map(dentist, DentistResponseDTO.class);
         return dto;
+    }
+
+    @PutMapping("/{id}")
+    public DentistResponseDTO updateDentist(@PathVariable Long id, @RequestBody Dentist updatedInfo) {
+        Dentist updatedDentist = dentistService.updateDentist(id, updatedInfo);
+        return modelMapper.map(updatedDentist, DentistResponseDTO.class);
     }
 }

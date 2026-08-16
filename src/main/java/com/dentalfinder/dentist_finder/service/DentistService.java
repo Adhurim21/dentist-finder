@@ -92,4 +92,17 @@ public class DentistService {
         dentist.getAcceptedInsurancePlans().add(plan);
         return dentistRepository.save(dentist);
     }
+
+    public Dentist updateDentist(Long id,Dentist updatedInfo){
+        Dentist dentist=dentistRepository.findById(id)
+                .orElseThrow(()->new IllegalArgumentException("No Dentist Found"));
+        dentist.setFirstName(updatedInfo.getFirstName());
+        dentist.setLastName(updatedInfo.getLastName());
+        dentist.setPhone(updatedInfo.getPhone());
+        dentist.setSpecialties(updatedInfo.getSpecialties());
+        dentist.setCity(updatedInfo.getCity());
+        dentist.setState(updatedInfo.getState());
+        dentist.setZipCode(updatedInfo.getZipCode());
+        return dentistRepository.save(dentist);
+    }
 }

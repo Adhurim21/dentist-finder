@@ -52,10 +52,6 @@ public class PatientService {
         return patientRepository.findByLastNameContainingIgnoreCase(lastName,pageable);
     }
 
-    public List<Patient>searchByPhone(String phone){
-        return patientRepository.findByPhone(phone);
-    }
-
     //Latter add when appointment request is made
     public List<Patient>searchByInsurancePlan(Long insurancePlanId){
         return patientRepository.findByInsurancePlan_Id(insurancePlanId);
@@ -66,5 +62,16 @@ public class PatientService {
             throw  new IllegalArgumentException("Patient not found");
         }
         patientRepository.deleteById(id);
+    }
+
+    public Patient updatePatient(Long id,Patient updateInfo){
+        Patient patient=patientRepository.findById(id)
+                .orElseThrow(()->new IllegalArgumentException("Patient not found"));
+        patient.setFirstName(updateInfo.getFirstName());
+        patient.setLastName(updateInfo.getLastName());
+        patient.setPhone(updateInfo.getPhone());
+        patient.setAge(updateInfo.getAge());
+
+      return patientRepository.save(patient);
     }
 }
