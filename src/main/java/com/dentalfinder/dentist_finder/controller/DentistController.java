@@ -4,8 +4,11 @@ package com.dentalfinder.dentist_finder.controller;
 import com.dentalfinder.dentist_finder.dto.DentistResponseDTO;
 import com.dentalfinder.dentist_finder.dto.LogInRequestDto;
 import com.dentalfinder.dentist_finder.model.Dentist;
+import com.dentalfinder.dentist_finder.model.InsurancePlan;
+import com.dentalfinder.dentist_finder.repository.DentistRepository;
 import com.dentalfinder.dentist_finder.security.JwtService;
 import com.dentalfinder.dentist_finder.service.DentistService;
+import com.dentalfinder.dentist_finder.service.InsuranceProviderService;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,11 +25,13 @@ public class DentistController {
     private final DentistService dentistService;
     private final ModelMapper modelMapper;
     private final JwtService jwtService;
+    private final InsuranceProviderService insuranceProviderService;
 
-    public DentistController(DentistService dentistService, ModelMapper modelMapper, JwtService jwtService) {
+    public DentistController(DentistService dentistService, ModelMapper modelMapper, JwtService jwtService, InsuranceProviderService insuranceProviderService) {
         this.dentistService = dentistService;
         this.modelMapper = modelMapper;
         this.jwtService = jwtService;
+        this.insuranceProviderService = insuranceProviderService;
     }
 
     @GetMapping("/search/firstName")
@@ -91,5 +96,19 @@ public class DentistController {
     public Page<DentistResponseDTO>searchBySpeciality(@RequestParam String speciality,Pageable pageable){
         Page<Dentist> dentists=dentistService.searchBySpeciality(speciality,pageable);
         return dentists.map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class));
+    }
+
+    @PutMapping("/{id}/insurance-plans/{planId}")
+    public DentistResponseDTO addInsurancePlan(@PathVariable Long id, @PathVariable("planId") Long insurancePlanId){
+        Dentist dentist = dentistService.addInsurancePlan(id, insurancePlanId);
+        DentistResponseDTO dto = modelMapper.map(dentist, DentistResponseDTO.class);
+        return dto;
+    }
+
+    @DeleteMapping("/{id}/insurance-plans/{planId}")
+    public DentistResponseDTO removeInsurancePlan(@PathVariable Long id, @PathVariable("planId") Long insurancePlanId){
+        Dentist dentist = dentistService.removeInsurancePlan(id, insurancePlanId);
+        DentistResponseDTO dto = modelMapper.map(dentist, DentistResponseDTO.class);
+        return dto;
     }
 }

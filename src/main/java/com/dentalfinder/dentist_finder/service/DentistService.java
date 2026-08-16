@@ -75,7 +75,12 @@ public class DentistService {
         Dentist dentist = dentistRepository.findById(dentistId)
                 .orElseThrow(() -> new IllegalArgumentException("Dentist not found"));
 
-        dentist.getAcceptedInsurancePlans().removeIf(plan -> plan.getId().equals(insurancePlanId));
+        boolean removed = dentist.getAcceptedInsurancePlans().removeIf(plan -> plan.getId().equals(insurancePlanId));
+
+        if (!removed) {
+            throw new IllegalArgumentException("This dentist does not accept that insurance plan");
+        }
+
         return dentistRepository.save(dentist);
     }
     public Dentist addInsurancePlan(Long dentistId,Long insurancePlanId){
