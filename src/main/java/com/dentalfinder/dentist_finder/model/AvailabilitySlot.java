@@ -7,14 +7,14 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "AppointmentRequest")
+@Table(name = "availability_slot")
 @AllArgsConstructor
 @NoArgsConstructor
 @Setter
 @Getter
 @Builder
 
-public class AppointmentRequest{
+public class AvailabilitySlot {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,16 +24,8 @@ public class AppointmentRequest{
     @JoinColumn(name = "dentist_id",nullable = false)
     private Dentist dentist;
 
-    @ManyToOne
-    @JoinColumn(name="patient_id",nullable = false)
-    private Patient patient;
+    private LocalDateTime startTime;
+    private LocalDateTime endTime;
 
-    private String message;
-
-    private LocalDateTime requestDataTime;
-
-    private LocalDateTime createdAt;
-
-    @Enumerated(EnumType.STRING)
-    private RequestStatus status;
+    private boolean booked;
 }
