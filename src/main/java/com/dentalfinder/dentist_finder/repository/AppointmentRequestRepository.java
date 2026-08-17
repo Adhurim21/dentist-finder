@@ -13,6 +13,7 @@ import java.util.List;
 @Repository
 public interface AppointmentRequestRepository extends JpaRepository<AppointmentRequest,Long> {
 
+
     List<AppointmentRequest>findByPatientId(Long patient_id);
 
     List<AppointmentRequest>findByDentistId(Long dentist_id);
