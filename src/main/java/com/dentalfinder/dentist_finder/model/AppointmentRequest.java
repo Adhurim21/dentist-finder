@@ -36,5 +36,4 @@ public class AppointmentRequest{
 
     @Enumerated(EnumType.STRING)
     private RequestStatus status;
-
 }
