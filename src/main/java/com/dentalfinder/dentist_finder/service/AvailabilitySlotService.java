@@ -8,6 +8,7 @@ import com.dentalfinder.dentist_finder.repository.PatientRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class AvailabilitySlotService {
@@ -18,6 +19,14 @@ public class AvailabilitySlotService {
                                    PatientRepository patientRepository) {
         this.availabilitySlotRepository = availabilitySlotRepository;
         this.patientRepository = patientRepository;
+    }
+
+    public List<AvailabilitySlot> findByDentistId(Long id){
+        return availabilitySlotRepository.findByDentistId(id);
+    }
+
+    public List<AvailabilitySlot> findByPatientId(Long id){
+        return availabilitySlotRepository.findByPatientId(id);
     }
 
     public AvailabilitySlot bookAppointment(Long slotId, Long patientId) {
