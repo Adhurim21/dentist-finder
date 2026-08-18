@@ -1,8 +1,10 @@
+package com.dentalfinder.dentist_finder.model;
+
 import com.dentalfinder.dentist_finder.model.Dentist;
 import com.dentalfinder.dentist_finder.model.Patient;
+import com.dentalfinder.dentist_finder.model.SlotStatus;
 import jakarta.persistence.*;
-import lombok.Builder;
-import lombok.Getter;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
@@ -14,7 +16,6 @@ import java.time.LocalDateTime;
 @Getter
 @Builder
 public class AvailabilitySlot {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -28,12 +29,11 @@ public class AvailabilitySlot {
     private Patient patient;
 
     private LocalDateTime startTime;
+
     private LocalDateTime endTime;
 
-    private boolean booked;
-
-    private LocalDateTime bookedAt;   // when the patient booked it (null until booked)
+    private LocalDateTime bookedAt;
 
     @Enumerated(EnumType.STRING)
-    private SlotStatus status;   // OPEN, BOOKED, CANCELLED
+    private SlotStatus status;
 }
