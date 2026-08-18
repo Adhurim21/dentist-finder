@@ -58,4 +58,10 @@ public class AvailabilitySlotService {
             appointmentSlot.setStatus(SlotStatus.CANCELLED);
             return availabilitySlotRepository.save(appointmentSlot);
         }
+
+        public AvailabilitySlot rescheduleAppointment(Long currentSlotId,Long newSlotId,Long patientId){
+        cancelAppointment(currentSlotId,patientId);
+        return bookAppointment(newSlotId,patientId);
+        }
+
 }
