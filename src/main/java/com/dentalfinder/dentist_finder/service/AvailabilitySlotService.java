@@ -1,10 +1,13 @@
 package com.dentalfinder.dentist_finder.service;
 
 import com.dentalfinder.dentist_finder.model.AvailabilitySlot;
+import com.dentalfinder.dentist_finder.model.Dentist;
 import com.dentalfinder.dentist_finder.model.Patient;
 import com.dentalfinder.dentist_finder.model.SlotStatus;
 import com.dentalfinder.dentist_finder.repository.AvailabilitySlotRepository;
+import com.dentalfinder.dentist_finder.repository.DentistRepository;
 import com.dentalfinder.dentist_finder.repository.PatientRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -14,18 +17,19 @@ import java.util.List;
 public class AvailabilitySlotService {
     private final AvailabilitySlotRepository availabilitySlotRepository;
     private final PatientRepository patientRepository;
+    private final DentistRepository dentistRepository;
 
-    public AvailabilitySlotService(AvailabilitySlotRepository availabilitySlotRepository,
-                                   PatientRepository patientRepository) {
+    public AvailabilitySlotService(AvailabilitySlotRepository availabilitySlotRepository, PatientRepository patientRepository, DentistRepository dentistRepository) {
         this.availabilitySlotRepository = availabilitySlotRepository;
         this.patientRepository = patientRepository;
+        this.dentistRepository = dentistRepository;
     }
 
-    public List<AvailabilitySlot> findByDentistId(Long id){
+    public List<AvailabilitySlot> findByDentistId(Long id) {
         return availabilitySlotRepository.findByDentistId(id);
     }
 
-    public List<AvailabilitySlot> findByPatientId(Long id){
+    public List<AvailabilitySlot> findByPatientId(Long id) {
         return availabilitySlotRepository.findByPatientId(id);
     }
 
@@ -45,23 +49,42 @@ public class AvailabilitySlotService {
         return availabilitySlotRepository.save(appointmentSlot);
     }
 
-    public AvailabilitySlot cancelAppointment(Long slotId,Long patient_id){
-        AvailabilitySlot appointmentSlot=availabilitySlotRepository.findById(slotId)
-                .orElseThrow(()->new IllegalArgumentException("Slot not found"));
+    public AvailabilitySlot cancelAppointment(Long slotId, Long patient_id) {
+        AvailabilitySlot appointmentSlot = availabilitySlotRepository.findById(slotId)
+                .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
 
-        if(appointmentSlot.getStatus()==SlotStatus.CANCELLED) {
+        if (appointmentSlot.getStatus() == SlotStatus.CANCELLED) {
             throw new IllegalArgumentException("Appointment is already canceled");
         }
-            if(appointmentSlot.getPatient()==null && !appointmentSlot.getId().equals(patient_id)){
-                throw new IllegalArgumentException("This appointment does not belong to this patient");
+        if (appointmentSlot.getPatient() == null && !appointmentSlot.getId().equals(patient_id)) {
+            throw new IllegalArgumentException("This appointment does not belong to this patient");
+        }
+        appointmentSlot.setStatus(SlotStatus.CANCELLED);
+        return availabilitySlotRepository.save(appointmentSlot);
+    }
+
+    @Transactional
+    public AvailabilitySlot rescheduleAppointment(Long currentSlotId, Long newSlotId, Long patientId) {
+        cancelAppointment(currentSlotId, patientId);
+        return bookAppointment(newSlotId, patientId);
+    }
+
+
+    public AvailabilitySlot createSlot(Long dentistId, LocalDateTime startTime, LocalDateTime endTime) {
+        Dentist dentist = dentistRepository.findById(dentistId)
+                .orElseThrow(() -> new IllegalArgumentException("Dentist not found"));
+        if (!startTime.isBefore(endTime)) {
+            throw new IllegalArgumentException("Start time can not be before end time");
+        }
+            if (startTime.isBefore(LocalDateTime.now())) {
+                throw new IllegalArgumentException("Can not book a slot in the past ");
             }
-            appointmentSlot.setStatus(SlotStatus.CANCELLED);
-            return availabilitySlotRepository.save(appointmentSlot);
+                AvailabilitySlot slot = AvailabilitySlot.builder()
+                        .dentist(dentist)
+                        .startTime(startTime)
+                        .endTime(endTime)
+                        .status(SlotStatus.OPEN)
+                        .build();
+                return availabilitySlotRepository.save(slot);
+            }
         }
-
-        public AvailabilitySlot rescheduleAppointment(Long currentSlotId,Long newSlotId,Long patientId){
-        cancelAppointment(currentSlotId,patientId);
-        return bookAppointment(newSlotId,patientId);
-        }
-
-}
