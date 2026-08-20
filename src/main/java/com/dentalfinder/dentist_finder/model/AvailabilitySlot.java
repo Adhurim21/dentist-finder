@@ -34,6 +34,9 @@ public class AvailabilitySlot {
 
     private LocalDateTime bookedAt;
 
+    private String patientNote;
+    private String dentistNote;
+
     @Enumerated(EnumType.STRING)
     private SlotStatus status;
 }
