@@ -33,6 +33,10 @@ public class AvailabilitySlotService {
         return availabilitySlotRepository.findByPatientId(id);
     }
 
+    public List<AvailabilitySlot> findOpenSlotsByDentistId(Long dentistId) {
+        return availabilitySlotRepository.findByDentistIdAndStatus(dentistId, SlotStatus.OPEN);
+    }
+
     public AvailabilitySlot createSlot(Long dentistId, LocalDateTime startTime, LocalDateTime endTime) {
         Dentist dentist = dentistRepository.findById(dentistId)
                 .orElseThrow(() -> new IllegalArgumentException("Dentist not found"));
@@ -42,6 +46,14 @@ public class AvailabilitySlotService {
         if (startTime.isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("Can not book a slot in the past ");
         }
+        List<AvailabilitySlot>overlapping=
+        availabilitySlotRepository.findByDentistIdAndStartTimeLessThanAndEndTimeGreaterThan(dentistId,endTime,startTime){
+
+        }
+        if(!overlapping.isEmpty()){
+            throw new IllegalArgumentException("This slot overlaps with an existing slot ");
+        }
+
         AvailabilitySlot slot = AvailabilitySlot.builder()
                 .dentist(dentist)
                 .startTime(startTime)
@@ -118,5 +130,4 @@ public class AvailabilitySlotService {
             slot.setDentistNote(dentistNote);
             return availabilitySlotRepository.save(slot);
         }
-
     }
