@@ -80,14 +80,14 @@ public class AvailabilitySlotService {
         return availabilitySlotRepository.save(appointmentSlot);
     }
 
-    public AvailabilitySlot cancelAppointment(Long slotId, Long patient_id,String patientNote) {
+    public AvailabilitySlot cancelAppointment(Long slotId, Long patientId,String patientNote) {
         AvailabilitySlot appointmentSlot = availabilitySlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
 
         if (appointmentSlot.getStatus() == SlotStatus.CANCELLED) {
             throw new IllegalArgumentException("Appointment is already canceled");
         }
-        if (appointmentSlot.getPatient() == null && !appointmentSlot.getId().equals(patient_id)) {
+        if (appointmentSlot.getPatient() == null && !appointmentSlot.getId().equals(patientId)) {
             throw new IllegalArgumentException("This appointment does not belong to this patient");
         }
         appointmentSlot.setStatus(SlotStatus.CANCELLED);
