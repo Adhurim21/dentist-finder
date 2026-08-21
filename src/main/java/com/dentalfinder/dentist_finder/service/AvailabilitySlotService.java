@@ -101,15 +101,22 @@ public class AvailabilitySlotService {
         return bookAppointment(newSlotId, patientId,patientNote);
     }
 
-    public AvailabilitySlot updateSlotDentist(Long slotId, LocalDateTime startTime, LocalDateTime endTime, Long dentistId) {
+    public AvailabilitySlot updateSlot(Long slotId, LocalDateTime startTime, LocalDateTime endTime, Long dentistId) {
         AvailabilitySlot slot = availabilitySlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
 
         if (!slot.getDentist().getId().equals(dentistId))
             throw new IllegalArgumentException("This slot does not belong to this dentist");
 
-        if (startTime.isBefore(endTime))
-            throw new IllegalArgumentException("Can not book a slot in the past");
+        if (!startTime.isBefore(endTime))
+            throw new IllegalArgumentException("Start time must be before end time");
+
+        if (startTime.isBefore(LocalDateTime.now()))
+            throw new IllegalArgumentException("Cannot update a slot to a time in the past");
+
+        if (slot.getStatus() != SlotStatus.OPEN) {
+            throw new IllegalStateException("Only open slots can be edited");
+        }
 
         slot.setStartTime(startTime);
         slot.setEndTime(endTime);
