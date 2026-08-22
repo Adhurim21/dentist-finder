@@ -6,7 +6,6 @@ import com.dentalfinder.dentist_finder.service.AvailabilitySlotService;
 import com.dentalfinder.dentist_finder.service.DentistService;
 import com.dentalfinder.dentist_finder.service.PatientService;
 import org.modelmapper.ModelMapper;
-import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -98,6 +97,4 @@ public class AvailabilitySlotController {
         AvailabilitySlot slot = availabilitySlotService.completeAppointment(slotId, dentistId, dentistNote);
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
-
-
-    }
+}

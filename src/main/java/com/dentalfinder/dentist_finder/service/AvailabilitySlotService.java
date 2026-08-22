@@ -46,10 +46,10 @@ public class AvailabilitySlotService {
         if (startTime.isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("Can not book a slot in the past ");
         }
-        List<AvailabilitySlot>overlapping=
-        availabilitySlotRepository.findByDentistIdAndStartTimeLessThanAndEndTimeGreaterThan(dentistId,endTime,startTime){
 
-        }
+        List<AvailabilitySlot>overlapping=
+        availabilitySlotRepository.findByDentistIdAndStartTimeLessThanAndEndTimeGreaterThan(dentistId,endTime,startTime);
+
         if(!overlapping.isEmpty()){
             throw new IllegalArgumentException("This slot overlaps with an existing slot ");
         }
