@@ -57,6 +57,27 @@ public class DentistControllerTest {
 
         mockMvc.perform(get("/dentists/search/firstName").param("firstName", "Mike"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].firstName").value("Mike"));
+                .andExpect(jsonPath("$[0].firstName"
+                ).value("Mike"));
+
+
+
+    }
+    @Test
+    public void searchByLastName_returnsCorrectDentists()throws Exception{
+        Dentist dentist=new Dentist();
+        dentist.setId(1L);
+        dentist.setLastName("Jones");
+
+        DentistResponseDTO dto=new DentistResponseDTO();
+        dto.setId(1L);
+        dto.setLastName("Jones");
+
+        when(dentistService.searchByLastName("Jones")).thenReturn(List.of(dentist));
+        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
+
+        mockMvc.perform(get("/dentists/search/lastName").param("lastName","Jones"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].lastName").value("Jones"));
     }
 }
