@@ -8,30 +8,24 @@ import com.dentalfinder.dentist_finder.service.DentistService;
 import com.dentalfinder.dentist_finder.service.InsuranceProviderService;
 import org.junit.jupiter.api.Test;
 
-import org.junit.platform.engine.TestExecutionResult;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.parameters.P;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(DentistController.class)
@@ -199,5 +193,66 @@ public class DentistControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].specialty").value("Orthodontics"));
     }
+
+    @Test
+    void addInsurancePlan_returnsUpdatedDentist() throws Exception {
+        Dentist dentist = new Dentist();
+        dentist.setId(1L);
+
+        DentistResponseDTO dto = new DentistResponseDTO();
+        dto.setId(1L);
+
+        when(dentistService.addInsurancePlan(1L, 2L)).thenReturn(dentist);
+        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
+
+        mockMvc.perform(put("/dentists/1/insurance-plans/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1));
+    }
+
+    @Test
+    void removeInsurancePlan_returnsUpdatedDentist() throws Exception {
+        Dentist dentist = new Dentist();
+        dentist.setId(1L);
+
+        DentistResponseDTO dto = new DentistResponseDTO();
+        dto.setId(1L);
+
+        when(dentistService.removeInsurancePlan(1L, 2L)).thenReturn(dentist);
+        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
+
+        mockMvc.perform(delete("/dentists/1/insurance-plans/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1));
+    }
+    @Test
+    void updateDentist_returnsUpdatedDentist() throws Exception {
+        Dentist updatedInfo = new Dentist();
+        updatedInfo.setFirstName("Sarah");
+
+        Dentist updatedDentist = new Dentist();
+        updatedDentist.setId(1L);
+        updatedDentist.setFirstName("Sarah");
+
+        DentistResponseDTO dto = new DentistResponseDTO();
+        dto.setId(1L);
+        dto.setFirstName("Sarah");
+
+        when(dentistService.updateDentist(eq(1L), any(Dentist.class))).thenReturn(updatedDentist);
+        when(modelMapper.map(updatedDentist, DentistResponseDTO.class)).thenReturn(dto);
+
+        String requestBody = """
+            {
+                "firstName": "Sarah"
+            }
+            """;
+
+        mockMvc.perform(put("/dentists/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.firstName").value("Sarah"));
+    }
+
 
 }
