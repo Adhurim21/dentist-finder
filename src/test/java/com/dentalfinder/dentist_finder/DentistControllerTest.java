@@ -8,16 +8,22 @@ import com.dentalfinder.dentist_finder.service.DentistService;
 import com.dentalfinder.dentist_finder.service.InsuranceProviderService;
 import org.junit.jupiter.api.Test;
 
+import org.junit.platform.engine.TestExecutionResult;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.parameters.P;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -43,7 +49,7 @@ public class DentistControllerTest {
 
 
     @Test
-    public void searchByFirstName_returnsCorrectDentists() throws Exception {
+     void searchByFirstName_returnsCorrectDentists() throws Exception {
         Dentist dentist = new Dentist();
         dentist.setId(1L);
         dentist.setFirstName("Mike");
@@ -64,7 +70,7 @@ public class DentistControllerTest {
 
     }
     @Test
-    public void searchByLastName_returnsCorrectDentists()throws Exception{
+     void searchByLastName_returnsCorrectDentists()throws Exception{
         Dentist dentist=new Dentist();
         dentist.setId(1L);
         dentist.setLastName("Jones");
@@ -80,4 +86,54 @@ public class DentistControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].lastName").value("Jones"));
     }
-}
+
+    @Test
+     void getDentistById_returnsCorrectDentist()throws Exception{
+        Dentist dentist=new Dentist();
+        dentist.setId(1L);
+
+        DentistResponseDTO dto=new DentistResponseDTO();
+        dto.setId(1L);
+
+        when(dentistService.getDentistById(1L)).thenReturn(dentist);
+        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
+
+        mockMvc.perform(get("/dentists/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1));
+    }
+
+    @Test
+    void logIn()throws Exception{
+        Dentist dentist=new Dentist();
+        dentist.setId(1L);
+        dentist.setEmail("ABCDE1234@GMAIL.COM");
+        dentist.setPassword("tomi12456@@#");
+
+        DentistResponseDTO dto=new DentistResponseDTO();
+        dto.setId(1L);
+        dto.setEmail("ABCDE1234@GMAIL.COM");
+
+
+
+        when(dentistService.login("ABCDE1234@GMAIL.COM","tomi12456@@#")).thenReturn(dentist);
+        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
+        when(jwtService.generateToken(eq("ABCDE1234@GMAIL.COM"), any())).thenReturn("fake-jwt-token");
+
+        String requestBody = """
+            {
+                "email": "ABCDE1234@GMAIL.COM",
+                "password": "tomi12456@@#"
+            }
+            """;
+
+        mockMvc.perform(post("/dentists/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("ABCDE1234@GMAIL.COM"))
+                .andExpect(jsonPath("$.token").value("fake-jwt-token"));
+    }
+
+
+}3
