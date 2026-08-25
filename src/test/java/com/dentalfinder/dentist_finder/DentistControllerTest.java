@@ -14,16 +14,22 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.parameters.P;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -134,6 +140,64 @@ public class DentistControllerTest {
                 .andExpect(jsonPath("$.email").value("ABCDE1234@GMAIL.COM"))
                 .andExpect(jsonPath("$.token").value("fake-jwt-token"));
     }
+    @Test
+    void searchByCity_returnCorrectDentists()throws Exception{
+        Dentist dentist=new Dentist();
+        dentist.setId(1L);
+        dentist.setCity("SEATTLE");
+
+        DentistResponseDTO dto=new DentistResponseDTO();
+        dto.setId(1L);
+        dto.setCity("SEATTLE");
 
 
-}3
+        Page<Dentist> dentistPage = new PageImpl<>(List.of(dentist));
+
+        when(dentistService.searchByCity(eq("SEATTLE"),any(Pageable.class))).thenReturn(dentistPage);
+        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
+
+        mockMvc.perform(get("/dentists/search/city").param("city","SEATTLE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].city").value("SEATTLE"));
+    }
+
+    @Test
+    void searchByInsurancePlan_returnsCorrectDentists() throws Exception {
+        Dentist dentist = new Dentist();
+        dentist.setId(1L);
+
+        DentistResponseDTO dto = new DentistResponseDTO();
+        dto.setId(1L);
+
+        Page<Dentist> dentistPage = new PageImpl<>(List.of(dentist));
+
+        when(dentistService.searchByInsurancePlan(eq(1L), any(Pageable.class))).thenReturn(dentistPage);
+        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
+
+        mockMvc.perform(get("/dentists/search/insurance").param("insurancePlanId", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(1));
+    }
+
+    @Test
+    void searchBySpeciality_returnsCorrectDentists() throws Exception {
+        Dentist dentist = new Dentist();
+        dentist.setId(1L);
+        dentist.setSpecialties(List.of("Orthodontics"));
+
+        DentistResponseDTO dto = new DentistResponseDTO();
+        dto.setId(1L);
+        dto.setSpecialty("Orthodontics");
+
+        Page<Dentist> dentistPage = new PageImpl<>(List.of(dentist));
+
+        when(dentistService.searchBySpeciality(eq("Orthodontics"), any(Pageable.class))).thenReturn(dentistPage);
+        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
+
+        mockMvc.perform(get("/dentists/search/speciality").param("speciality", "Orthodontics"))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].specialty").value("Orthodontics"));
+    }
+
+}
