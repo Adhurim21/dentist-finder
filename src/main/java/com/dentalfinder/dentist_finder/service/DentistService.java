@@ -25,19 +25,41 @@ public class DentistService {
     }
 
     public Dentist registerDentist(Dentist newDentist) {
+        if (newDentist.getFirstName() == null || newDentist.getFirstName().isBlank()) {
+            throw new IllegalArgumentException("First name is required");
+        }
+        if (newDentist.getLastName() == null || newDentist.getLastName().isBlank()) {
+            throw new IllegalArgumentException("Last name is required");
+        }
+        if (newDentist.getEmail() == null || newDentist.getEmail().isBlank()) {
+            throw new IllegalArgumentException("Email is required");
+        }
+        if (newDentist.getPassword() == null || newDentist.getPassword().isBlank()) {
+            throw new IllegalArgumentException("Password is required");
+        }
         if (dentistRepository.existsByEmail(newDentist.getEmail())) {
             throw new IllegalArgumentException("Dentist already has an account with this email");
         }
+
         newDentist.setPassword(passwordEncoder.encode(newDentist.getPassword()));
         return dentistRepository.save(newDentist);
     }
 
     public Dentist login(String email, String password) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Invalid email or password");
+        }
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("Invalid email or password");
+        }
+
         Dentist dentist = dentistRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
-        if(!passwordEncoder.matches(password,dentist.getPassword())){
-            throw new IllegalArgumentException("Wrong email or password");
+
+        if (!passwordEncoder.matches(password, dentist.getPassword())) {
+            throw new IllegalArgumentException("Invalid email or password");
         }
+
         return dentist;
     }
 

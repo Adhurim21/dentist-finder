@@ -4,6 +4,7 @@ import com.dentalfinder.dentist_finder.controller.DentistController;
 import com.dentalfinder.dentist_finder.controller.PatientController;
 import com.dentalfinder.dentist_finder.dto.PatientResponseDto;
 import com.dentalfinder.dentist_finder.model.Dentist;
+import com.dentalfinder.dentist_finder.model.InsurancePlan;
 import com.dentalfinder.dentist_finder.model.Patient;
 import com.dentalfinder.dentist_finder.security.JwtService;
 import com.dentalfinder.dentist_finder.service.InsuranceProviderService;
@@ -67,5 +68,40 @@ public class PatientControllerTest {
         mockMvc.perform(get("/patients/search/firstName").param("firstName","Mike"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].firstName").value("Mike"));
+    }
+
+
+    @Test
+    void searchByLastName_ReturnsCorrectPatients()throws Exception{
+        Patient patient=new Patient();
+        patient.setId(1L);
+        patient.setLastName("Jones");
+
+        PatientResponseDto dto=new PatientResponseDto();
+        dto.setId(1L);
+        dto.setLastName("Jones");
+
+        Page<Patient> patientPage = new PageImpl<>(List.of(patient));
+
+        when(patientService.searchByLastName(eq("Jones"),any(Pageable.class))).thenReturn(patientPage);
+        when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(dto);
+
+
+        mockMvc.perform(get("/patients/search/lastName").param("lastName","Jones"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].lastName").value("Jones"));
+    }
+
+    @Test
+    void registerPatient()throws Exception{
+        Patient patient=new Patient();
+        patient.setId(1L);
+        patient.setFirstName("Mike");
+        patient.setLastName("Jones");
+        patient.setAge(30);
+        patient.setEmail("ABCDER@GMAIL.COM");
+        patient.setPassword("ABCDEFG1234%%");
+        patient.setInsurancePlan();
+
     }
 }

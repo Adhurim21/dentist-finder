@@ -22,20 +22,38 @@ public class PatientService {
         this.patientRepository = patientRepository;
     }
 
-    public Patient registerPatient(Patient newPatient){
-        if(patientRepository.existsByEmail(newPatient.getEmail())){
+    public Patient registerPatient(Patient newPatient) {
+        if (newPatient.getFirstName() == null || newPatient.getFirstName().isBlank()) {
+            throw new IllegalArgumentException("First name is required");
+        }
+        if (newPatient.getLastName() == null || newPatient.getLastName().isBlank()) {
+            throw new IllegalArgumentException("Last name is required");
+        }
+        if (newPatient.getEmail() == null || newPatient.getEmail().isBlank()) {
+            throw new IllegalArgumentException("Email is required");
+        }
+        if (patientRepository.existsByEmail(newPatient.getEmail())) {
             throw new IllegalArgumentException("There is a patient who already has this email");
         }
+
         newPatient.setPassword(passwordEncoder.encode(newPatient.getPassword()));
         return patientRepository.save(newPatient);
     }
-
-    public Patient logInPatient(String email, String password){
-        Patient patient=patientRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
-        if(!passwordEncoder.matches(password,patient.getPassword())){
-            throw  new IllegalArgumentException("Invalid email or password");
+    public Patient logInPatient(String email, String password) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Invalid email or password");
         }
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("Invalid email or password");
+        }
+
+        Patient patient = patientRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
+
+        if (!passwordEncoder.matches(password, patient.getPassword())) {
+            throw new IllegalArgumentException("Invalid email or password");
+        }
+
         return patient;
     }
 
