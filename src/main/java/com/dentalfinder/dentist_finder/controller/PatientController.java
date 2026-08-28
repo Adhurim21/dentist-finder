@@ -55,13 +55,20 @@ public class PatientController {
     }
     @PostMapping("/login")
     public PatientResponseDto login(@RequestBody LogInRequestDto request){
+
         Patient patient=patientService.logInPatient(request.getEmail(),request.getPassword());
+
         Map<String, Object>claims=new HashMap<>();
+
         claims.put("role","Patient");
         claims.put("id",patient.getId());
+
         String token=jwtService.generateToken(patient.getEmail(),claims);
         PatientResponseDto dto=modelMapper.map(patient, PatientResponseDto.class);
-        dto.setInsurancePlanName(patient.getInsurancePlan().getName());
+
+        if (patient.getInsurancePlan() != null) {
+            dto.setInsurancePlanName(patient.getInsurancePlan().getName());
+        }
         dto.setToken(token);
         return dto;
     }

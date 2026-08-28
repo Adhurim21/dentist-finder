@@ -32,7 +32,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(PatientController.class)
-
 public class PatientControllerTest {
 
     @Autowired
@@ -95,7 +94,7 @@ public class PatientControllerTest {
     }
 
     @Test
-    void registerPatient() throws Exception {
+    void register_returnsRegisteredPatientWithToken() throws Exception {
         InsurancePlan plan = new InsurancePlan();
         plan.setName("INSURANCEPLAN");
 
@@ -139,4 +138,34 @@ public class PatientControllerTest {
                 .andExpect(jsonPath("$.insurancePlanName").value("INSURANCEPLAN"))
                 .andExpect(jsonPath("$.token").value("fake-jwt-token"));
     }
-}
+
+    @Test
+    void logInPatient() throws Exception {
+        Patient patient=new Patient();
+        patient.setId(1L);
+        patient.setEmail("ABCDEF@GMAIL.COM");
+        patient.setPassword("ABCDEF1234%%");
+
+        PatientResponseDto dto = new PatientResponseDto();
+        dto.setId(1L);
+        dto.setEmail("ABCDEF@GMAIL.COM");
+
+        when(patientService.logInPatient("ABCDEF@GMAIL.COM","ABCDEF1234%%")).thenReturn(patient);
+        when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(dto);
+        when(jwtService.generateToken(eq("ABCDEF@GMAIL.COM"), any())).thenReturn("fake-jwt-token");
+
+        String requestBody = """
+            {
+                "email": "ABCDEF@GMAIL.COM",
+                "password": "ABCDEF1234%%"
+            }
+            """;
+
+        mockMvc.perform(post("/patients/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("ABCDEF@GMAIL.COM"))
+                .andExpect(jsonPath("$.token").value("fake-jwt-token"));
+    }
+    }
