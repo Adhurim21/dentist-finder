@@ -79,7 +79,7 @@ public class PatientController {
         return modelMapper.map(patient, PatientResponseDto.class);
     }
 
-    @DeleteMapping("/delete")
+    @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void>deletePatient(@PathVariable Long id){
         patientService.deletePatient(id);
         return ResponseEntity.noContent().build();

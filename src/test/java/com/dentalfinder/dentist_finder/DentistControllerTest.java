@@ -266,8 +266,6 @@ public class DentistControllerTest {
     }
     @Test
     void updateDentist_returnsUpdatedDentist() throws Exception {
-        Dentist updatedInfo = new Dentist();
-        updatedInfo.setFirstName("Sarah");
 
         Dentist updatedDentist = new Dentist();
         updatedDentist.setId(1L);
@@ -292,6 +290,5 @@ public class DentistControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.firstName").value("Sarah"));
     }
-
 
 }

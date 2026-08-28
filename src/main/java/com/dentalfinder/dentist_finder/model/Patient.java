@@ -37,7 +37,6 @@ public class Patient {
     @Pattern(regexp = "^\\+?[0-9]{7,15}$", message = "Invalid phone number")
     private String phone;
 
-    @Column(nullable = false)
     private int age;
 
     @ManyToOne

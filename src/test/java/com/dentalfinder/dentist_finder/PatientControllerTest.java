@@ -26,8 +26,7 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -35,10 +34,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class PatientControllerTest {
 
     @Autowired
-   private MockMvc mockMvc;
+    private MockMvc mockMvc;
 
     @MockitoBean
-   private PatientService patientService;
+    private PatientService patientService;
 
     @MockitoBean
     private ModelMapper modelMapper;
@@ -51,44 +50,44 @@ public class PatientControllerTest {
     private InsuranceProviderService insuranceProviderService;
 
     @Test
-    void searchByFirstName_ReturnsCorrectPatients()throws Exception{
-        Patient patient=new Patient();
+    void searchByFirstName_ReturnsCorrectPatients() throws Exception {
+        Patient patient = new Patient();
         patient.setId(1L);
         patient.setFirstName("Mike");
 
-        PatientResponseDto dto=new PatientResponseDto();
+        PatientResponseDto dto = new PatientResponseDto();
         dto.setId(1L);
         dto.setFirstName("Mike");
 
         Page<Patient> patientPage = new PageImpl<>(List.of(patient));
 
-        when(patientService.searchByFirstName(eq("Mike"),any(Pageable.class))).thenReturn(patientPage);
+        when(patientService.searchByFirstName(eq("Mike"), any(Pageable.class))).thenReturn(patientPage);
         when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(dto);
 
 
-        mockMvc.perform(get("/patients/search/firstName").param("firstName","Mike"))
+        mockMvc.perform(get("/patients/search/firstName").param("firstName", "Mike"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].firstName").value("Mike"));
     }
 
 
     @Test
-    void searchByLastName_ReturnsCorrectPatients()throws Exception{
-        Patient patient=new Patient();
+    void searchByLastName_ReturnsCorrectPatients() throws Exception {
+        Patient patient = new Patient();
         patient.setId(1L);
         patient.setLastName("Jones");
 
-        PatientResponseDto dto=new PatientResponseDto();
+        PatientResponseDto dto = new PatientResponseDto();
         dto.setId(1L);
         dto.setLastName("Jones");
 
         Page<Patient> patientPage = new PageImpl<>(List.of(patient));
 
-        when(patientService.searchByLastName(eq("Jones"),any(Pageable.class))).thenReturn(patientPage);
+        when(patientService.searchByLastName(eq("Jones"), any(Pageable.class))).thenReturn(patientPage);
         when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(dto);
 
 
-        mockMvc.perform(get("/patients/search/lastName").param("lastName","Jones"))
+        mockMvc.perform(get("/patients/search/lastName").param("lastName", "Jones"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].lastName").value("Jones"));
     }
@@ -119,14 +118,14 @@ public class PatientControllerTest {
         when(jwtService.generateToken(eq("ABCDEF@GMAIL.COM"), any())).thenReturn("fake-jwt-token");
 
         String requestBody = """
-            {
-                "firstName": "Mike",
-                "lastName": "Jones",
-                "age": 30,
-                "email": "ABCDEF@GMAIL.COM",
-                "password": "ABCDEF1234%%"
-            }
-            """;
+                {
+                    "firstName": "Mike",
+                    "lastName": "Jones",
+                    "age": 30,
+                    "email": "ABCDEF@GMAIL.COM",
+                    "password": "ABCDEF1234%%"
+                }
+                """;
 
         mockMvc.perform(post("/patients/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -141,7 +140,7 @@ public class PatientControllerTest {
 
     @Test
     void logInPatient() throws Exception {
-        Patient patient=new Patient();
+        Patient patient = new Patient();
         patient.setId(1L);
         patient.setEmail("ABCDEF@GMAIL.COM");
         patient.setPassword("ABCDEF1234%%");
@@ -150,16 +149,16 @@ public class PatientControllerTest {
         dto.setId(1L);
         dto.setEmail("ABCDEF@GMAIL.COM");
 
-        when(patientService.logInPatient("ABCDEF@GMAIL.COM","ABCDEF1234%%")).thenReturn(patient);
+        when(patientService.logInPatient("ABCDEF@GMAIL.COM", "ABCDEF1234%%")).thenReturn(patient);
         when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(dto);
         when(jwtService.generateToken(eq("ABCDEF@GMAIL.COM"), any())).thenReturn("fake-jwt-token");
 
         String requestBody = """
-            {
-                "email": "ABCDEF@GMAIL.COM",
-                "password": "ABCDEF1234%%"
-            }
-            """;
+                {
+                    "email": "ABCDEF@GMAIL.COM",
+                    "password": "ABCDEF1234%%"
+                }
+                """;
 
         mockMvc.perform(post("/patients/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -168,4 +167,57 @@ public class PatientControllerTest {
                 .andExpect(jsonPath("$.email").value("ABCDEF@GMAIL.COM"))
                 .andExpect(jsonPath("$.token").value("fake-jwt-token"));
     }
+
+    @Test
+    void getPatientById_ReturnsCorrectPatient() throws Exception {
+        Patient patient = new Patient();
+        patient.setId(1L);
+
+        PatientResponseDto dto = new PatientResponseDto();
+        dto.setId(1L);
+
+        when(patientService.getPatientById(1L)).thenReturn(patient);
+        when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(dto);
+
+        mockMvc.perform(get("/patients/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1));
     }
+
+    @Test
+    void deletePatient_returnsNoContent() throws Exception {
+        mockMvc.perform(delete("/patients/delete/1"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void updatePatient_returnsUpdatedPatient() throws Exception {
+        Patient updatedPatient = new Patient();
+        updatedPatient.setId(1L);
+        updatedPatient.setLastName("Smith");
+
+        PatientResponseDto dto = new PatientResponseDto();
+        dto.setId(1L);
+        dto.setLastName("Smith");
+
+        when(patientService.updatePatient(eq(1L), any(Patient.class))).thenReturn(updatedPatient);
+        when(modelMapper.map(updatedPatient, PatientResponseDto.class)).thenReturn(dto);
+
+        String requestBody = """
+                {
+                    "firstName": "John",
+                    "lastName": "Smith",
+                    "email": "john@gmail.com",
+                    "password": "somepassword",
+                    "phone": "1234567890",
+                    "age": 30
+                }
+                """;
+
+        mockMvc.perform(put("/patients/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lastName").value("Smith"));
+    }
+}
