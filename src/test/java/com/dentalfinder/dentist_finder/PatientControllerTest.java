@@ -17,6 +17,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -25,6 +26,7 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -93,15 +95,48 @@ public class PatientControllerTest {
     }
 
     @Test
-    void registerPatient()throws Exception{
-        Patient patient=new Patient();
+    void registerPatient() throws Exception {
+        InsurancePlan plan = new InsurancePlan();
+        plan.setName("INSURANCEPLAN");
+
+        Patient patient = new Patient();
         patient.setId(1L);
         patient.setFirstName("Mike");
         patient.setLastName("Jones");
         patient.setAge(30);
-        patient.setEmail("ABCDER@GMAIL.COM");
-        patient.setPassword("ABCDEFG1234%%");
-        patient.setInsurancePlan();
+        patient.setEmail("ABCDEF@GMAIL.COM");
+        patient.setPassword("ABCDEF1234%%");
+        patient.setInsurancePlan(plan);
 
+        PatientResponseDto dto = new PatientResponseDto();
+        dto.setId(1L);
+        dto.setFirstName("Mike");
+        dto.setLastName("Jones");
+        dto.setAge(30);
+        dto.setEmail("ABCDEF@GMAIL.COM");
+
+        when(patientService.registerPatient(any(Patient.class))).thenReturn(patient);
+        when(modelMapper.map(any(Patient.class), eq(PatientResponseDto.class))).thenReturn(dto);
+        when(jwtService.generateToken(eq("ABCDEF@GMAIL.COM"), any())).thenReturn("fake-jwt-token");
+
+        String requestBody = """
+            {
+                "firstName": "Mike",
+                "lastName": "Jones",
+                "age": 30,
+                "email": "ABCDEF@GMAIL.COM",
+                "password": "ABCDEF1234%%"
+            }
+            """;
+
+        mockMvc.perform(post("/patients/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.firstName").value("Mike"))
+                .andExpect(jsonPath("$.lastName").value("Jones"))
+                .andExpect(jsonPath("$.email").value("ABCDEF@GMAIL.COM"))
+                .andExpect(jsonPath("$.insurancePlanName").value("INSURANCEPLAN"))
+                .andExpect(jsonPath("$.token").value("fake-jwt-token"));
     }
 }

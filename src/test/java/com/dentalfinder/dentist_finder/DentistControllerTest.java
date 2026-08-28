@@ -108,12 +108,14 @@ public class DentistControllerTest {
         Dentist dentist = new Dentist();
         dentist.setId(1L);
         dentist.setFirstName("Mike");
+        dentist.setLastName("Smith");
         dentist.setEmail("ABCDE1234@GMAIL.COM");
         dentist.setPassword("tomi12456@@#");
 
         DentistResponseDTO dto = new DentistResponseDTO();
         dto.setId(1L);
         dto.setFirstName("Mike");
+        dto.setLastName("Smith");
         dto.setEmail("ABCDE1234@GMAIL.COM");
 
         when(dentistService.registerDentist(any(Dentist.class))).thenReturn(dentist);
@@ -121,21 +123,24 @@ public class DentistControllerTest {
         when(jwtService.generateToken(eq("ABCDE1234@GMAIL.COM"), any())).thenReturn("fake-jwt-token");
 
         String requestBody = """
-            {
-                "firstName": "Mike",
-                "email": "ABCDE1234@GMAIL.COM",
-                "password": "tomi12456@@#"
-            }
-            """;
+                {
+                    "firstName": "Mike",
+                    "lastName": "Smith",
+                    "email": "ABCDE1234@GMAIL.COM",
+                    "password": "tomi12456@@#"
+                }
+                """;
 
         mockMvc.perform(post("/dentists/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.firstName").value("Mike"))
+                .andExpect(jsonPath("$.lastName").value("Smith"))
                 .andExpect(jsonPath("$.email").value("ABCDE1234@GMAIL.COM"))
                 .andExpect(jsonPath("$.token").value("fake-jwt-token"));
     }
+
 
     @Test
     void logIn()throws Exception{
