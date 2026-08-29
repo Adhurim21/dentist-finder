@@ -291,4 +291,9 @@ public class DentistControllerTest {
                 .andExpect(jsonPath("$.firstName").value("Sarah"));
     }
 
+    @Test
+    void deleteDentist_returnsNoContent ()throws Exception{
+        mockMvc.perform(delete("/dentists/delete/1"))
+                .andExpect(status().isNoContent());
+    }
 }

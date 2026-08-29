@@ -4,14 +4,13 @@ package com.dentalfinder.dentist_finder.controller;
 import com.dentalfinder.dentist_finder.dto.DentistResponseDTO;
 import com.dentalfinder.dentist_finder.dto.LogInRequestDto;
 import com.dentalfinder.dentist_finder.model.Dentist;
-import com.dentalfinder.dentist_finder.model.InsurancePlan;
-import com.dentalfinder.dentist_finder.repository.DentistRepository;
 import com.dentalfinder.dentist_finder.security.JwtService;
 import com.dentalfinder.dentist_finder.service.DentistService;
 import com.dentalfinder.dentist_finder.service.InsuranceProviderService;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -116,5 +115,11 @@ public class DentistController {
     public DentistResponseDTO updateDentist(@PathVariable Long id, @RequestBody Dentist updatedInfo) {
         Dentist updatedDentist = dentistService.updateDentist(id, updatedInfo);
         return modelMapper.map(updatedDentist, DentistResponseDTO.class);
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<Void> deleteDentist(@PathVariable Long id){
+        dentistService.deleteDentist(id);
+        return ResponseEntity.noContent().build();
     }
 }
