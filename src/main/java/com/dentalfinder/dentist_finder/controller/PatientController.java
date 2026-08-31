@@ -40,6 +40,12 @@ public class PatientController {
         Page<Patient> patients=patientService.searchByLastName(lastName,pageable);
         return patients.map(patient -> modelMapper.map(patient, PatientResponseDto.class));
     }
+    @GetMapping("/search/insurancePlan")
+    public Page<PatientResponseDto> searchByInsurancePlan(@RequestParam Long insurancePlanId, Pageable pageable) {
+        Page<Patient> patients = patientService.searchByInsurancePlan(insurancePlanId, pageable);
+        return patients.map(patient -> modelMapper.map(patient, PatientResponseDto.class));
+    }
+
 
     @PostMapping("/register")
     public PatientResponseDto register(@RequestBody Patient newPatient) {

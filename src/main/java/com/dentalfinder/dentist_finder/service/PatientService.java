@@ -70,9 +70,8 @@ public class PatientService {
         return patientRepository.findByLastNameContainingIgnoreCase(lastName,pageable);
     }
 
-    //Latter add when appointment request is made
-    public List<Patient>searchByInsurancePlan(Long insurancePlanId){
-        return patientRepository.findByInsurancePlan_Id(insurancePlanId);
+    public Page<Patient>searchByInsurancePlan(Long insurancePlanId,Pageable pageable){
+        return patientRepository.findByInsurancePlan_Id(insurancePlanId,pageable);
     }
 
     public void deletePatient(Long id){

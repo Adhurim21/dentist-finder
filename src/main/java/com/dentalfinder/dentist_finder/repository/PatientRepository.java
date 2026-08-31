@@ -20,5 +20,5 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
 
     List<Patient> findByPhone(String phone);
 
-    List<Patient> findByInsurancePlan_Id(Long insurancePlanId);
+    Page<Patient> findByInsurancePlan_Id(Long insurancePlanId,Pageable pageable);
 }

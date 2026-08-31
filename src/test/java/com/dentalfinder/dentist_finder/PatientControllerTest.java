@@ -93,6 +93,30 @@ public class PatientControllerTest {
     }
 
     @Test
+    void searchByInsurancePlan_ReturnsCorrectPatients()throws Exception{
+
+        InsurancePlan insurancePlan=new InsurancePlan();
+        insurancePlan.setName("TestInsurance");
+
+        Patient patient = new Patient();
+        patient.setId(1L);
+        patient.setInsurancePlan(insurancePlan);
+
+        PatientResponseDto dto=new PatientResponseDto();
+        dto.setId(1L);
+        dto.setInsurancePlanName("TestInsurance");
+
+        Page<Patient> patientPage = new PageImpl<>(List.of(patient));
+
+        when(patientService.searchByInsurancePlan(eq(1L), any(Pageable.class))).thenReturn(patientPage);
+        when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(dto);
+
+        mockMvc.perform(get("/patients/search/insurancePlan").param("insurancePlanId","1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].insurancePlanName").value("TestInsurance"));
+    }
+
+    @Test
     void register_returnsRegisteredPatientWithToken() throws Exception {
         InsurancePlan plan = new InsurancePlan();
         plan.setName("INSURANCEPLAN");
