@@ -3,9 +3,11 @@ package com.dentalfinder.dentist_finder;
 import com.dentalfinder.dentist_finder.controller.DentistController;
 import com.dentalfinder.dentist_finder.dto.DentistResponseDTO;
 import com.dentalfinder.dentist_finder.model.Dentist;
+import com.dentalfinder.dentist_finder.security.AuthenticatedUser;
 import com.dentalfinder.dentist_finder.security.JwtService;
 import com.dentalfinder.dentist_finder.service.DentistService;
 import com.dentalfinder.dentist_finder.service.InsuranceProviderService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import org.modelmapper.ModelMapper;
@@ -15,6 +17,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -47,6 +52,17 @@ public class DentistControllerTest {
     @MockitoBean
     private InsuranceProviderService insuranceProviderService;
 
+    private void authenticateAs(Long id, String role) {
+        AuthenticatedUser principal = new AuthenticatedUser(id, "test@example.com", role);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(principal, null,
+                        List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))));
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
     @Test
      void searchByFirstName_returnsCorrectDentists() throws Exception {
@@ -244,6 +260,7 @@ public class DentistControllerTest {
         when(dentistService.addInsurancePlan(1L, 2L)).thenReturn(dentist);
         when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
 
+        authenticateAs(1L, "Dentist");
         mockMvc.perform(put("/dentists/1/insurance-plans/2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1));
@@ -260,6 +277,7 @@ public class DentistControllerTest {
         when(dentistService.removeInsurancePlan(1L, 2L)).thenReturn(dentist);
         when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
 
+        authenticateAs(1L, "Dentist");
         mockMvc.perform(delete("/dentists/1/insurance-plans/2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1));
@@ -284,6 +302,7 @@ public class DentistControllerTest {
             }
             """;
 
+        authenticateAs(1L, "Dentist");
         mockMvc.perform(put("/dentists/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
@@ -293,6 +312,7 @@ public class DentistControllerTest {
 
     @Test
     void deleteDentist_returnsNoContent ()throws Exception{
+        authenticateAs(1L, "Dentist");
         mockMvc.perform(delete("/dentists/delete/1"))
                 .andExpect(status().isNoContent());
     }

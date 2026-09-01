@@ -6,10 +6,12 @@ import com.dentalfinder.dentist_finder.dto.PatientResponseDto;
 import com.dentalfinder.dentist_finder.model.Dentist;
 import com.dentalfinder.dentist_finder.model.InsurancePlan;
 import com.dentalfinder.dentist_finder.model.Patient;
+import com.dentalfinder.dentist_finder.security.AuthenticatedUser;
 import com.dentalfinder.dentist_finder.security.JwtService;
 import com.dentalfinder.dentist_finder.service.InsuranceProviderService;
 import com.dentalfinder.dentist_finder.service.PatientService;
 import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +20,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -48,6 +53,18 @@ public class PatientControllerTest {
 
     @MockitoBean
     private InsuranceProviderService insuranceProviderService;
+
+    private void authenticateAs(Long id, String role) {
+        AuthenticatedUser principal = new AuthenticatedUser(id, "test@example.com", role);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(principal, null,
+                        List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))));
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
     @Test
     void searchByFirstName_ReturnsCorrectPatients() throws Exception {
@@ -137,7 +154,7 @@ public class PatientControllerTest {
         dto.setAge(30);
         dto.setEmail("ABCDEF@GMAIL.COM");
 
-        when(patientService.registerPatient(any(Patient.class))).thenReturn(patient);
+        when(patientService.registerPatient(any(Patient.class), eq(1L))).thenReturn(patient);
         when(modelMapper.map(any(Patient.class), eq(PatientResponseDto.class))).thenReturn(dto);
         when(jwtService.generateToken(eq("ABCDEF@GMAIL.COM"), any())).thenReturn("fake-jwt-token");
 
@@ -147,7 +164,8 @@ public class PatientControllerTest {
                     "lastName": "Jones",
                     "age": 30,
                     "email": "ABCDEF@GMAIL.COM",
-                    "password": "ABCDEF1234%%"
+                    "password": "ABCDEF1234%%",
+                    "insurancePlanId": 1
                 }
                 """;
 
@@ -203,6 +221,7 @@ public class PatientControllerTest {
         when(patientService.getPatientById(1L)).thenReturn(patient);
         when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(dto);
 
+        authenticateAs(1L, "Patient");
         mockMvc.perform(get("/patients/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1));
@@ -210,6 +229,7 @@ public class PatientControllerTest {
 
     @Test
     void deletePatient_returnsNoContent() throws Exception {
+        authenticateAs(1L, "Patient");
         mockMvc.perform(delete("/patients/delete/1"))
                 .andExpect(status().isNoContent());
     }
@@ -238,10 +258,18 @@ public class PatientControllerTest {
                 }
                 """;
 
+        authenticateAs(1L, "Patient");
         mockMvc.perform(put("/patients/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lastName").value("Smith"));
+    }
+
+    @Test
+    void getPatientById_deniedForDifferentPatient() throws Exception {
+        authenticateAs(11L, "Patient");
+        mockMvc.perform(get("/patients/1"))
+                .andExpect(status().isForbidden());
     }
 }
