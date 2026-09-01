@@ -5,6 +5,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -30,10 +32,17 @@ public class JwtFilter extends OncePerRequestFilter {
             token=authHeader.substring(7);
 
         if(jwtService.isTokenValid(token)){
-            String email= jwtService.extractEmail(token);
+            String email = jwtService.extractEmail(token);
+            String role = jwtService.extractRole(token);
+            Long id = jwtService.extractId(token);
+
+            AuthenticatedUser principal = new AuthenticatedUser(id, email, role);
+            List<GrantedAuthority> authorities = role != null
+                    ? List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
+                    : List.of();
 
             UsernamePasswordAuthenticationToken authToken=
-                    new UsernamePasswordAuthenticationToken(email,null, List.of());
+                    new UsernamePasswordAuthenticationToken(principal,null, authorities);
             authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
             SecurityContextHolder.getContext().setAuthentication(authToken);
