@@ -2,8 +2,11 @@ package com.dentalfinder.dentist_finder.controller;
 
 
 import com.dentalfinder.dentist_finder.dto.LogInRequestDto;
+import com.dentalfinder.dentist_finder.dto.PatientRegisterRequestDto;
 import com.dentalfinder.dentist_finder.dto.PatientResponseDto;
+import com.dentalfinder.dentist_finder.dto.PatientUpdateRequestDto;
 import com.dentalfinder.dentist_finder.model.Patient;
+import com.dentalfinder.dentist_finder.security.AuthUtils;
 import com.dentalfinder.dentist_finder.security.JwtService;
 import com.dentalfinder.dentist_finder.service.PatientService;
 import org.modelmapper.ModelMapper;
@@ -48,8 +51,16 @@ public class PatientController {
 
 
     @PostMapping("/register")
-    public PatientResponseDto register(@RequestBody Patient newPatient) {
-        Patient savedPatient = patientService.registerPatient(newPatient);
+    public PatientResponseDto register(@RequestBody PatientRegisterRequestDto request) {
+        Patient newPatient = new Patient();
+        newPatient.setFirstName(request.getFirstName());
+        newPatient.setLastName(request.getLastName());
+        newPatient.setEmail(request.getEmail());
+        newPatient.setPassword(request.getPassword());
+        newPatient.setPhone(request.getPhone());
+        newPatient.setAge(request.getAge());
+
+        Patient savedPatient = patientService.registerPatient(newPatient, request.getInsurancePlanId());
         Map<String,Object> claims=new HashMap<>();
         claims.put("role","Patient");
         claims.put("id",savedPatient.getId());
@@ -81,18 +92,27 @@ public class PatientController {
 
     @GetMapping("/{id}")
     public PatientResponseDto getPatientById(@PathVariable Long id){
+        AuthUtils.requireSelf("Patient", id);
         Patient patient=patientService.getPatientById(id);
         return modelMapper.map(patient, PatientResponseDto.class);
     }
 
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void>deletePatient(@PathVariable Long id){
+        AuthUtils.requireSelf("Patient", id);
         patientService.deletePatient(id);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")
-    public PatientResponseDto updatePatient(@PathVariable Long id, @RequestBody Patient updateInfo){
+    public PatientResponseDto updatePatient(@PathVariable Long id, @RequestBody PatientUpdateRequestDto request){
+        AuthUtils.requireSelf("Patient", id);
+        Patient updateInfo = new Patient();
+        updateInfo.setFirstName(request.getFirstName());
+        updateInfo.setLastName(request.getLastName());
+        updateInfo.setPhone(request.getPhone());
+        updateInfo.setAge(request.getAge());
+
         Patient updatedPatient = patientService.updatePatient(id, updateInfo);
         return modelMapper.map(updatedPatient, PatientResponseDto.class);
     }
