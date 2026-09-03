@@ -1,7 +1,9 @@
 package com.dentalfinder.dentist_finder.service;
 
 import com.dentalfinder.dentist_finder.model.Dentist;
+import com.dentalfinder.dentist_finder.model.InsurancePlan;
 import com.dentalfinder.dentist_finder.model.Patient;
+import com.dentalfinder.dentist_finder.repository.InsurancePlanRepository;
 import com.dentalfinder.dentist_finder.repository.PatientRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,13 +18,15 @@ public class PatientService {
 
     private PatientRepository patientRepository;
     private final PasswordEncoder passwordEncoder;
+    private final InsurancePlanRepository insurancePlanRepository;
 
-    public PatientService(PasswordEncoder passwordEncoder, PatientRepository patientRepository) {
+    public PatientService(PasswordEncoder passwordEncoder, PatientRepository patientRepository, InsurancePlanRepository insurancePlanRepository) {
         this.passwordEncoder = passwordEncoder;
         this.patientRepository = patientRepository;
+        this.insurancePlanRepository = insurancePlanRepository;
     }
 
-    public Patient registerPatient(Patient newPatient) {
+    public Patient registerPatient(Patient newPatient, Long insurancePlanId) {
         if (newPatient.getFirstName() == null || newPatient.getFirstName().isBlank()) {
             throw new IllegalArgumentException("First name is required");
         }
@@ -35,6 +39,10 @@ public class PatientService {
         if (patientRepository.existsByEmail(newPatient.getEmail())) {
             throw new IllegalArgumentException("There is a patient who already has this email");
         }
+
+        InsurancePlan insurancePlan = insurancePlanRepository.findById(insurancePlanId)
+                .orElseThrow(() -> new IllegalArgumentException("Insurance plan not found"));
+        newPatient.setInsurancePlan(insurancePlan);
 
         newPatient.setPassword(passwordEncoder.encode(newPatient.getPassword()));
         return patientRepository.save(newPatient);

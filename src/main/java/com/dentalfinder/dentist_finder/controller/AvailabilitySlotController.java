@@ -2,9 +2,9 @@ package com.dentalfinder.dentist_finder.controller;
 
 import com.dentalfinder.dentist_finder.dto.AvailabilitySlotResponseDto;
 import com.dentalfinder.dentist_finder.model.AvailabilitySlot;
+import com.dentalfinder.dentist_finder.security.AuthUtils;
 import com.dentalfinder.dentist_finder.service.AvailabilitySlotService;
-import com.dentalfinder.dentist_finder.service.DentistService;
-import com.dentalfinder.dentist_finder.service.PatientService;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,13 +17,14 @@ public class AvailabilitySlotController {
     private final AvailabilitySlotService availabilitySlotService;
     private final ModelMapper modelMapper;
 
-    public AvailabilitySlotController(AvailabilitySlotService availabilitySlotService, DentistService dentistService, PatientService patientService, AvailabilitySlotResponseDto availabilitySlotResponseDto, ModelMapper modelMapper) {
+    public AvailabilitySlotController(AvailabilitySlotService availabilitySlotService, ModelMapper modelMapper) {
         this.availabilitySlotService = availabilitySlotService;
         this.modelMapper = modelMapper;
     }
 
     @GetMapping("/dentist/{dentistId}/slots")
-    public List<AvailabilitySlotResponseDto> findByDentistId(@PathVariable Long dentistId) {
+    public List<AvailabilitySlotResponseDto> findAllSlotsByDentistId(@PathVariable Long dentistId) {
+        AuthUtils.requireSelf("Dentist",dentistId);
         List<AvailabilitySlot> slots = availabilitySlotService.findByDentistId(dentistId);
         return slots.stream()
                 .map(slot -> modelMapper.map(slot, AvailabilitySlotResponseDto.class))
@@ -31,7 +32,8 @@ public class AvailabilitySlotController {
     }
 
     @GetMapping("/patient/{patientId}/slots")
-    public List<AvailabilitySlotResponseDto> findByPatientId(@PathVariable Long patientId) {
+    public List<AvailabilitySlotResponseDto> findAllSlotsByPatientId(@PathVariable Long patientId) {
+        AuthUtils.requireSelf("Patient",patientId);
         List<AvailabilitySlot> slots = availabilitySlotService.findByPatientId(patientId);
         return slots.stream()
                 .map(slot -> modelMapper.map(slot, AvailabilitySlotResponseDto.class))
@@ -51,6 +53,7 @@ public class AvailabilitySlotController {
             @PathVariable Long dentistId,
             @RequestParam LocalDateTime startTime,
             @RequestParam LocalDateTime endTime) {
+        AuthUtils.requireSelf("Dentist",dentistId);
         AvailabilitySlot slot = availabilitySlotService.createSlot(dentistId, startTime, endTime);
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
@@ -60,14 +63,16 @@ public class AvailabilitySlotController {
             @PathVariable Long slotId,
             @PathVariable Long patientId,
             @RequestParam String patientNote) {
+        AuthUtils.requireSelf("Patient",patientId);
         AvailabilitySlot slot = availabilitySlotService.bookAppointment(slotId, patientId, patientNote);
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
 
-    @PostMapping("slot/{slotId}/cancel/{patientId}")
+    @PostMapping("/slots/{slotId}/cancel/{patientId}")
     public AvailabilitySlotResponseDto cancelAppointment(@PathVariable Long slotId,
                                                          @PathVariable Long patientId,
                                                          @RequestParam String patientNote) {
+        AuthUtils.requireSelf("Patient",patientId);
         AvailabilitySlot slot = availabilitySlotService.cancelAppointment(slotId, patientId, patientNote);
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
@@ -77,6 +82,7 @@ public class AvailabilitySlotController {
                                                              @RequestParam Long newSlotId,
                                                              @RequestParam Long patientId,
                                                              @RequestParam String patientNote) {
+        AuthUtils.requireSelf("Patient",patientId);
         AvailabilitySlot slot = availabilitySlotService.rescheduleAppointment(currentSlotId, newSlotId, patientId, patientNote);
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
@@ -86,6 +92,7 @@ public class AvailabilitySlotController {
                                                   @RequestParam LocalDateTime startTime,
                                                   @RequestParam LocalDateTime endTime,
                                                   @RequestParam Long dentistId) {
+        AuthUtils.requireSelf("Dentist",dentistId);
         AvailabilitySlot slot = availabilitySlotService.updateSlot(slotId, startTime, endTime, dentistId);
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
@@ -94,6 +101,7 @@ public class AvailabilitySlotController {
     public AvailabilitySlotResponseDto completeAppointment(@PathVariable Long slotId,
                                                            @PathVariable Long dentistId,
                                                            @RequestParam String dentistNote) {
+        AuthUtils.requireSelf("Dentist",dentistId);
         AvailabilitySlot slot = availabilitySlotService.completeAppointment(slotId, dentistId, dentistNote);
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
