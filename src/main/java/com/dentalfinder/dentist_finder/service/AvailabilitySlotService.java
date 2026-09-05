@@ -87,7 +87,7 @@ public class AvailabilitySlotService {
         if (appointmentSlot.getStatus() == SlotStatus.CANCELLED) {
             throw new IllegalArgumentException("Appointment is already canceled");
         }
-        if (appointmentSlot.getPatient() == null && !appointmentSlot.getId().equals(patientId)) {
+        if (appointmentSlot.getPatient()== null || !appointmentSlot.getPatient().getId().equals(patientId)) {
             throw new IllegalArgumentException("This appointment does not belong to this patient");
         }
         appointmentSlot.setStatus(SlotStatus.CANCELLED);
