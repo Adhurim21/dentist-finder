@@ -8,6 +8,8 @@ import com.dentalfinder.dentist_finder.model.InsurancePlan;
 import com.dentalfinder.dentist_finder.model.Patient;
 import com.dentalfinder.dentist_finder.security.AuthenticatedUser;
 import com.dentalfinder.dentist_finder.security.JwtService;
+import com.dentalfinder.dentist_finder.service.AvailabilitySlotService;
+import com.dentalfinder.dentist_finder.service.DentistPatientRelationshipService;
 import com.dentalfinder.dentist_finder.service.InsuranceProviderService;
 import com.dentalfinder.dentist_finder.service.PatientService;
 import com.jayway.jsonpath.JsonPath;
@@ -54,6 +56,13 @@ public class PatientControllerTest {
     @MockitoBean
     private InsuranceProviderService insuranceProviderService;
 
+    @MockitoBean
+    private AvailabilitySlotService availabilitySlotService;
+
+
+    @MockitoBean
+    private DentistPatientRelationshipService dentistPatientRelationshipService;
+
     private void authenticateAs(Long id, String role) {
         AuthenticatedUser principal = new AuthenticatedUser(id, "test@example.com", role);
         SecurityContextHolder.getContext().setAuthentication(
@@ -67,7 +76,7 @@ public class PatientControllerTest {
     }
 
     @Test
-    void searchByFirstName_ReturnsCorrectPatients() throws Exception {
+    void searchMyPatientsBySearchTerm_ReturnsCorrectPatients() throws Exception {
         Patient patient = new Patient();
         patient.setId(1L);
         patient.setFirstName("Mike");
@@ -78,61 +87,27 @@ public class PatientControllerTest {
 
         Page<Patient> patientPage = new PageImpl<>(List.of(patient));
 
-        when(patientService.searchByFirstName(eq("Mike"), any(Pageable.class))).thenReturn(patientPage);
+        when(dentistPatientRelationshipService.searchDentistsOwnPatientsBySearchTerm(eq(5L), eq("Mike"), any(Pageable.class)))
+                .thenReturn(patientPage);
         when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(dto);
 
-
-        mockMvc.perform(get("/patients/search/firstName").param("firstName", "Mike"))
+        authenticateAs(5L, "Dentist");
+        mockMvc.perform(get("/patients/search/name")
+                        .param("dentistId", "5")
+                        .param("searchTerm", "Mike"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].firstName").value("Mike"));
     }
 
 
     @Test
-    void searchByLastName_ReturnsCorrectPatients() throws Exception {
-        Patient patient = new Patient();
-        patient.setId(1L);
-        patient.setLastName("Jones");
-
-        PatientResponseDto dto = new PatientResponseDto();
-        dto.setId(1L);
-        dto.setLastName("Jones");
-
-        Page<Patient> patientPage = new PageImpl<>(List.of(patient));
-
-        when(patientService.searchByLastName(eq("Jones"), any(Pageable.class))).thenReturn(patientPage);
-        when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(dto);
-
-
-        mockMvc.perform(get("/patients/search/lastName").param("lastName", "Jones"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].lastName").value("Jones"));
+    void searchMyPatientsBySearchTerm_deniedForDifferentDentist() throws Exception {
+        authenticateAs(11L, "Dentist");
+        mockMvc.perform(get("/patients/search/name")
+                        .param("dentistId", "5")
+                        .param("searchTerm", "Mike"))
+                .andExpect(status().isForbidden());
     }
-
-    @Test
-    void searchByInsurancePlan_ReturnsCorrectPatients()throws Exception{
-
-        InsurancePlan insurancePlan=new InsurancePlan();
-        insurancePlan.setName("TestInsurance");
-
-        Patient patient = new Patient();
-        patient.setId(1L);
-        patient.setInsurancePlan(insurancePlan);
-
-        PatientResponseDto dto=new PatientResponseDto();
-        dto.setId(1L);
-        dto.setInsurancePlanName("TestInsurance");
-
-        Page<Patient> patientPage = new PageImpl<>(List.of(patient));
-
-        when(patientService.searchByInsurancePlan(eq(1L), any(Pageable.class))).thenReturn(patientPage);
-        when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(dto);
-
-        mockMvc.perform(get("/patients/search/insurancePlan").param("insurancePlanId","1"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].insurancePlanName").value("TestInsurance"));
-    }
-
     @Test
     void register_returnsRegisteredPatientWithToken() throws Exception {
         InsurancePlan plan = new InsurancePlan();
