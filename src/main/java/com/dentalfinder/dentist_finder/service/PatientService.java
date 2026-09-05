@@ -5,8 +5,6 @@ import com.dentalfinder.dentist_finder.model.InsurancePlan;
 import com.dentalfinder.dentist_finder.model.Patient;
 import com.dentalfinder.dentist_finder.repository.InsurancePlanRepository;
 import com.dentalfinder.dentist_finder.repository.PatientRepository;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -68,18 +66,6 @@ public class PatientService {
     public Patient getPatientById(Long id){
         return patientRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Patient not found"));
-    }
-
-    public Page<Patient> searchByFirstName(String firstName, Pageable pageable){
-       return patientRepository.findByFirstNameContainingIgnoreCase(firstName,pageable);
-    }
-
-    public Page<Patient>searchByLastName(String lastName,Pageable pageable){
-        return patientRepository.findByLastNameContainingIgnoreCase(lastName,pageable);
-    }
-
-    public Page<Patient>searchByInsurancePlan(Long insurancePlanId,Pageable pageable){
-        return patientRepository.findByInsurancePlan_Id(insurancePlanId,pageable);
     }
 
     public void deletePatient(Long id){

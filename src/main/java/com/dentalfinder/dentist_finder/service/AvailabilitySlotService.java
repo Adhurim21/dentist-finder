@@ -8,6 +8,8 @@ import com.dentalfinder.dentist_finder.repository.AvailabilitySlotRepository;
 import com.dentalfinder.dentist_finder.repository.DentistRepository;
 import com.dentalfinder.dentist_finder.repository.PatientRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -137,4 +139,14 @@ public class AvailabilitySlotService {
             slot.setDentistNote(dentistNote);
             return availabilitySlotRepository.save(slot);
         }
+
+    public Page<Patient> searchDentistsOwnPatientsBySearchTerm(Long dentistId, String searchTerm, Pageable pageable) {
+        if (dentistId == null) {
+            throw new IllegalArgumentException("Dentist id is required");
+        }
+        if (searchTerm == null || searchTerm.isBlank()) {
+            throw new IllegalArgumentException("Search term is required");
+        }
+        return availabilitySlotRepository.findPatientsByDentistAndFirstOrLastName(dentistId, searchTerm, pageable);
+    }
     }
