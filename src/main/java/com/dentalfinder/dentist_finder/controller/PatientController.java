@@ -8,6 +8,8 @@ import com.dentalfinder.dentist_finder.dto.PatientUpdateRequestDto;
 import com.dentalfinder.dentist_finder.model.Patient;
 import com.dentalfinder.dentist_finder.security.AuthUtils;
 import com.dentalfinder.dentist_finder.security.JwtService;
+import com.dentalfinder.dentist_finder.service.AvailabilitySlotService;
+import com.dentalfinder.dentist_finder.service.DentistPatientRelationshipService;
 import com.dentalfinder.dentist_finder.service.PatientService;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -25,30 +27,24 @@ public class PatientController {
     private final PatientService patientService;
     private final ModelMapper modelMapper;
     private final JwtService jwtService;
+    private final DentistPatientRelationshipService dentistPatientRelationshipService;
 
-    public PatientController(PatientService patientService, ModelMapper modelMapper, JwtService jwtService) {
+    public PatientController(PatientService patientService, ModelMapper modelMapper, JwtService jwtService, AvailabilitySlotService availabilitySlotService, DentistPatientRelationshipService dentistPatientRelationshipService) {
         this.patientService = patientService;
         this.modelMapper = modelMapper;
         this.jwtService = jwtService;
+        this.dentistPatientRelationshipService = dentistPatientRelationshipService;
     }
 
-    @GetMapping("/search/firstName")
-    public Page<PatientResponseDto> searchByFirstName(@RequestParam String firstName, Pageable pageable){
-        Page<Patient>patients=patientService.searchByFirstName(firstName,pageable);
+    @GetMapping("/search/name")
+    public Page<PatientResponseDto> searchMyPatientsBySearchTerm(
+            @RequestParam Long dentistId,
+            @RequestParam String searchTerm,
+            Pageable pageable) {
+        AuthUtils.requireSelf("Dentist", dentistId);
+        Page<Patient> patients = dentistPatientRelationshipService.searchDentistsOwnPatientsBySearchTerm(dentistId, searchTerm, pageable);
         return patients.map(patient -> modelMapper.map(patient, PatientResponseDto.class));
     }
-
-    @GetMapping("/search/lastName")
-    public Page<PatientResponseDto> searchByLastName(@RequestParam String lastName,Pageable pageable){
-        Page<Patient> patients=patientService.searchByLastName(lastName,pageable);
-        return patients.map(patient -> modelMapper.map(patient, PatientResponseDto.class));
-    }
-    @GetMapping("/search/insurancePlan")
-    public Page<PatientResponseDto> searchByInsurancePlan(@RequestParam Long insurancePlanId, Pageable pageable) {
-        Page<Patient> patients = patientService.searchByInsurancePlan(insurancePlanId, pageable);
-        return patients.map(patient -> modelMapper.map(patient, PatientResponseDto.class));
-    }
-
 
     @PostMapping("/register")
     public PatientResponseDto register(@RequestBody PatientRegisterRequestDto request) {
