@@ -5,6 +5,7 @@ import com.dentalfinder.dentist_finder.model.InsurancePlan;
 import com.dentalfinder.dentist_finder.model.Patient;
 import com.dentalfinder.dentist_finder.repository.InsurancePlanRepository;
 import com.dentalfinder.dentist_finder.repository.PatientRepository;
+import com.dentalfinder.dentist_finder.security.LoginAttemptService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -17,11 +18,13 @@ public class PatientService {
     private PatientRepository patientRepository;
     private final PasswordEncoder passwordEncoder;
     private final InsurancePlanRepository insurancePlanRepository;
+    private final LoginAttemptService loginAttemptService;
 
-    public PatientService(PasswordEncoder passwordEncoder, PatientRepository patientRepository, InsurancePlanRepository insurancePlanRepository) {
+    public PatientService(PasswordEncoder passwordEncoder, PatientRepository patientRepository, InsurancePlanRepository insurancePlanRepository, LoginAttemptService loginAttemptService) {
         this.passwordEncoder = passwordEncoder;
         this.patientRepository = patientRepository;
         this.insurancePlanRepository = insurancePlanRepository;
+        this.loginAttemptService = loginAttemptService;
     }
 
     public Patient registerPatient(Patient newPatient, Long insurancePlanId) {
@@ -46,6 +49,7 @@ public class PatientService {
         return patientRepository.save(newPatient);
     }
     public Patient logInPatient(String email, String password) {
+        loginAttemptService.checkNotLocked(email);
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Invalid email or password");
         }
@@ -57,9 +61,10 @@ public class PatientService {
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
 
         if (!passwordEncoder.matches(password, patient.getPassword())) {
+            loginAttemptService.recordFailure(email);
             throw new IllegalArgumentException("Invalid email or password");
         }
-
+        loginAttemptService.recordSuccess(email);
         return patient;
     }
 

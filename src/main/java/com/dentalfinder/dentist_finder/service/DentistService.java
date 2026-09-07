@@ -3,6 +3,7 @@ import com.dentalfinder.dentist_finder.model.Dentist;
 import com.dentalfinder.dentist_finder.model.InsurancePlan;
 import com.dentalfinder.dentist_finder.repository.DentistRepository;
 import com.dentalfinder.dentist_finder.repository.InsurancePlanRepository;
+import com.dentalfinder.dentist_finder.security.LoginAttemptService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,11 +18,13 @@ public class DentistService {
     private final DentistRepository dentistRepository;
     private final PasswordEncoder passwordEncoder;
     private final InsurancePlanRepository insurancePlanRepository;
+    private final LoginAttemptService loginAttemptService;
 
-    public DentistService(DentistRepository dentistRepository, PasswordEncoder passwordEncoder, InsurancePlanRepository insurancePlanRepository) {
+    public DentistService(DentistRepository dentistRepository, PasswordEncoder passwordEncoder, InsurancePlanRepository insurancePlanRepository, LoginAttemptService loginAttemptService) {
         this.dentistRepository = dentistRepository;
         this.passwordEncoder = passwordEncoder;
         this.insurancePlanRepository = insurancePlanRepository;
+        this.loginAttemptService = loginAttemptService;
     }
 
     public Dentist registerDentist(Dentist newDentist) {
@@ -46,6 +49,7 @@ public class DentistService {
     }
 
     public Dentist login(String email, String password) {
+        loginAttemptService.checkNotLocked(email);
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Invalid email or password");
         }
@@ -57,9 +61,10 @@ public class DentistService {
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
 
         if (!passwordEncoder.matches(password, dentist.getPassword())) {
+            loginAttemptService.recordFailure(email);
             throw new IllegalArgumentException("Invalid email or password");
         }
-
+        loginAttemptService.recordSuccess(email);
         return dentist;
     }
 
