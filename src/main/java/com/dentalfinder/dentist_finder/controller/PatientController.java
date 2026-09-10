@@ -6,8 +6,10 @@ import com.dentalfinder.dentist_finder.dto.PatientRegisterRequestDto;
 import com.dentalfinder.dentist_finder.dto.PatientResponseDto;
 import com.dentalfinder.dentist_finder.dto.PatientUpdateRequestDto;
 import com.dentalfinder.dentist_finder.model.Patient;
+import com.dentalfinder.dentist_finder.model.RefreshToken;
 import com.dentalfinder.dentist_finder.security.AuthUtils;
 import com.dentalfinder.dentist_finder.security.JwtService;
+import com.dentalfinder.dentist_finder.security.RefreshTokenService;
 import com.dentalfinder.dentist_finder.service.AvailabilitySlotService;
 import com.dentalfinder.dentist_finder.service.DentistPatientRelationshipService;
 import com.dentalfinder.dentist_finder.service.PatientService;
@@ -28,12 +30,15 @@ public class PatientController {
     private final ModelMapper modelMapper;
     private final JwtService jwtService;
     private final DentistPatientRelationshipService dentistPatientRelationshipService;
+    private final RefreshTokenService refreshTokenService;
 
-    public PatientController(PatientService patientService, ModelMapper modelMapper, JwtService jwtService, AvailabilitySlotService availabilitySlotService, DentistPatientRelationshipService dentistPatientRelationshipService) {
+
+    public PatientController(PatientService patientService, ModelMapper modelMapper, JwtService jwtService, AvailabilitySlotService availabilitySlotService, DentistPatientRelationshipService dentistPatientRelationshipService, RefreshTokenService refreshTokenService) {
         this.patientService = patientService;
         this.modelMapper = modelMapper;
         this.jwtService = jwtService;
         this.dentistPatientRelationshipService = dentistPatientRelationshipService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @GetMapping("/search/name")
@@ -60,10 +65,14 @@ public class PatientController {
         Map<String,Object> claims=new HashMap<>();
         claims.put("role","Patient");
         claims.put("id",savedPatient.getId());
+
         String token=jwtService.generateToken(savedPatient.getEmail(),claims);
+        String refreshToken = refreshTokenService.createRefreshToken(savedPatient.getEmail(), "Patient");
+
         PatientResponseDto dto = modelMapper.map(savedPatient, PatientResponseDto.class);
         dto.setInsurancePlanName(savedPatient.getInsurancePlan().getName());
         dto.setToken(token);
+        dto.setRefreshToken(refreshToken);
         return dto;
     }
     @PostMapping("/login")
@@ -77,12 +86,16 @@ public class PatientController {
         claims.put("id",patient.getId());
 
         String token=jwtService.generateToken(patient.getEmail(),claims);
+        String refreshToken = refreshTokenService.createRefreshToken(patient.getEmail(), "Patient");
+
         PatientResponseDto dto=modelMapper.map(patient, PatientResponseDto.class);
+
 
         if (patient.getInsurancePlan() != null) {
             dto.setInsurancePlanName(patient.getInsurancePlan().getName());
         }
         dto.setToken(token);
+        dto.setRefreshToken(refreshToken);
         return dto;
     }
 
@@ -111,5 +124,23 @@ public class PatientController {
 
         Patient updatedPatient = patientService.updatePatient(id, updateInfo);
         return modelMapper.map(updatedPatient, PatientResponseDto.class);
+    }
+
+    @PostMapping("/refresh")
+    public Map<String, String> refresh(@RequestBody Map<String, String> body) {
+        String refreshTokenValue = body.get("refreshToken");
+        RefreshToken refreshToken = refreshTokenService.validateRefreshToken(refreshTokenValue);
+
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("role", refreshToken.getRole());
+        String newAccessToken = jwtService.generateToken(refreshToken.getEmail(), claims);
+
+        return Map.of("accessToken", newAccessToken);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@RequestBody Map<String, String> body) {
+        refreshTokenService.revokeToken(body.get("refreshToken"));
+        return ResponseEntity.noContent().build();
     }
 }
