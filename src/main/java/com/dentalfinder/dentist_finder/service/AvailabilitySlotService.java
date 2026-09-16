@@ -10,6 +10,7 @@ import com.dentalfinder.dentist_finder.repository.PatientRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -79,7 +80,12 @@ public class AvailabilitySlotService {
         appointmentSlot.setPatient(patient);
         appointmentSlot.setBookedAt(LocalDateTime.now());
         appointmentSlot.setPatientNote(patientNote);
-        return availabilitySlotRepository.save(appointmentSlot);
+
+        try {
+            return availabilitySlotRepository.save(appointmentSlot);
+        } catch (ObjectOptimisticLockingFailureException e) {
+            throw new IllegalArgumentException("This slot was just booked by someone else. Please choose another slot.");
+        }
     }
 
     public AvailabilitySlot cancelAppointment(Long slotId, Long patientId,String patientNote) {

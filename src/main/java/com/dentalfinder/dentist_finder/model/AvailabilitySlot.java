@@ -39,4 +39,7 @@ public class AvailabilitySlot {
 
     @Enumerated(EnumType.STRING)
     private SlotStatus status;
+
+    @Version
+    private Long version;
 }
