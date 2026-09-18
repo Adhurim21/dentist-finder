@@ -37,7 +37,7 @@ public class PatientService {
         if (newPatient.getEmail() == null || newPatient.getEmail().isBlank()) {
             throw new IllegalArgumentException("Email is required");
         }
-        if (patientRepository.existsByEmail(newPatient.getEmail())) {
+        if (patientRepository.existsByEmail(newPatient.getEmail().strip())) {
             throw new IllegalArgumentException("There is a patient who already has this email");
         }
 

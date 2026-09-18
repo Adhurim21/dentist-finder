@@ -40,7 +40,7 @@ public class DentistService {
         if (newDentist.getPassword() == null || newDentist.getPassword().isBlank()) {
             throw new IllegalArgumentException("Password is required");
         }
-        if (dentistRepository.existsByEmail(newDentist.getEmail())) {
+        if (dentistRepository.existsByEmail(newDentist.getEmail().strip())) {
             throw new IllegalArgumentException("Dentist already has an account with this email");
         }
 

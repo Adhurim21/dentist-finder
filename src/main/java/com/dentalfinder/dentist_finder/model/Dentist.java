@@ -52,7 +52,7 @@ public class Dentist {
     @Column(nullable = false)
     private String zipCode;
 
-    @ElementCollection
+    @ElementCollection 
     private List<String> specialties;
 
     @ManyToMany
