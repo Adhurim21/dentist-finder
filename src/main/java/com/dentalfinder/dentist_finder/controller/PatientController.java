@@ -13,6 +13,7 @@ import com.dentalfinder.dentist_finder.security.RefreshTokenService;
 import com.dentalfinder.dentist_finder.service.AvailabilitySlotService;
 import com.dentalfinder.dentist_finder.service.DentistPatientRelationshipService;
 import com.dentalfinder.dentist_finder.service.PatientService;
+import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -52,7 +53,7 @@ public class PatientController {
     }
 
     @PostMapping("/register")
-    public PatientResponseDto register(@RequestBody PatientRegisterRequestDto request) {
+    public PatientResponseDto register(@Valid @RequestBody PatientRegisterRequestDto request) {
         Patient newPatient = new Patient();
         newPatient.setFirstName(request.getFirstName());
         newPatient.setLastName(request.getLastName());
@@ -76,7 +77,7 @@ public class PatientController {
         return dto;
     }
     @PostMapping("/login")
-    public PatientResponseDto login(@RequestBody LogInRequestDto request){
+    public PatientResponseDto login(@Valid @RequestBody LogInRequestDto request){
 
         Patient patient=patientService.logInPatient(request.getEmail(),request.getPassword());
 
@@ -114,7 +115,7 @@ public class PatientController {
     }
 
     @PutMapping("/{id}")
-    public PatientResponseDto updatePatient(@PathVariable Long id, @RequestBody PatientUpdateRequestDto request){
+    public PatientResponseDto updatePatient(@PathVariable Long id, @Valid @RequestBody PatientUpdateRequestDto request){
         AuthUtils.requireSelf("Patient", id);
         Patient updateInfo = new Patient();
         updateInfo.setFirstName(request.getFirstName());

@@ -10,6 +10,7 @@ import com.dentalfinder.dentist_finder.security.AuthUtils;
 import com.dentalfinder.dentist_finder.security.JwtService;
 import com.dentalfinder.dentist_finder.service.DentistService;
 import com.dentalfinder.dentist_finder.service.InsuranceProviderService;
+import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -59,7 +60,7 @@ public class DentistController {
     }
 
     @PostMapping("/register")
-    public DentistResponseDTO register(@RequestBody DentistRegisterRequestDto request) {
+    public DentistResponseDTO register(@Valid @RequestBody DentistRegisterRequestDto request) {
         Dentist newDentist = new Dentist();
         newDentist.setFirstName(request.getFirstName());
         newDentist.setLastName(request.getLastName());
@@ -84,7 +85,7 @@ public class DentistController {
     }
 
     @PostMapping("/login")
-    public DentistResponseDTO login(@RequestBody LogInRequestDto request) {
+    public DentistResponseDTO login(@Valid @RequestBody LogInRequestDto request) {
         Dentist dentist = dentistService.login(request.getEmail(), request.getPassword());
         Map<String, Object> claims = new HashMap<>();
         claims.put("role", "Dentist");
@@ -130,7 +131,7 @@ public class DentistController {
     }
 
     @PutMapping("/{id}")
-    public DentistResponseDTO updateDentist(@PathVariable Long id, @RequestBody DentistUpdateRequestDto request) {
+    public DentistResponseDTO updateDentist(@PathVariable Long id, @Valid @RequestBody DentistUpdateRequestDto request) {
         AuthUtils.requireSelf("Dentist", id);
         Dentist updatedInfo = new Dentist();
         updatedInfo.setFirstName(request.getFirstName());
