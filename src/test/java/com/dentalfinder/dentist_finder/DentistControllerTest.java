@@ -236,7 +236,7 @@ public class DentistControllerTest {
 
         DentistResponseDTO dto = new DentistResponseDTO();
         dto.setId(1L);
-        dto.setSpecialty("Orthodontics");
+        dto.setSpecialties(List.of("Orthodontics"));
 
         Page<Dentist> dentistPage = new PageImpl<>(List.of(dentist));
 
@@ -246,7 +246,7 @@ public class DentistControllerTest {
         mockMvc.perform(get("/dentists/search/speciality").param("speciality", "Orthodontics"))
                 .andDo(print())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].specialty").value("Orthodontics"));
+                .andExpect(jsonPath("$.content[0].specialties[0]").value("Orthodontics"));
     }
 
     @Test
