@@ -48,7 +48,7 @@ public class SecurityConfig {
                     .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                     .authorizeHttpRequests(auth -> auth
                             .requestMatchers("/patients/register", "/patients/login", "/patients/refresh", "/patients/logout").permitAll()
-                            .requestMatchers("/dentists/register", "/dentists/login").permitAll()
+                            .requestMatchers("/dentists/register", "/dentists/login", "/dentists/refresh", "/dentists/logout").permitAll()
                             .requestMatchers("/insuranceProviders/**").permitAll()
                             .requestMatchers("/insurancePlans/**").permitAll()
                             .anyRequest().authenticated()
