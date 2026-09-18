@@ -6,8 +6,10 @@ import com.dentalfinder.dentist_finder.dto.DentistResponseDTO;
 import com.dentalfinder.dentist_finder.dto.DentistUpdateRequestDto;
 import com.dentalfinder.dentist_finder.dto.LogInRequestDto;
 import com.dentalfinder.dentist_finder.model.Dentist;
+import com.dentalfinder.dentist_finder.model.RefreshToken;
 import com.dentalfinder.dentist_finder.security.AuthUtils;
 import com.dentalfinder.dentist_finder.security.JwtService;
+import com.dentalfinder.dentist_finder.security.RefreshTokenService;
 import com.dentalfinder.dentist_finder.service.DentistService;
 import com.dentalfinder.dentist_finder.service.InsuranceProviderService;
 import jakarta.validation.Valid;
@@ -29,12 +31,14 @@ public class DentistController {
     private final ModelMapper modelMapper;
     private final JwtService jwtService;
     private final InsuranceProviderService insuranceProviderService;
+    private final RefreshTokenService refreshTokenService;
 
-    public DentistController(DentistService dentistService, ModelMapper modelMapper, JwtService jwtService, InsuranceProviderService insuranceProviderService) {
+    public DentistController(DentistService dentistService, ModelMapper modelMapper, JwtService jwtService, InsuranceProviderService insuranceProviderService, RefreshTokenService refreshTokenService) {
         this.dentistService = dentistService;
         this.modelMapper = modelMapper;
         this.jwtService = jwtService;
         this.insuranceProviderService = insuranceProviderService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @GetMapping("/search/firstName")
@@ -79,8 +83,10 @@ public class DentistController {
         claims.put("role", "Dentist");
         claims.put("id", savedDentist.getId());
         String token = jwtService.generateToken(savedDentist.getEmail(), claims);
+        String refreshToken = refreshTokenService.createRefreshToken(savedDentist.getEmail(), "Dentist");
         DentistResponseDTO dto = modelMapper.map(savedDentist, DentistResponseDTO.class);
         dto.setToken(token);
+        dto.setRefreshToken(refreshToken);
         return dto;
     }
 
@@ -91,8 +97,10 @@ public class DentistController {
         claims.put("role", "Dentist");
         claims.put("id", dentist.getId());
         String token = jwtService.generateToken(dentist.getEmail(), claims);
+        String refreshToken = refreshTokenService.createRefreshToken(dentist.getEmail(), "Dentist");
         DentistResponseDTO dto = modelMapper.map(dentist, DentistResponseDTO.class);
         dto.setToken(token);
+        dto.setRefreshToken(refreshToken);
         return dto;
     }
 
@@ -150,6 +158,24 @@ public class DentistController {
     public ResponseEntity<Void> deleteDentist(@PathVariable Long id){
         AuthUtils.requireSelf("Dentist", id);
         dentistService.deleteDentist(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/refresh")
+    public Map<String, String> refresh(@RequestBody Map<String, String> body) {
+        String refreshTokenValue = body.get("refreshToken");
+        RefreshToken refreshToken = refreshTokenService.validateRefreshToken(refreshTokenValue);
+
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("role", refreshToken.getRole());
+        String newAccessToken = jwtService.generateToken(refreshToken.getEmail(), claims);
+
+        return Map.of("accessToken", newAccessToken);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@RequestBody Map<String, String> body) {
+        refreshTokenService.revokeToken(body.get("refreshToken"));
         return ResponseEntity.noContent().build();
     }
 }
