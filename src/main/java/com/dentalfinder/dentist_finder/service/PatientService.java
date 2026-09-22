@@ -41,9 +41,11 @@ public class PatientService {
             throw new IllegalArgumentException("There is a patient who already has this email");
         }
 
-        InsurancePlan insurancePlan = insurancePlanRepository.findById(insurancePlanId)
-                .orElseThrow(() -> new IllegalArgumentException("Insurance plan not found"));
-        newPatient.setInsurancePlan(insurancePlan);
+        if (insurancePlanId != null) {
+            InsurancePlan insurancePlan = insurancePlanRepository.findById(insurancePlanId)
+                    .orElseThrow(() -> new IllegalArgumentException("Insurance plan not found"));
+            newPatient.setInsurancePlan(insurancePlan);
+        }
 
         newPatient.setPassword(passwordEncoder.encode(newPatient.getPassword()));
         return patientRepository.save(newPatient);

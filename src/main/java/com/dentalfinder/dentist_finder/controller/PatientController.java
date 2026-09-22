@@ -71,7 +71,9 @@ public class PatientController {
         String refreshToken = refreshTokenService.createRefreshToken(savedPatient.getEmail(), "Patient");
 
         PatientResponseDto dto = modelMapper.map(savedPatient, PatientResponseDto.class);
-        dto.setInsurancePlanName(savedPatient.getInsurancePlan().getName());
+        if (savedPatient.getInsurancePlan() != null) {
+            dto.setInsurancePlanName(savedPatient.getInsurancePlan().getName());
+        }
         dto.setToken(token);
         dto.setRefreshToken(refreshToken);
         return dto;

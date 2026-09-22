@@ -53,6 +53,6 @@ public class Patient {
     private int age;
 
     @ManyToOne
-    @JoinColumn(name = "insurance_plan_id",nullable = false)
+    @JoinColumn(name = "insurance_plan_id",nullable = true)
     private InsurancePlan insurancePlan;
 }
