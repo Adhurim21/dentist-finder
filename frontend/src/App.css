@@ -245,3 +245,14 @@
   transform: none;
   box-shadow: none;
 }
+
+button.toggle-option {
+  background: none;
+  border: none;
+  font-family: inherit;
+}
+
+a.login-signup-subtitle {
+  display: block;
+  text-decoration: none;
+}
