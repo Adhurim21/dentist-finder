@@ -75,6 +75,11 @@ public class PatientService {
                 .orElseThrow(() -> new IllegalArgumentException("Patient not found"));
     }
 
+    public Patient getPatientByEmail(String email){
+        return patientRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Patient not found"));
+    }
+
     public void deletePatient(Long id){
         if(!patientRepository.existsById(id)){
             throw  new IllegalArgumentException("Patient not found");

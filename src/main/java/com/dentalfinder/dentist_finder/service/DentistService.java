@@ -73,6 +73,11 @@ public class DentistService {
                 .orElseThrow(() -> new IllegalArgumentException("Dentist not found"));
     }
 
+    public Dentist getDentistByEmail(String email){
+        return dentistRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Dentist not found"));
+    }
+
     public List<Dentist> searchByFirstName(String firstName){
         return dentistRepository.findByFirstNameContainingIgnoreCase(firstName);
     }

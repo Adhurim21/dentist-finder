@@ -166,8 +166,15 @@ public class DentistController {
         String refreshTokenValue = body.get("refreshToken");
         RefreshToken refreshToken = refreshTokenService.validateRefreshToken(refreshTokenValue);
 
+        if (!"Dentist".equalsIgnoreCase(refreshToken.getRole())) {
+            throw new IllegalArgumentException("Invalid refresh token");
+        }
+
+        Dentist dentist = dentistService.getDentistByEmail(refreshToken.getEmail());
+
         Map<String, Object> claims = new HashMap<>();
         claims.put("role", refreshToken.getRole());
+        claims.put("id", dentist.getId());
         String newAccessToken = jwtService.generateToken(refreshToken.getEmail(), claims);
 
         return Map.of("accessToken", newAccessToken);
