@@ -13,6 +13,7 @@ function SignUpPage(){
     const[phone,setPhone]=useState('')
     const[age,setAge]=useState('')
     const[error,setError]=useState('')
+    const[submitting,setSubmitting]=useState(false)
 
     const[clinicName,setClinicName]=useState('')
     const[address,setAddress]=useState('')
@@ -28,10 +29,12 @@ function SignUpPage(){
 
     function handleSubmit(e: FormEvent){
         e.preventDefault()
+        if(submitting) return
         handleSignUp()
     }
 
      async function handleSignUp(){
+        setSubmitting(true)
         try{
             const requestBody= role==="patient"?{firstName,lastName,email,password,phone,age:Number(age)}:
                 {firstName,lastName,email,password,phone,clinicName,address,city,state,zipCode}
@@ -53,10 +56,13 @@ function SignUpPage(){
             localStorage.setItem('token',parsed.token)
             localStorage.setItem('refreshToken',parsed.refreshToken)
             localStorage.setItem('userId',parsed.id)
+            localStorage.setItem('role',role)
             console.log(parsed)
             navigate('/')
         }catch (err){
             setError("Something went wrong, please try again")
+        }finally{
+            setSubmitting(false)
         }
     }
     return(
@@ -168,7 +174,7 @@ function SignUpPage(){
                   <p className="login-signup-subtitle" onClick={()=>navigate('/login')}>Already have an account? Log In</p>
 
                   {error && <p className="login-error">{error}</p>}
-                  <button type="submit" className="login-signUp-submit">Continue</button>
+                  <button type="submit" className="login-signUp-submit" disabled={submitting}>{submitting?"Creating account…":"Continue"}</button>
               </form>
           </div>
       </div>

@@ -7,6 +7,7 @@ function LoginPage(){
     const[email,setEmail]=useState('')
     const[password,setPassword]=useState('')
     const[error,setError]=useState('')
+    const[submitting,setSubmitting]=useState(false)
 
 function getLoginUrl(){
         return role==='patient'?'/api/patients/login':'/api/dentists/login'
@@ -16,10 +17,12 @@ const navigate=useNavigate()
 
 function handleSubmit(e: FormEvent){
     e.preventDefault()
+    if(submitting) return
     handleLogin()
 }
 
 async function handleLogin(){
+        setSubmitting(true)
         try{
             const response=await fetch(getLoginUrl(),{
                 method:'POST',
@@ -37,12 +40,16 @@ async function handleLogin(){
     localStorage.setItem('token', parsed.token)
     localStorage.setItem('refreshToken', parsed.refreshToken)
     localStorage.setItem('userId',parsed.id)
+    localStorage.setItem('role',role)
 
 
             console.log(parsed)
             navigate('/')
         }catch (err){
-        setError("Something went wrong, please try again")}
+        setError("Something went wrong, please try again")
+        }finally{
+            setSubmitting(false)
+        }
 }
     return(
         <div className="login-signUp-page">
@@ -76,7 +83,7 @@ async function handleLogin(){
                     <p className="login-signup-subtitle" onClick={()=>navigate('/signup')}>Don't have an account? Sign Up</p>
 
                     {error && <p className="login-error">{error}</p>}
-                    <button type="submit" className="login-signUp-submit">Log In</button>
+                    <button type="submit" className="login-signUp-submit" disabled={submitting}>{submitting?"Logging in…":"Log In"}</button>
                 </form>
             </div>
         </div>

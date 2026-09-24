@@ -4,7 +4,7 @@
 }
 
 
-.home-page {
+.app-shell {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -12,26 +12,45 @@
   background: linear-gradient(160deg, #eff6ff 0%, #f8fafc 45%, #ffffff 100%);
 }
 
-.home-header {
-  position: relative;
+.app-header {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   padding: 24px 30px;
   box-sizing: border-box;
 }
 
-.home-title {
-  position: absolute;
-  left: 30%;
-  margin: 0;
-  font-size: 33px;
-  text-align: center;
+.app-brand {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1e3a8a;
+  text-decoration: none;
 }
 
-.button-row {
+.app-nav {
   display: flex;
   gap: 14px;
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.home-hero {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 30px 80px;
+}
+
+.home-title {
+  margin: 0;
+  font-size: 44px;
+  text-align: center;
 }
 
 .btn {
@@ -119,9 +138,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 100vh;
-  padding-top: 64px;
-  background: linear-gradient(160deg, #eff6ff 0%, #f8fafc 45%, #ffffff 100%);
+  padding: 24px 30px 80px;
 }
 
 .login-signUp-card {
@@ -160,7 +177,7 @@
   color: #1d4ed8;
   text-decoration: underline;
 }
-.login-signUp-error {
+.login-error {
   margin: -4px 0 0 0;
   padding: 10px 14px;
   border-radius: 8px;
@@ -195,7 +212,7 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
-.login-signUp input:focus {
+.login-signUp-fields input:focus {
   border-color: #3b82f6;
   background-color: #fff;
   box-shadow: 0 0 0 4px rgba(59, 130, 246, .15);
@@ -220,4 +237,11 @@
 .login-signUp-submit:hover {
   transform: translateY(-1px);
   box-shadow: rgba(29, 78, 216, .4) 0 10px 24px;
+}
+
+.login-signUp-submit:disabled {
+  cursor: not-allowed;
+  opacity: .65;
+  transform: none;
+  box-shadow: none;
 }
