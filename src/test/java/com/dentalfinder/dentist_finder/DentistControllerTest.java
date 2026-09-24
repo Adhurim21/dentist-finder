@@ -3,12 +3,15 @@ package com.dentalfinder.dentist_finder;
 import com.dentalfinder.dentist_finder.controller.DentistController;
 import com.dentalfinder.dentist_finder.dto.DentistResponseDTO;
 import com.dentalfinder.dentist_finder.model.Dentist;
+import com.dentalfinder.dentist_finder.model.RefreshToken;
 import com.dentalfinder.dentist_finder.security.AuthenticatedUser;
 import com.dentalfinder.dentist_finder.security.JwtService;
+import com.dentalfinder.dentist_finder.security.RefreshTokenService;
 import com.dentalfinder.dentist_finder.service.DentistService;
 import com.dentalfinder.dentist_finder.service.InsuranceProviderService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,9 +27,15 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -48,6 +57,9 @@ public class DentistControllerTest {
 
     @MockitoBean
     private JwtService jwtService;
+
+    @MockitoBean
+    private RefreshTokenService refreshTokenService;
 
     @MockitoBean
     private InsuranceProviderService insuranceProviderService;
@@ -142,8 +154,14 @@ public class DentistControllerTest {
                 {
                     "firstName": "Mike",
                     "lastName": "Smith",
+                    "clinicName": "Smile Clinic",
                     "email": "ABCDE1234@GMAIL.COM",
-                    "password": "tomi12456@@#"
+                    "password": "tomi12456@@#",
+                    "phone": "1234567890",
+                    "address": "1 Main St",
+                    "city": "Boston",
+                    "state": "MA",
+                    "zipCode": "02101"
                 }
                 """;
 
@@ -298,7 +316,12 @@ public class DentistControllerTest {
 
         String requestBody = """
             {
-                "firstName": "Sarah"
+                "firstName": "Sarah",
+                "lastName": "Smith",
+                "phone": "1234567890",
+                "city": "Boston",
+                "state": "MA",
+                "zipCode": "02101"
             }
             """;
 
@@ -315,5 +338,48 @@ public class DentistControllerTest {
         authenticateAs(1L, "Dentist");
         mockMvc.perform(delete("/dentists/delete/1"))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void refresh_issuesTokenWithIdClaim() throws Exception {
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setEmail("user@example.com");
+        refreshToken.setRole("Dentist");
+
+        Dentist dentist = new Dentist();
+        dentist.setId(7L);
+
+        when(refreshTokenService.validateRefreshToken("refresh-123")).thenReturn(refreshToken);
+        when(dentistService.getDentistByEmail("user@example.com")).thenReturn(dentist);
+        when(jwtService.generateToken(eq("user@example.com"), any())).thenReturn("new-access-token");
+
+        mockMvc.perform(post("/dentists/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\": \"refresh-123\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").value("new-access-token"));
+
+        ArgumentCaptor<Map<String, Object>> claims = ArgumentCaptor.forClass(Map.class);
+        verify(jwtService).generateToken(eq("user@example.com"), claims.capture());
+        // requireSelf reads the id claim; without it every refreshed token gets 403
+        assertEquals(7L, claims.getValue().get("id"));
+        assertEquals("Dentist", claims.getValue().get("role"));
+    }
+
+    @Test
+    void refresh_rejectsPatientToken() throws Exception {
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setEmail("user@example.com");
+        refreshToken.setRole("Patient");
+
+        when(refreshTokenService.validateRefreshToken("refresh-123")).thenReturn(refreshToken);
+
+        mockMvc.perform(post("/dentists/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\": \"refresh-123\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(jwtService, never()).generateToken(anyString(), anyMap());
     }
 }
