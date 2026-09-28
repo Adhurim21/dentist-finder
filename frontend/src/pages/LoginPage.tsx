@@ -2,8 +2,6 @@ import {useState, type FormEvent} from 'react'
 import "../App.css"
 import {Link, Navigate, useLocation, useNavigate} from 'react-router-dom'
 
-// Backend errors come back as plain text ("Invalid email or password")
-// or as a JSON map of field errors ({"email":"Email is required"})
 function getErrorMessage(data: string){
     if(!data.trim()) return "Login failed, please try again"
     try{

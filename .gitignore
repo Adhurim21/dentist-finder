@@ -38,3 +38,5 @@ build/
 ### Environment/secrets ###
 .env
 application-local.properties
+### Local MCP config ###
+.mcp.json
