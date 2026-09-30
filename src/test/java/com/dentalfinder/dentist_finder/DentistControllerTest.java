@@ -31,6 +31,7 @@ import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -208,28 +209,28 @@ public class DentistControllerTest {
                 .andExpect(jsonPath("$.token").value("fake-jwt-token"));
     }
     @Test
-    void searchByCity_returnCorrectDentists()throws Exception{
-        Dentist dentist=new Dentist();
+    void search_withCityOnly_returnsDentists() throws Exception {
+        Dentist dentist = new Dentist();
         dentist.setId(1L);
-        dentist.setCity("SEATTLE");
+        dentist.setCity("Boston");
 
-        DentistResponseDTO dto=new DentistResponseDTO();
+        DentistResponseDTO dto = new DentistResponseDTO();
         dto.setId(1L);
-        dto.setCity("SEATTLE");
-
+        dto.setCity("Boston");
 
         Page<Dentist> dentistPage = new PageImpl<>(List.of(dentist));
 
-        when(dentistService.searchByCity(eq("SEATTLE"),any(Pageable.class))).thenReturn(dentistPage);
+        when(dentistService.search(eq("Boston"), isNull(), isNull(), any(Pageable.class))).thenReturn(dentistPage);
         when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
 
-        mockMvc.perform(get("/dentists/search/city").param("city","SEATTLE"))
+        mockMvc.perform(get("/dentists/search").param("city", "Boston"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].city").value("SEATTLE"));
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].city").value("Boston"));
     }
 
     @Test
-    void searchByInsurancePlan_returnsCorrectDentists() throws Exception {
+    void search_withAllFilters_passesEachFilterToService() throws Exception {
         Dentist dentist = new Dentist();
         dentist.setId(1L);
 
@@ -238,33 +239,23 @@ public class DentistControllerTest {
 
         Page<Dentist> dentistPage = new PageImpl<>(List.of(dentist));
 
-        when(dentistService.searchByInsurancePlan(eq(1L), any(Pageable.class))).thenReturn(dentistPage);
+        when(dentistService.search(eq("Boston"), eq("Cleaning"), eq(3L), any(Pageable.class))).thenReturn(dentistPage);
         when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
 
-        mockMvc.perform(get("/dentists/search/insurance").param("insurancePlanId", "1"))
+        mockMvc.perform(get("/dentists/search")
+                        .param("city", "Boston")
+                        .param("speciality", "Cleaning")
+                        .param("insurancePlanId", "3"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(1));
     }
 
     @Test
-    void searchBySpeciality_returnsCorrectDentists() throws Exception {
-        Dentist dentist = new Dentist();
-        dentist.setId(1L);
-        dentist.setSpecialties(List.of("Orthodontics"));
+    void search_withoutCity_returnsBadRequest() throws Exception {
+        mockMvc.perform(get("/dentists/search").param("speciality", "Cleaning"))
+                .andExpect(status().isBadRequest());
 
-        DentistResponseDTO dto = new DentistResponseDTO();
-        dto.setId(1L);
-        dto.setSpecialties(List.of("Orthodontics"));
-
-        Page<Dentist> dentistPage = new PageImpl<>(List.of(dentist));
-
-        when(dentistService.searchBySpeciality(eq("Orthodontics"), any(Pageable.class))).thenReturn(dentistPage);
-        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
-
-        mockMvc.perform(get("/dentists/search/speciality").param("speciality", "Orthodontics"))
-                .andDo(print())
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].specialties[0]").value("Orthodontics"));
+        verify(dentistService, never()).search(any(), any(), any(), any());
     }
 
     @Test

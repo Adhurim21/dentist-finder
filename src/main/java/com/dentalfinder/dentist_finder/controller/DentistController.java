@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,6 +41,18 @@ public class DentistController {
         this.insuranceProviderService = insuranceProviderService;
         this.refreshTokenService = refreshTokenService;
     }
+
+
+
+
+    @GetMapping("/search")
+    public Page<DentistResponseDTO> search(@RequestParam()String city,
+                                           @RequestParam(required = false) String speciality,
+                                           @RequestParam(required = false) Long insurancePlanId,
+                                           Pageable pageable) {
+        Page<Dentist> dentists=dentistService.search(city,speciality,insurancePlanId,pageable);
+            return dentists.map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class));
+        }
 
     @GetMapping("/search/firstName")
     public List<DentistResponseDTO> searchByFirstName(@RequestParam String firstName) {
@@ -102,24 +115,6 @@ public class DentistController {
         dto.setToken(token);
         dto.setRefreshToken(refreshToken);
         return dto;
-    }
-
-    @GetMapping("/search/city")
-    public Page<DentistResponseDTO> searchByCity(@RequestParam String city, Pageable pageable) {
-        Page<Dentist> dentists = dentistService.searchByCity(city, pageable);
-        return dentists.map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class));
-    }
-
-    @GetMapping("/search/insurance")
-    public Page<DentistResponseDTO> searchByInsurancePlan(@RequestParam Long insurancePlanId, Pageable pageable) {
-        Page<Dentist> dentists = dentistService.searchByInsurancePlan(insurancePlanId, pageable);
-        return dentists.map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class));
-    }
-
-    @GetMapping("/search/speciality")
-    public Page<DentistResponseDTO> searchBySpeciality(@RequestParam String speciality, Pageable pageable) {
-        Page<Dentist> dentists = dentistService.searchBySpeciality(speciality, pageable);
-        return dentists.map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class));
     }
 
     @PutMapping("/{id}/insurance-plans/{planId}")
@@ -185,4 +180,6 @@ public class DentistController {
         refreshTokenService.revokeToken(body.get("refreshToken"));
         return ResponseEntity.noContent().build();
     }
+
+
 }

@@ -68,36 +68,26 @@ public class DentistService {
         return dentist;
     }
 
-    public Dentist getDentistById(Long id){
+    public Dentist getDentistById(Long id) {
         return dentistRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Dentist not found"));
     }
 
-    public Dentist getDentistByEmail(String email){
+    public Dentist getDentistByEmail(String email) {
         return dentistRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Dentist not found"));
     }
 
-    public List<Dentist> searchByFirstName(String firstName){
+    public List<Dentist> searchByFirstName(String firstName) {
         return dentistRepository.findByFirstNameContainingIgnoreCase(firstName);
     }
 
-    public List<Dentist> searchByLastName(String lastName){
+    public List<Dentist> searchByLastName(String lastName) {
         return dentistRepository.findByLastNameContainingIgnoreCase(lastName);
     }
 
-    public Page<Dentist> searchByCity(String city, Pageable pageable){
-        return dentistRepository.findByCityContainingIgnoreCase(city, pageable);
-    }
-
-    public Page<Dentist>searchByInsurancePlan(Long insurancePlanId,Pageable pageable){
-        return dentistRepository.findByAcceptedInsurancePlans_Id(insurancePlanId,pageable);
-    }
-    public Page<Dentist>searchBySpeciality(String specialty, Pageable pageable){
-        return dentistRepository.findBySpecialtiesContainingIgnoreCase(specialty,pageable);
-    }
-    public void deleteDentist(Long id){
-        if(!dentistRepository.existsById(id)) {
+    public void deleteDentist(Long id) {
+        if (!dentistRepository.existsById(id)) {
             throw new IllegalArgumentException("Dentist not found");
         }
         dentistRepository.deleteById(id);
@@ -115,19 +105,20 @@ public class DentistService {
 
         return dentistRepository.save(dentist);
     }
-    public Dentist addInsurancePlan(Long dentistId,Long insurancePlanId){
-        Dentist dentist=dentistRepository.findById(dentistId)
-                .orElseThrow(()->new IllegalArgumentException("Dentist not found"));
-        InsurancePlan plan=insurancePlanRepository.findById(insurancePlanId)
-                .orElseThrow(()->new IllegalArgumentException("Insurance Plan not found"));
+
+    public Dentist addInsurancePlan(Long dentistId, Long insurancePlanId) {
+        Dentist dentist = dentistRepository.findById(dentistId)
+                .orElseThrow(() -> new IllegalArgumentException("Dentist not found"));
+        InsurancePlan plan = insurancePlanRepository.findById(insurancePlanId)
+                .orElseThrow(() -> new IllegalArgumentException("Insurance Plan not found"));
 
         dentist.getAcceptedInsurancePlans().add(plan);
         return dentistRepository.save(dentist);
     }
 
-    public Dentist updateDentist(Long id,Dentist updatedInfo){
-        Dentist dentist=dentistRepository.findById(id)
-                .orElseThrow(()->new IllegalArgumentException("No Dentist Found"));
+    public Dentist updateDentist(Long id, Dentist updatedInfo) {
+        Dentist dentist = dentistRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("No Dentist Found"));
         dentist.setFirstName(updatedInfo.getFirstName());
         dentist.setLastName(updatedInfo.getLastName());
         dentist.setPhone(updatedInfo.getPhone());
@@ -137,4 +128,15 @@ public class DentistService {
         dentist.setZipCode(updatedInfo.getZipCode());
         return dentistRepository.save(dentist);
     }
-}
+
+    public Page<Dentist> search(String city, String speciality, Long insurancePlanId, Pageable pageable) {
+        if (city == null || city.isBlank()) {
+            throw new IllegalArgumentException("City is required");
+        }
+            return dentistRepository.search(
+                    city = city.trim(),
+                    speciality == null ? "" : speciality.trim(),
+                    insurancePlanId,
+                    pageable);
+        }
+    }
