@@ -1,9 +1,9 @@
 type ErrorStateProps = {
-    error: unknown;
+    error: unknown
 }
 
 export function ErrorState({ error }: ErrorStateProps) {
-    const message = error instanceof Error ? error.message : "Unknown error";
+    const message = error instanceof Error ? error.message : "Unknown error"
 
     return (
         <div className="error-shelf">

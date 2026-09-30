@@ -1,11 +1,11 @@
-import {Navigate, Outlet, useLocation} from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from "react-router-dom"
 
-function RequireAuth(){
-    const location=useLocation()
-    const token=localStorage.getItem('token')
+function RequireAuth() {
+    const location = useLocation()
+    const token = localStorage.getItem("token")
 
-    if(!token){
-        return <Navigate to="/login" replace state={{from:location}} />
+    if (!token) {
+        return <Navigate to="/login" replace state={{ from: location }} />
     }
     return <Outlet />
 }
