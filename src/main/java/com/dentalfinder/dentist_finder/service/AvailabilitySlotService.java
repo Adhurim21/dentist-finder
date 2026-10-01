@@ -13,8 +13,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 @Service
 public class AvailabilitySlotService {
@@ -36,10 +40,6 @@ public class AvailabilitySlotService {
         return availabilitySlotRepository.findByPatientId(id);
     }
 
-    public List<AvailabilitySlot> findOpenSlotsByDentistId(Long dentistId) {
-        return availabilitySlotRepository.findByDentistIdAndStatus(dentistId, SlotStatus.OPEN);
-    }
-
     public AvailabilitySlot createSlot(Long dentistId, LocalDateTime startTime, LocalDateTime endTime) {
         Dentist dentist = dentistRepository.findById(dentistId)
                 .orElseThrow(() -> new IllegalArgumentException("Dentist not found"));
@@ -50,10 +50,10 @@ public class AvailabilitySlotService {
             throw new IllegalArgumentException("Can not book a slot in the past ");
         }
 
-        List<AvailabilitySlot>overlapping=
-        availabilitySlotRepository.findByDentistIdAndStartTimeLessThanAndEndTimeGreaterThan(dentistId,endTime,startTime);
+        List<AvailabilitySlot> overlapping =
+                availabilitySlotRepository.findByDentistIdAndStartTimeLessThanAndEndTimeGreaterThan(dentistId, endTime, startTime);
 
-        if(!overlapping.isEmpty()){
+        if (!overlapping.isEmpty()) {
             throw new IllegalArgumentException("This slot overlaps with an existing slot ");
         }
 
@@ -66,11 +66,11 @@ public class AvailabilitySlotService {
         return availabilitySlotRepository.save(slot);
     }
 
-    public AvailabilitySlot bookAppointment(Long slotId, Long patientId,String patientNote) {
+    public AvailabilitySlot bookAppointment(Long slotId, Long patientId, String patientNote) {
         AvailabilitySlot appointmentSlot = availabilitySlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
 
-        if(appointmentSlot.getStatus() != SlotStatus.OPEN) {
+        if (appointmentSlot.getStatus() != SlotStatus.OPEN) {
             throw new IllegalArgumentException("Slot is not available");
         }
 
@@ -93,14 +93,14 @@ public class AvailabilitySlotService {
         }
     }
 
-    public AvailabilitySlot cancelAppointment(Long slotId, Long patientId,String patientNote) {
+    public AvailabilitySlot cancelAppointment(Long slotId, Long patientId, String patientNote) {
         AvailabilitySlot appointmentSlot = availabilitySlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
 
         if (appointmentSlot.getStatus() != SlotStatus.BOOKED) {
             throw new IllegalArgumentException("Only booked appointments can be cancelled");
         }
-        if (appointmentSlot.getPatient()== null || !appointmentSlot.getPatient().getId().equals(patientId)) {
+        if (appointmentSlot.getPatient() == null || !appointmentSlot.getPatient().getId().equals(patientId)) {
             throw new IllegalArgumentException("This appointment does not belong to this patient");
         }
 
@@ -120,9 +120,9 @@ public class AvailabilitySlotService {
     }
 
     @Transactional
-    public AvailabilitySlot rescheduleAppointment(Long currentSlotId, Long newSlotId, Long patientId,String patientNote) {
-        cancelAppointment(currentSlotId, patientId,patientNote);
-        return bookAppointment(newSlotId, patientId,patientNote);
+    public AvailabilitySlot rescheduleAppointment(Long currentSlotId, Long newSlotId, Long patientId, String patientNote) {
+        cancelAppointment(currentSlotId, patientId, patientNote);
+        return bookAppointment(newSlotId, patientId, patientNote);
     }
 
     public AvailabilitySlot updateSlot(Long slotId, LocalDateTime startTime, LocalDateTime endTime, Long dentistId) {
@@ -147,7 +147,7 @@ public class AvailabilitySlotService {
         return availabilitySlotRepository.save(slot);
     }
 
-    public AvailabilitySlot completeAppointment(Long slotId,Long dentistId,String dentistNote) {
+    public AvailabilitySlot completeAppointment(Long slotId, Long dentistId, String dentistNote) {
         AvailabilitySlot slot = availabilitySlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
 
@@ -157,10 +157,10 @@ public class AvailabilitySlotService {
         if (!slot.getStatus().equals(SlotStatus.BOOKED)) {
             throw new IllegalArgumentException("Only booked slots can be marked complete");
         }
-            slot.setStatus(SlotStatus.COMPLETED);
-            slot.setDentistNote(dentistNote);
-            return availabilitySlotRepository.save(slot);
-        }
+        slot.setStatus(SlotStatus.COMPLETED);
+        slot.setDentistNote(dentistNote);
+        return availabilitySlotRepository.save(slot);
+    }
 
     public Page<Patient> searchDentistsOwnPatientsBySearchTerm(Long dentistId, String searchTerm, Pageable pageable) {
         if (dentistId == null) {
@@ -171,4 +171,13 @@ public class AvailabilitySlotService {
         }
         return availabilitySlotRepository.findPatientsByDentistAndFirstOrLastName(dentistId, searchTerm, pageable);
     }
+
+
+    public Map<LocalDate, List<AvailabilitySlot>> findOpenSlotsGroupedByDay(Long dentistId) {
+        List<AvailabilitySlot> slots = availabilitySlotRepository
+                .findByDentistIdAndStatusAndStartTimeAfterOrderByStartTimeAsc(dentistId, SlotStatus.OPEN, LocalDateTime.now());
+
+        return slots.stream()
+                .collect(Collectors.groupingBy(slot -> slot.getStartTime().toLocalDate(), TreeMap::new, Collectors.toList()));
     }
+}

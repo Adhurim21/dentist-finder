@@ -1,6 +1,8 @@
 package com.dentalfinder.dentist_finder.controller;
 
 import com.dentalfinder.dentist_finder.dto.AvailabilitySlotResponseDto;
+import com.dentalfinder.dentist_finder.dto.OpenDayDto;
+import com.dentalfinder.dentist_finder.dto.OpenSlotDto;
 import com.dentalfinder.dentist_finder.model.AvailabilitySlot;
 import com.dentalfinder.dentist_finder.security.AuthUtils;
 import com.dentalfinder.dentist_finder.service.AvailabilitySlotService;
@@ -8,8 +10,11 @@ import com.dentalfinder.dentist_finder.service.AvailabilitySlotService;
 import org.modelmapper.ModelMapper;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 public class AvailabilitySlotController {
@@ -41,11 +46,18 @@ public class AvailabilitySlotController {
     }
 
     @GetMapping("/dentist/{dentistId}/slots/open")
-    public List<AvailabilitySlotResponseDto> findOpenSlotsByDentistId(@PathVariable Long dentistId) {
-        List<AvailabilitySlot> slots = availabilitySlotService.findOpenSlotsByDentistId(dentistId);
-        return slots.stream()
-                .map(slot -> modelMapper.map(slot, AvailabilitySlotResponseDto.class))
-                .toList();
+    public List<OpenDayDto> findOpenSlotsByDentistId(@PathVariable Long dentistId) {
+        Map<LocalDate, List<AvailabilitySlot>> slotsGroupedByDay = availabilitySlotService.findOpenSlotsGroupedByDay(dentistId);
+
+        List<OpenDayDto> days = new ArrayList<>();
+        for (Map.Entry<LocalDate, List<AvailabilitySlot>> entry : slotsGroupedByDay.entrySet()) {
+
+            List<OpenSlotDto> slots = entry.getValue().stream()
+                    .map(slot -> modelMapper.map(slot, OpenSlotDto.class))
+                    .toList();
+            days.add(new OpenDayDto(entry.getKey(), slots));
+        }
+        return days;
     }
 
     @PostMapping("/create/slot/{dentistId}")

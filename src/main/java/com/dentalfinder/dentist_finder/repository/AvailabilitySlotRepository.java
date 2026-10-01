@@ -22,6 +22,9 @@ public interface AvailabilitySlotRepository extends JpaRepository<AvailabilitySl
 
     List<AvailabilitySlot> findByDentistIdAndStatus(Long dentistId, SlotStatus slotStatus);
 
+    List<AvailabilitySlot> findByDentistIdAndStatusAndStartTimeAfterOrderByStartTimeAsc(
+            Long dentistId, SlotStatus status, LocalDateTime time);
+
     List<AvailabilitySlot> findByDentistIdAndStartTimeLessThanAndEndTimeGreaterThan(
             Long dentistId, LocalDateTime endTime, LocalDateTime startTime);
 
@@ -29,8 +32,14 @@ public interface AvailabilitySlotRepository extends JpaRepository<AvailabilitySl
             "WHERE s.dentist.id = :dentistId AND s.patient IS NOT NULL " +
             "AND (LOWER(s.patient.firstName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) " +
             "OR LOWER(s.patient.lastName) LIKE LOWER(CONCAT('%', :searchTerm, '%')))")
+
+
     Page<Patient> findPatientsByDentistAndFirstOrLastName(
             @Param("dentistId") Long dentistId,
             @Param("searchTerm") String searchTerm,
             Pageable pageable);
+
+
 }
+
+
