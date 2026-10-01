@@ -52,6 +52,7 @@ public class SecurityConfig {
                             .requestMatchers("/dentists/register", "/dentists/login", "/dentists/refresh", "/dentists/logout").permitAll()
                             .requestMatchers("/insuranceProviders/**").permitAll()
                             .requestMatchers("/insurancePlans/**").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/dentist/*/slots/open").permitAll()
                             .requestMatchers("/error").permitAll()
                             .requestMatchers(HttpMethod.GET, "/dentists/search/**").permitAll()
                             .anyRequest().authenticated()
