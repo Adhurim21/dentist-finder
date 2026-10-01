@@ -70,9 +70,14 @@ public class AvailabilitySlotService {
         AvailabilitySlot appointmentSlot = availabilitySlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
 
-        if (appointmentSlot.getStatus() == SlotStatus.BOOKED) {
-            throw new IllegalArgumentException("Slot is booked");
+        if(appointmentSlot.getStatus() != SlotStatus.OPEN) {
+            throw new IllegalArgumentException("Slot is not available");
         }
+
+        if (appointmentSlot.getStartTime().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("This slot is in the past");
+        }
+
         Patient patient = patientRepository.findById(patientId)
                 .orElseThrow(() -> new IllegalArgumentException("No patient found"));
 
@@ -92,15 +97,26 @@ public class AvailabilitySlotService {
         AvailabilitySlot appointmentSlot = availabilitySlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
 
-        if (appointmentSlot.getStatus() == SlotStatus.CANCELLED) {
-            throw new IllegalArgumentException("Appointment is already canceled");
+        if (appointmentSlot.getStatus() != SlotStatus.BOOKED) {
+            throw new IllegalArgumentException("Only booked appointments can be cancelled");
         }
         if (appointmentSlot.getPatient()== null || !appointmentSlot.getPatient().getId().equals(patientId)) {
             throw new IllegalArgumentException("This appointment does not belong to this patient");
         }
-        appointmentSlot.setStatus(SlotStatus.CANCELLED);
-        appointmentSlot.setPatientNote(patientNote);
-        return availabilitySlotRepository.save(appointmentSlot);
+
+        if (appointmentSlot.getStartTime().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("This appointment has already passed");
+        }
+
+        return reopenSlot(appointmentSlot);
+    }
+
+    private AvailabilitySlot reopenSlot(AvailabilitySlot slot) {
+        slot.setStatus(SlotStatus.OPEN);
+        slot.setPatient(null);
+        slot.setBookedAt(null);
+        slot.setPatientNote(null);
+        return availabilitySlotRepository.save(slot);
     }
 
     @Transactional
