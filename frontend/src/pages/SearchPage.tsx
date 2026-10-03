@@ -1,15 +1,7 @@
 import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import "../App.css"
-
-type Dentist = {
-    id: number
-    firstName: string
-    lastName: string
-    city: string
-    state: string
-    specialties: string[]
-}
+import DentistCard, { type Dentist } from "../components/DentistCard"
 
 function getNext14Days() {
     const days: Date[] = []
@@ -82,44 +74,8 @@ function SearchPage() {
             </h2>
 
             <div className="results-list">
-                {dentists.map((dent) => (
-                    <article key={dent.id} className="dentist-card">
-                        <div className="dentist-info">
-                            <div className="dentist-header">
-                                <div className="dentist-image-box">
-                                    {dent.firstName[0]}
-                                    {dent.lastName[0]}
-                                </div>
-                                <h2>
-                                    Dr. {dent.firstName} {dent.lastName}
-                                </h2>
-                            </div>
-                            <p className="dentist-location">
-                                📍 {dent.city}, {dent.state}
-                            </p>
-                            <div className="dentist-speciality">
-                                <p className="tag">{dent.specialties.join(" · ")}</p>
-                            </div>
-                        </div>
-
-                        <div className="dentist-slots">
-                            <p className="slots-title">Next available</p>
-                            <div className="slot-list">
-                                {days.map((slot) => (
-                                    <button key={slot.toISOString()} type="button" className="slot">
-                                        <span className="slot-date">
-                                            {slot.toLocaleDateString("en-US", {
-                                                weekday: "short",
-                                                month: "short",
-                                                day: "numeric",
-                                            })}
-                                        </span>
-                                        <span className="slot-available">0 open</span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </article>
+                {dentists.map((dentist) => (
+                    <DentistCard key={dentist.id} dentist={dentist} />
                 ))}
             </div>
         </div>
