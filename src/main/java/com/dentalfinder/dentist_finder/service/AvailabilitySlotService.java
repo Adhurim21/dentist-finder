@@ -78,6 +78,11 @@ public class AvailabilitySlotService {
             throw new IllegalArgumentException("This slot is in the past");
         }
 
+        if (availabilitySlotRepository.existsByPatientIdAndDentistIdAndStatus(
+                patientId, appointmentSlot.getDentist().getId(), SlotStatus.BOOKED)) {
+            throw new IllegalArgumentException("You already have an upcoming appointment with this dentist. Complete or cancel it before booking another.");
+        }
+
         Patient patient = patientRepository.findById(patientId)
                 .orElseThrow(() -> new IllegalArgumentException("No patient found"));
 

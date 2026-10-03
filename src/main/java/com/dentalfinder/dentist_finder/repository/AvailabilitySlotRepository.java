@@ -20,6 +20,8 @@ public interface AvailabilitySlotRepository extends JpaRepository<AvailabilitySl
 
     List<AvailabilitySlot> findByPatientId(Long patientId);
 
+    boolean existsByPatientIdAndDentistIdAndStatus(Long patientId, Long dentistId, SlotStatus status);
+
     List<AvailabilitySlot> findByDentistIdAndStatus(Long dentistId, SlotStatus slotStatus);
 
     List<AvailabilitySlot> findByDentistIdAndStatusAndStartTimeAfterOrderByStartTimeAsc(
