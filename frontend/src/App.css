@@ -583,3 +583,76 @@ a.login-signup-subtitle {
     font-size: 16px;
     font-weight: 700;
 }
+
+.day-time-panel-card {
+    flex-basis: 100%;
+    margin-top: 4px;
+    padding: 16px 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background-color: #f8fafc;
+}
+
+.day-time-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.day-time-panel-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #1e3a8a;
+}
+
+.day-time-panel-header button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: #475569;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.day-time-panel-header button:hover {
+    background-color: #e2e8f0;
+}
+
+.day-time-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+}
+
+.day-time-list .slot {
+    aspect-ratio: auto;
+    padding: 10px 0;
+    font-size: 15px;
+}
+
+.selected-appointment {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.selected-appointment p {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e3a8a;
+}
+
+.day-time-list .slot.selected {
+    background-color: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+}
