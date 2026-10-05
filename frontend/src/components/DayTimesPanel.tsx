@@ -12,9 +12,10 @@ function DayTimesPanel({
 }: {
     day: OpenDay
     onClose: () => void
-    onBook: (slot: OpenSlot) => void
-}) {
+    onBook: (slot: OpenSlot, note: string) => void})
+{
     const [selectedSlot, setSelectedSlot] = useState<OpenSlot | null>(null)
+    const[note,setNote]=useState('')
 
     const dateOfSelected = new Date(day.day + "T00:00").toLocaleDateString("en-US", {
         weekday: "short",
@@ -50,13 +51,24 @@ function DayTimesPanel({
                         {dateOfSelected} · {formatTime(selectedSlot.startTime)} -{" "}
                         {formatTime(selectedSlot.endTime)}
                     </p>
+
+                    <textarea
+                        className="patient-note"
+                        placeholder="Any notes before appoitment  "
+                        rows={3}
+                        maxLength={255}
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                    />
                     <button
                         type="button"
                         className="btn btn-primary"
-                        onClick={() => onBook(selectedSlot)}
+                        onClick={() => onBook(selectedSlot,note)}
                     >
                         Book
                     </button>
+
+
                 </div>
             )}
         </div>
