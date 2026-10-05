@@ -67,6 +67,10 @@ public class AvailabilitySlotService {
     }
 
     public AvailabilitySlot bookAppointment(Long slotId, Long patientId, String patientNote) {
+        if (patientNote != null && patientNote.length() > 255) {
+            throw new IllegalArgumentException("Note cannot exceed 255 characters");
+        }
+
         AvailabilitySlot appointmentSlot = availabilitySlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
 
