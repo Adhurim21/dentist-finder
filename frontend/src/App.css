@@ -656,3 +656,94 @@ a.login-signup-subtitle {
     border-color: #1d4ed8;
     color: #fff;
 }
+
+.booking-confirmed-page {
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px 80px;
+}
+
+.booking-confirmed-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 460px;
+    box-sizing: border-box;
+    padding: 36px 32px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background-color: #fff;
+    box-shadow: rgba(15, 23, 42, 0.08) 0 12px 32px;
+    text-align: center;
+}
+
+.tick-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: #dcfce7;
+    color: #16a34a;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.booking-confirmed-title {
+    margin: 16px 0 0 0;
+    color: #0f172a;
+}
+
+.booking-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 24px 0;
+    padding: 20px;
+    border-radius: 12px;
+    background-color: #f8fafc;
+    text-align: left;
+}
+
+.booking-details h3 {
+    margin: 0 0 4px 0;
+    color: #1e3a8a;
+}
+
+.booking-detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.booking-detail-row span:first-child {
+    color: #64748b;
+}
+
+.booking-detail-row span:last-child {
+    font-weight: 600;
+    color: #0f172a;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.booking-email-note {
+    margin: 16px 0 0 0;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.patient-note {
+    flex-basis: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    resize: vertical;
+}
