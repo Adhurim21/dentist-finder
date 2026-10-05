@@ -10,6 +10,8 @@ export type Dentist = {
     city: string
     state: string
     specialties: string[]
+    clinicName:string
+    address:string
 }
 
 export type OpenSlot = { id: number; startTime: string; endTime: string }
@@ -23,8 +25,9 @@ function DentistCard({ dentist }: { dentist: Dentist }) {
     const [selectedDay, setSelectedDay] = useState<OpenDay | null>(null)
     const [bookingMessage, setBookingMessage] = useState("")
 
+
     const patientId = localStorage.getItem("userId")
-    async function handleBooking(slot: OpenSlot) {
+    async function handleBooking(slot: OpenSlot, note: string) {
         const token = localStorage.getItem("token")
         if (!token) {
             navigate("/login")
@@ -36,7 +39,7 @@ function DentistCard({ dentist }: { dentist: Dentist }) {
         }
 
         try {
-            const response = await fetch(`/api/slots/${slot.id}/book/${patientId}?patientNote=`, {
+            const response = await fetch(`/api/slots/${slot.id}/book/${patientId}?patientNote=${encodeURIComponent(note)}`, {
                 method: "POST",
                 headers: { Authorization: `Bearer ${token}` },
             })
@@ -49,6 +52,9 @@ function DentistCard({ dentist }: { dentist: Dentist }) {
                     dentistName: `Dr. ${dentist.firstName} ${dentist.lastName}`,
                     startTime: slot.startTime,
                     endTime: slot.endTime,
+                    clinicName:dentist.clinicName,
+                    address:dentist.address,
+                    note:note
                 },
             })
         } catch {
@@ -143,5 +149,4 @@ function DentistCard({ dentist }: { dentist: Dentist }) {
         </article>
     )
 }
-
 export default DentistCard
