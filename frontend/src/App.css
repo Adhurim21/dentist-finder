@@ -1,11 +1,11 @@
 .title-row {
     text-align: left;
-    color: #1e3a8a;
+    color: var(--color-primary-dark);
 }
 
 .sub-title {
     margin: 5px 0 0 0;
-    color: #475569;
+    color: var(--color-text-muted);
 }
 
 .app-shell {
@@ -13,7 +13,7 @@
     flex-direction: column;
     min-height: 100vh;
     box-sizing: border-box;
-    background: linear-gradient(160deg, #eff6ff 0%, #f8fafc 45%, #ffffff 100%);
+    background: var(--gradient-page);
 }
 
 .app-header {
@@ -27,7 +27,7 @@
 .app-brand {
     font-size: 26px;
     font-weight: 700;
-    color: #1e3a8a;
+    color: var(--color-primary-dark);
     text-decoration: none;
 }
 
@@ -77,31 +77,38 @@
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-    color: #fff;
-    box-shadow: rgba(29, 78, 216, 0.3) 0 8px 20px;
+    background: var(--gradient-primary);
+    color: var(--color-surface);
+    box-shadow: var(--shadow-primary);
 }
 
 .btn-primary:hover {
     transform: translateY(-1px);
-    box-shadow: rgba(29, 78, 216, 0.4) 0 10px 24px;
+    box-shadow: var(--shadow-primary-hover);
 }
 
 .btn-secondary {
-    background-color: #fff;
-    color: #1d4ed8;
-    border: 1.5px solid #bfdbfe;
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+    border: 1.5px solid var(--color-primary-border);
 }
 
 .btn-secondary:hover {
-    background-color: #eff6ff;
+    background-color: var(--color-primary-soft);
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+    transform: none;
+    box-shadow: none;
 }
 
 .role-toggle {
     position: relative;
     display: flex;
     width: 100%;
-    background-color: #eff6ff;
+    background-color: var(--color-primary-soft);
     border-radius: 999px;
     padding: 5px;
 }
@@ -112,7 +119,7 @@
     bottom: 4px;
     left: 4px;
     width: calc(50% - 8px);
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    background: var(--gradient-primary);
     border-radius: 999px;
     box-shadow: rgba(29, 78, 216, 0.35) 0 4px 12px;
     transition: left 0.25s ease;
@@ -130,14 +137,14 @@
     padding: 14px 0;
     font-size: 15px;
     font-weight: 600;
-    color: #1d4ed8;
+    color: var(--color-primary);
     cursor: pointer;
     user-select: none;
     transition: color 0.2s ease;
 }
 
 .toggle-option.active {
-    color: #fff;
+    color: var(--color-surface);
 }
 
 .login-signUp-page {
@@ -155,6 +162,11 @@
     width: 100%;
     max-width: 460px;
     box-sizing: border-box;
+    padding: 36px 32px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
 }
 
 .login-signUp-card .title-row {
@@ -173,22 +185,22 @@
     margin: 4px 0 0 0;
     font-size: 14px;
     font-weight: 400;
-    color: #6b7280;
+    color: var(--color-text-subtle);
     text-align: center;
     cursor: pointer;
     transition: color 0.15s ease;
 }
 
 .login-signup-subtitle:hover {
-    color: #1d4ed8;
+    color: var(--color-primary);
     text-decoration: underline;
 }
 .login-error {
-    margin: -4px 0 0 0;
+    margin: 0;
     padding: 10px 14px;
     border-radius: 8px;
-    background-color: #fef2f2;
-    color: #b91c1c;
+    background-color: var(--color-error-soft);
+    color: var(--color-error);
     font-size: 14px;
 }
 
@@ -202,16 +214,16 @@
 .field label {
     font-size: 15px;
     font-weight: 500;
-    color: #374151;
+    color: var(--color-label);
 }
 
 .login-signUp-fields input {
     width: 100%;
     box-sizing: border-box;
     padding: 16px 18px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--color-border);
     border-radius: 10px;
-    background-color: #f8fafc;
+    background-color: var(--color-surface-muted);
     font-size: 16px;
     font-family: inherit;
     outline: none;
@@ -222,9 +234,9 @@
 }
 
 .login-signUp-fields input:focus {
-    border-color: #3b82f6;
-    background-color: #fff;
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+    border-color: var(--color-primary-light);
+    background-color: var(--color-surface);
+    box-shadow: var(--focus-ring);
 }
 
 .login-signUp-submit {
@@ -233,13 +245,13 @@
     padding: 16px 0;
     border: none;
     border-radius: 10px;
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-    color: #fff;
+    background: var(--gradient-primary);
+    color: var(--color-surface);
     font-size: 16px;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    box-shadow: rgba(29, 78, 216, 0.3) 0 8px 20px;
+    box-shadow: var(--shadow-primary);
     transition:
         transform 0.15s ease,
         box-shadow 0.15s ease;
@@ -247,7 +259,7 @@
 
 .login-signUp-submit:hover {
     transform: translateY(-1px);
-    box-shadow: rgba(29, 78, 216, 0.4) 0 10px 24px;
+    box-shadow: var(--shadow-primary-hover);
 }
 
 .login-signUp-submit:disabled {
@@ -278,8 +290,8 @@ a.login-signup-subtitle {
     padding: 12px;
     box-sizing: border-box;
     border-radius: 14px;
-    background-color: #fff;
-    box-shadow: rgba(30, 58, 138, 0.12) 0 10px 30px;
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-popover);
 }
 
 .search-field {
@@ -290,17 +302,17 @@ a.login-signup-subtitle {
     box-sizing: border-box;
     font-family: inherit;
     font-size: 15px;
-    color: #374151;
-    border: 1.5px solid #e2e8f0;
+    color: var(--color-label);
+    border: 1.5px solid var(--color-border);
     border-radius: 10px;
-    background-color: #f8fafc;
+    background-color: var(--color-surface-muted);
 }
 
 .search-field:focus {
     outline: none;
-    border-color: #3b82f6;
-    background-color: #fff;
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+    border-color: var(--color-primary-light);
+    background-color: var(--color-surface);
+    box-shadow: var(--focus-ring);
 }
 
 .search-group {
@@ -322,10 +334,10 @@ a.login-signup-subtitle {
     margin: 6px 0 0;
     padding: 6px;
     list-style: none;
-    background-color: #fff;
-    border: 1px solid #e2e8f0;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 10px;
-    box-shadow: rgba(30, 58, 138, 0.12) 0 10px 30px;
+    box-shadow: var(--shadow-popover);
     max-height: 240px;
     overflow-y: auto;
     text-align: left;
@@ -334,14 +346,14 @@ a.login-signup-subtitle {
 .suggestions li {
     padding: 10px 12px;
     border-radius: 8px;
-    color: #374151;
+    color: var(--color-label);
     font-size: 15px;
     cursor: pointer;
 }
 
 .suggestions li:hover {
-    background-color: #eff6ff;
-    color: #1d4ed8;
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary);
 }
 
 .search-group label {
@@ -349,7 +361,7 @@ a.login-signup-subtitle {
     margin: 0 0 6px 4px;
     font-size: 13px;
     font-weight: 600;
-    color: #374151;
+    color: var(--color-label);
     text-align: left;
 }
 
@@ -365,15 +377,15 @@ a.login-signup-subtitle {
 .popular-label {
     font-size: 14px;
     font-weight: 600;
-    color: #475569;
+    color: var(--color-text-muted);
 }
 
 .chip {
     padding: 6px 14px;
-    border: 1.5px solid #bfdbfe;
+    border: 1.5px solid var(--color-primary-border);
     border-radius: 999px;
-    background-color: #fff;
-    color: #1d4ed8;
+    background-color: var(--color-surface);
+    color: var(--color-primary);
     font-family: inherit;
     font-size: 14px;
     cursor: pointer;
@@ -381,19 +393,19 @@ a.login-signup-subtitle {
 }
 
 .chip:hover {
-    background-color: #eff6ff;
+    background-color: var(--color-primary-soft);
 }
 
 .how-it-works {
     padding: 60px 30px;
-    background-color: #fff;
+    background-color: var(--color-surface);
 }
 
 .section-title {
     margin: 0 0 32px;
     text-align: center;
     font-size: 30px;
-    color: #1e3a8a;
+    color: var(--color-primary-dark);
 }
 
 .steps {
@@ -408,9 +420,9 @@ a.login-signup-subtitle {
 .step-card {
     flex: 1 1 240px;
     padding: 28px 24px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--color-border);
     border-radius: 14px;
-    background-color: #f8fafc;
+    background-color: var(--color-surface-muted);
     text-align: center;
 }
 
@@ -421,12 +433,12 @@ a.login-signup-subtitle {
 
 .step-card h3 {
     margin: 0 0 8px;
-    color: #1e3a8a;
+    color: var(--color-primary-dark);
 }
 
 .step-card p {
     margin: 0;
-    color: #475569;
+    color: var(--color-text-muted);
     line-height: 1.5;
 }
 
@@ -441,8 +453,8 @@ a.login-signup-subtitle {
     padding: 32px 36px;
     box-sizing: border-box;
     border-radius: 16px;
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-    color: #fff;
+    background: var(--gradient-primary);
+    color: var(--color-surface);
 }
 
 .dentist-cta h2 {
@@ -452,25 +464,28 @@ a.login-signup-subtitle {
 
 .dentist-cta p {
     margin: 0;
-    color: #dbeafe;
+    color: var(--color-primary-tint);
 }
 
 .search-page {
     width: 100%;
-    max-width: 1400px;
+    max-width: 1100px;
+    margin: 0 auto;
     padding: 42px 20px 60px;
     box-sizing: border-box;
 }
 .results-title {
-    margin: 0 0 24px;
+    margin: 0 0 4px;
     font-size: 26px;
-    color: #1e3a8a;
+    color: var(--color-primary-dark);
     text-align: left;
 }
 .results-title-second {
-    font-size: 20px;
-    color: #1e3a8a;
-    text-align: center;
+    margin: 0 0 24px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    text-align: left;
 }
 .results-list {
     display: flex;
@@ -482,12 +497,12 @@ a.login-signup-subtitle {
     display: flex;
     align-items: flex-start;
     flex-wrap: wrap;
-    gap: 70px;
+    gap: 32px;
     padding: 20px 24px;
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 14px;
-    box-shadow: rgba(30, 58, 138, 0.08) 0 6px 20px;
+    box-shadow: var(--shadow-soft);
     text-align: left;
 }
 .dentist-image-box {
@@ -497,9 +512,9 @@ a.login-signup-subtitle {
     flex-shrink: 0;
     width: 80px;
     height: 80px;
-    border-radius: 8px;
-    background-color: #1e3a8a;
-    color: #fff;
+    border-radius: 12px;
+    background-color: var(--color-primary-dark);
+    color: var(--color-surface);
     font-size: 15px;
     font-weight: 700;
 }
@@ -520,18 +535,18 @@ a.login-signup-subtitle {
 .dentist-header h2 {
     margin: 0;
     font-size: 20px;
-    color: #1e3a8a;
+    color: var(--color-primary-dark);
 }
 
 .dentist-location {
     margin: 0 0 8px;
-    color: #475569;
+    color: var(--color-text-muted);
 }
 
 .tag {
     padding: 3px 10px;
     border-radius: 6px;
-    color: #475569;
+    color: var(--color-text-muted);
     font-size: 15px;
 }
 
@@ -545,7 +560,7 @@ a.login-signup-subtitle {
     text-align: left;
     font-size: 18px;
     font-weight: 600;
-    color: #005cfa;
+    color: var(--color-primary);
 }
 
 .slot-list {
@@ -562,15 +577,22 @@ a.login-signup-subtitle {
     gap: 4px;
     aspect-ratio: 1;
     padding: 0;
-    border: 1.5px solid #bfdbfe;
+    border: 1.5px solid var(--color-primary-border);
     border-radius: 8px;
-    background-color: #eff6ff;
-    color: #1d4ed8;
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary);
     font-family: inherit;
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.15s ease;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.slot:hover {
+    background-color: var(--color-primary-tint);
+    border-color: var(--color-primary-light);
 }
 
 .slot-date {
@@ -588,9 +610,9 @@ a.login-signup-subtitle {
     flex-basis: 100%;
     margin-top: 4px;
     padding: 16px 20px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--color-border);
     border-radius: 12px;
-    background-color: #f8fafc;
+    background-color: var(--color-surface-muted);
 }
 
 .day-time-panel-header {
@@ -603,7 +625,7 @@ a.login-signup-subtitle {
 .day-time-panel-header h3 {
     margin: 0;
     font-size: 18px;
-    color: #1e3a8a;
+    color: var(--color-primary-dark);
 }
 
 .day-time-panel-header button {
@@ -612,13 +634,13 @@ a.login-signup-subtitle {
     border: none;
     border-radius: 8px;
     background-color: transparent;
-    color: #475569;
+    color: var(--color-text-muted);
     font-size: 16px;
     cursor: pointer;
 }
 
 .day-time-panel-header button:hover {
-    background-color: #e2e8f0;
+    background-color: var(--color-border);
 }
 
 .day-time-list {
@@ -641,20 +663,20 @@ a.login-signup-subtitle {
     gap: 12px;
     margin-top: 16px;
     padding-top: 16px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--color-border);
 }
 
 .selected-appointment p {
     margin: 0;
     font-size: 16px;
     font-weight: 600;
-    color: #1e3a8a;
+    color: var(--color-primary-dark);
 }
 
 .day-time-list .slot.selected {
-    background-color: #1d4ed8;
-    border-color: #1d4ed8;
-    color: #fff;
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-surface);
 }
 
 .booking-confirmed-page {
@@ -671,10 +693,10 @@ a.login-signup-subtitle {
     max-width: 460px;
     box-sizing: border-box;
     padding: 36px 32px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--color-border);
     border-radius: 16px;
-    background-color: #fff;
-    box-shadow: rgba(15, 23, 42, 0.08) 0 12px 32px;
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
     text-align: center;
 }
 
@@ -685,15 +707,15 @@ a.login-signup-subtitle {
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    background-color: #dcfce7;
-    color: #16a34a;
+    background-color: var(--color-success-soft);
+    color: var(--color-success);
     font-size: 32px;
     font-weight: 700;
 }
 
 .booking-confirmed-title {
     margin: 16px 0 0 0;
-    color: #0f172a;
+    color: var(--color-text);
 }
 
 .booking-details {
@@ -705,13 +727,13 @@ a.login-signup-subtitle {
     margin: 24px 0;
     padding: 20px;
     border-radius: 12px;
-    background-color: #f8fafc;
+    background-color: var(--color-surface-muted);
     text-align: left;
 }
 
 .booking-details h3 {
     margin: 0 0 4px 0;
-    color: #1e3a8a;
+    color: var(--color-primary-dark);
 }
 
 .booking-detail-row {
@@ -721,12 +743,12 @@ a.login-signup-subtitle {
 }
 
 .booking-detail-row span:first-child {
-    color: #64748b;
+    color: var(--color-text-subtle);
 }
 
 .booking-detail-row span:last-child {
     font-weight: 600;
-    color: #0f172a;
+    color: var(--color-text);
     text-align: right;
     overflow-wrap: anywhere;
 }
@@ -734,16 +756,86 @@ a.login-signup-subtitle {
 .booking-email-note {
     margin: 16px 0 0 0;
     font-size: 14px;
-    color: #64748b;
+    color: var(--color-text-subtle);
 }
 
 .patient-note {
     flex-basis: 100%;
     box-sizing: border-box;
     padding: 10px 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--color-border-strong);
     border-radius: 10px;
     font-family: inherit;
     font-size: 15px;
     resize: vertical;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.patient-note:focus {
+    outline: none;
+    border-color: var(--color-primary-light);
+    box-shadow: var(--focus-ring);
+}
+
+/* Phones and small tablets */
+@media (max-width: 720px) {
+    .app-header {
+        padding: 16px;
+    }
+
+    .app-brand {
+        font-size: 22px;
+    }
+
+    .app-nav .btn {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+
+    .home-hero {
+        padding: 24px 16px 48px;
+    }
+
+    .home-title {
+        font-size: 30px;
+    }
+
+    .search-bar {
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 32px;
+    }
+
+    .search-group {
+        flex: none;
+    }
+
+    .how-it-works {
+        padding: 40px 16px;
+    }
+
+    .dentist-cta {
+        margin: 24px 16px 40px;
+        padding: 24px;
+    }
+
+    .login-signUp-page {
+        padding: 16px 16px 48px;
+    }
+
+    .login-signUp-card,
+    .booking-confirmed-card {
+        padding: 28px 20px;
+    }
+
+    .search-page {
+        padding: 24px 16px 48px;
+    }
+
+    .dentist-card {
+        gap: 20px;
+        padding: 16px;
+    }
 }
