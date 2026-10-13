@@ -3,6 +3,7 @@ package com.dentalfinder.dentist_finder.security;
 import com.dentalfinder.dentist_finder.model.RefreshToken;
 import com.dentalfinder.dentist_finder.repository.RefreshTokenRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -39,9 +40,11 @@ public class RefreshTokenService {
         return refreshToken;
     }
 
+    @Transactional
     public void revokeToken(String token) {
         refreshTokenRepository.deleteByToken(token);
     }
+    @Transactional
     public void revokeAllForUser(String email) {
         refreshTokenRepository.deleteByEmail(email);
     }
