@@ -59,10 +59,12 @@ function LoginPage() {
             }
             setError("")
             const parsed = JSON.parse(data)
-            localStorage.setItem("token", parsed.token)
-            localStorage.setItem("refreshToken", parsed.refreshToken)
+            const { token, refreshToken, ...user } = parsed
+            localStorage.setItem("token", token)
+            localStorage.setItem("refreshToken", refreshToken)
             localStorage.setItem("userId", parsed.id)
             localStorage.setItem("role", role)
+            localStorage.setItem("user", JSON.stringify(user))
             navigate(redirectTo, { replace: true })
         } catch {
             setError("Something went wrong, please try again")

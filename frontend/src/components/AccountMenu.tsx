@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { MdOutlineAccountBox } from "react-icons/md";
 import {useNavigate} from "react-router-dom";
+import { logout } from "../auth/logout";
 
 function AccountMenu(){
 
@@ -43,29 +44,14 @@ function AccountMenu(){
             <>
                 <li>{user.firstName} {user.lastName}</li>
                 <li>
-                    <Link to="/profile" onClick={() => setIsOpen(false)}>Profile</Link>
+                    <Link to="/patient-profile" onClick={() => setIsOpen(false)}>Profile</Link>
                 </li>
             </>
         )
     }
 
     async function handleLogOut() {
-        const refreshToken = localStorage.getItem("refreshToken")
-        const role = localStorage.getItem("role")
-        try {
-            await fetch(role === "dentist" ? "/api/dentists/logout" : "/api/patients/logout", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ refreshToken }),
-            })
-        } catch {
-            // Clear the local session even if the revoke call fails
-        }
-        localStorage.removeItem("token")
-        localStorage.removeItem("refreshToken")
-        localStorage.removeItem("userId")
-        localStorage.removeItem("role")
-        localStorage.removeItem("user")
+        await logout()
         navigate("/")
     }
 

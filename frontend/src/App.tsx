@@ -5,6 +5,8 @@ import LoginPage from "./pages/LoginPage"
 import SignUpPage from "./pages/SignUpPage"
 import SearchPage from "./pages/SearchPage"
 import BookingConfirmed from "./pages/BookingConfirmed.tsx";
+import DentistDashboardPage from "./pages/DentistDashboardPage.tsx";
+import PatientProfilePage from "./pages/PatientProfilePage.tsx";
 
 function App() {
     return (
@@ -15,6 +17,8 @@ function App() {
                 <Route path="/signup" element={<SignUpPage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/booking-confirmed" element={<BookingConfirmed/>}/>
+                <Route path="/dentist-dashboard" element={<DentistDashboardPage/>}/>
+                <Route path="/patient-profile" element={<PatientProfilePage/>}/>
             </Route>
         </Routes>
     )
