@@ -48,4 +48,15 @@ public class RefreshTokenService {
     public void revokeAllForUser(String email) {
         refreshTokenRepository.deleteByEmail(email);
     }
+
+    @Transactional
+    public void revokeAllForUser(String email, String role) {
+        refreshTokenRepository.deleteByEmailAndRole(email, role);
+    }
+
+    // Keeps existing sessions working after the user changes their email
+    @Transactional
+    public void changeEmail(String oldEmail, String newEmail, String role) {
+        refreshTokenRepository.updateEmail(oldEmail, newEmail, role);
+    }
 }

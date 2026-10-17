@@ -20,7 +20,6 @@ public class DentistResponseDTO {
     private String address;
     private String email;
     private String phone;
-    private Integer age;
     private String city;
     private String state;
     private String zipCode;

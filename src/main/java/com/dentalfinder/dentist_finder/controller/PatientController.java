@@ -2,6 +2,9 @@ package com.dentalfinder.dentist_finder.controller;
 
 
 import com.dentalfinder.dentist_finder.dto.LogInRequestDto;
+import com.dentalfinder.dentist_finder.dto.PatientDeleteRequestDto;
+import com.dentalfinder.dentist_finder.dto.PatientEmailChangeRequestDto;
+import com.dentalfinder.dentist_finder.dto.PatientPasswordChangeRequestDto;
 import com.dentalfinder.dentist_finder.dto.PatientRegisterRequestDto;
 import com.dentalfinder.dentist_finder.dto.PatientResponseDto;
 import com.dentalfinder.dentist_finder.dto.PatientUpdateRequestDto;
@@ -60,7 +63,6 @@ public class PatientController {
         newPatient.setEmail(request.getEmail());
         newPatient.setPassword(request.getPassword());
         newPatient.setPhone(request.getPhone());
-        newPatient.setAge(request.getAge());
 
         Patient savedPatient = patientService.registerPatient(newPatient, request.getInsurancePlanId());
         Map<String,Object> claims=new HashMap<>();
@@ -106,14 +108,38 @@ public class PatientController {
     public PatientResponseDto getPatientById(@PathVariable Long id){
         AuthUtils.requireSelf("Patient", id);
         Patient patient=patientService.getPatientById(id);
-        return modelMapper.map(patient, PatientResponseDto.class);
+        return toResponseDto(patient);
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Void>deletePatient(@PathVariable Long id){
+    public ResponseEntity<Void>deletePatient(@PathVariable Long id, @Valid @RequestBody PatientDeleteRequestDto request){
         AuthUtils.requireSelf("Patient", id);
-        patientService.deletePatient(id);
+        patientService.deletePatient(id, request.getCurrentPassword());
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}/email")
+    public PatientResponseDto changeEmail(@PathVariable Long id, @Valid @RequestBody PatientEmailChangeRequestDto request){
+        AuthUtils.requireSelf("Patient", id);
+        Patient patient = patientService.changeEmail(id, request.getCurrentPassword(), request.getNewEmail());
+
+        // The access token's subject is the email, so issue one with the new email
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("role", "Patient");
+        claims.put("id", patient.getId());
+        PatientResponseDto dto = toResponseDto(patient);
+        dto.setToken(jwtService.generateToken(patient.getEmail(), claims));
+        return dto;
+    }
+
+    @PutMapping("/{id}/password")
+    public Map<String, String> changePassword(@PathVariable Long id, @Valid @RequestBody PatientPasswordChangeRequestDto request){
+        AuthUtils.requireSelf("Patient", id);
+        Patient patient = patientService.changePassword(id, request.getCurrentPassword(), request.getNewPassword());
+
+        // Every refresh token was revoked; keep this device signed in with a new one
+        String refreshToken = refreshTokenService.createRefreshToken(patient.getEmail(), "Patient");
+        return Map.of("refreshToken", refreshToken);
     }
 
     @PutMapping("/{id}")
@@ -123,10 +149,18 @@ public class PatientController {
         updateInfo.setFirstName(request.getFirstName());
         updateInfo.setLastName(request.getLastName());
         updateInfo.setPhone(request.getPhone());
-        updateInfo.setAge(request.getAge());
 
-        Patient updatedPatient = patientService.updatePatient(id, updateInfo);
-        return modelMapper.map(updatedPatient, PatientResponseDto.class);
+        Patient updatedPatient = patientService.updatePatient(id, updateInfo, request.getInsurancePlanId());
+        return toResponseDto(updatedPatient);
+    }
+
+    private PatientResponseDto toResponseDto(Patient patient) {
+        PatientResponseDto dto = modelMapper.map(patient, PatientResponseDto.class);
+        if (patient.getInsurancePlan() != null) {
+            dto.setInsurancePlanId(patient.getInsurancePlan().getId());
+            dto.setInsurancePlanName(patient.getInsurancePlan().getName());
+        }
+        return dto;
     }
 
     @PostMapping("/refresh")

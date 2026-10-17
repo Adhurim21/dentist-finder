@@ -50,8 +50,10 @@ public class AvailabilitySlotService {
             throw new IllegalArgumentException("Can not book a slot in the past ");
         }
 
+        // Cancelled slots are kept as history and don't block the time
         List<AvailabilitySlot> overlapping =
-                availabilitySlotRepository.findByDentistIdAndStartTimeLessThanAndEndTimeGreaterThan(dentistId, endTime, startTime);
+                availabilitySlotRepository.findByDentistIdAndStatusNotAndStartTimeLessThanAndEndTimeGreaterThan(
+                        dentistId, SlotStatus.CANCELLED, endTime, startTime);
 
         if (!overlapping.isEmpty()) {
             throw new IllegalArgumentException("This slot overlaps with an existing slot ");
@@ -102,6 +104,8 @@ public class AvailabilitySlotService {
         }
     }
 
+    // Keeps the cancelled booking for the patient's history and opens a new slot at the same time
+    @Transactional
     public AvailabilitySlot cancelAppointment(Long slotId, Long patientId, String patientNote) {
         AvailabilitySlot appointmentSlot = availabilitySlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
@@ -117,7 +121,51 @@ public class AvailabilitySlotService {
             throw new IllegalArgumentException("This appointment has already passed");
         }
 
-        return reopenSlot(appointmentSlot);
+        appointmentSlot.setStatus(SlotStatus.CANCELLED);
+        AvailabilitySlot cancelled = availabilitySlotRepository.save(appointmentSlot);
+
+        availabilitySlotRepository.save(AvailabilitySlot.builder()
+                .dentist(appointmentSlot.getDentist())
+                .startTime(appointmentSlot.getStartTime())
+                .endTime(appointmentSlot.getEndTime())
+                .status(SlotStatus.OPEN)
+                .build());
+        return cancelled;
+    }
+
+    public AvailabilitySlot updatePatientNote(Long slotId, Long patientId, String patientNote) {
+        if (patientNote != null && patientNote.length() > 255) {
+            throw new IllegalArgumentException("Note cannot exceed 255 characters");
+        }
+
+        AvailabilitySlot appointmentSlot = availabilitySlotRepository.findById(slotId)
+                .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
+
+        if (appointmentSlot.getPatient() == null || !appointmentSlot.getPatient().getId().equals(patientId)) {
+            throw new IllegalArgumentException("This appointment does not belong to this patient");
+        }
+        if (appointmentSlot.getStatus() != SlotStatus.BOOKED) {
+            throw new IllegalArgumentException("Only booked appointments can be edited");
+        }
+        if (appointmentSlot.getStartTime().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("This appointment has already passed");
+        }
+
+        appointmentSlot.setPatientNote(patientNote);
+        return availabilitySlotRepository.save(appointmentSlot);
+    }
+
+    // Before a patient is deleted: upcoming bookings go back to open, past slots just lose the patient
+    @Transactional
+    public void releaseSlotsOfPatient(Long patientId) {
+        for (AvailabilitySlot slot : availabilitySlotRepository.findByPatientId(patientId)) {
+            if (slot.getStatus() == SlotStatus.BOOKED && slot.getStartTime().isAfter(LocalDateTime.now())) {
+                reopenSlot(slot);
+            } else {
+                slot.setPatient(null);
+                availabilitySlotRepository.save(slot);
+            }
+        }
     }
 
     private AvailabilitySlot reopenSlot(AvailabilitySlot slot) {

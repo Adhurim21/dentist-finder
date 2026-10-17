@@ -1,8 +1,6 @@
 package com.dentalfinder.dentist_finder.dto;
 
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -36,10 +34,6 @@ public class PatientRegisterRequestDto {
     @NotBlank(message = "Phone is required")
     @Size(max = 20, message = "Phone cannot exceed 20 characters")
     private String phone;
-
-    @Min(value = 0, message = "Age cannot be negative")
-    @Max(value = 130, message = "Age is not valid")
-    private int age;
 
     private Long insurancePlanId;
 }

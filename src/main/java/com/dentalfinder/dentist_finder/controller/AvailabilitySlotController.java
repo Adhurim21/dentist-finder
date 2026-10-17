@@ -89,6 +89,15 @@ public class AvailabilitySlotController {
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
 
+    @PostMapping("/slots/{slotId}/note/{patientId}")
+    public AvailabilitySlotResponseDto updatePatientNote(@PathVariable Long slotId,
+                                                         @PathVariable Long patientId,
+                                                         @RequestParam String patientNote) {
+        AuthUtils.requireSelf("Patient",patientId);
+        AvailabilitySlot slot = availabilitySlotService.updatePatientNote(slotId, patientId, patientNote);
+        return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
+    }
+
     @PostMapping("/slots/{currentSlotId}/reschedule")
     public AvailabilitySlotResponseDto rescheduleAppointment(@PathVariable Long currentSlotId,
                                                              @RequestParam Long newSlotId,

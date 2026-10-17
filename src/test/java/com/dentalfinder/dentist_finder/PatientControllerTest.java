@@ -129,7 +129,6 @@ public class    PatientControllerTest {
         patient.setId(1L);
         patient.setFirstName("Mike");
         patient.setLastName("Jones");
-        patient.setAge(30);
         patient.setEmail("ABCDEF@GMAIL.COM");
         patient.setPassword("ABCDEF1234%%");
         patient.setInsurancePlan(plan);
@@ -138,7 +137,6 @@ public class    PatientControllerTest {
         dto.setId(1L);
         dto.setFirstName("Mike");
         dto.setLastName("Jones");
-        dto.setAge(30);
         dto.setEmail("ABCDEF@GMAIL.COM");
 
         when(patientService.registerPatient(any(Patient.class), eq(1L))).thenReturn(patient);
@@ -149,7 +147,6 @@ public class    PatientControllerTest {
                 {
                     "firstName": "Mike",
                     "lastName": "Jones",
-                    "age": 30,
                     "email": "ABCDEF@GMAIL.COM",
                     "password": "ABCDEF1234%%",
                     "phone": "1234567890",
@@ -216,10 +213,138 @@ public class    PatientControllerTest {
     }
 
     @Test
+    void getPatientById_includesInsurancePlanName() throws Exception {
+        InsurancePlan insurancePlan = new InsurancePlan();
+        insurancePlan.setName("INSURANCEPLAN");
+
+        Patient patient = new Patient();
+        patient.setId(1L);
+        patient.setInsurancePlan(insurancePlan);
+
+        when(patientService.getPatientById(1L)).thenReturn(patient);
+        when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(new PatientResponseDto());
+
+        authenticateAs(1L, "Patient");
+        mockMvc.perform(get("/patients/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.insurancePlanName").value("INSURANCEPLAN"));
+    }
+
+    @Test
+    void updatePatient_passesInsurancePlanId() throws Exception {
+        InsurancePlan insurancePlan = new InsurancePlan();
+        insurancePlan.setName("INSURANCEPLAN");
+
+        Patient updatedPatient = new Patient();
+        updatedPatient.setId(1L);
+        updatedPatient.setInsurancePlan(insurancePlan);
+
+        when(patientService.updatePatient(eq(1L), any(Patient.class), eq(5L))).thenReturn(updatedPatient);
+        when(modelMapper.map(updatedPatient, PatientResponseDto.class)).thenReturn(new PatientResponseDto());
+
+        String requestBody = """
+                {
+                    "firstName": "John",
+                    "lastName": "Smith",
+                    "phone": "1234567890",
+                    "insurancePlanId": 5
+                }
+                """;
+
+        authenticateAs(1L, "Patient");
+        mockMvc.perform(put("/patients/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.insurancePlanName").value("INSURANCEPLAN"));
+    }
+
+    @Test
     void deletePatient_returnsNoContent() throws Exception {
         authenticateAs(1L, "Patient");
-        mockMvc.perform(delete("/patients/delete/1"))
+        mockMvc.perform(delete("/patients/delete/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\": \"secret123\"}"))
                 .andExpect(status().isNoContent());
+
+        verify(patientService).deletePatient(1L, "secret123");
+    }
+
+    @Test
+    void deletePatient_requiresCurrentPassword() throws Exception {
+        authenticateAs(1L, "Patient");
+        mockMvc.perform(delete("/patients/delete/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+
+        verify(patientService, never()).deletePatient(any(), any());
+    }
+
+    @Test
+    void deletePatient_deniedForDifferentPatient() throws Exception {
+        authenticateAs(11L, "Patient");
+        mockMvc.perform(delete("/patients/delete/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\": \"secret123\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void changeEmail_returnsPatientWithNewToken() throws Exception {
+        Patient patient = new Patient();
+        patient.setId(1L);
+        patient.setEmail("new@example.com");
+
+        PatientResponseDto dto = new PatientResponseDto();
+        dto.setEmail("new@example.com");
+
+        when(patientService.changeEmail(1L, "secret123", "new@example.com")).thenReturn(patient);
+        when(modelMapper.map(patient, PatientResponseDto.class)).thenReturn(dto);
+        when(jwtService.generateToken(eq("new@example.com"), any())).thenReturn("new-jwt-token");
+
+        authenticateAs(1L, "Patient");
+        mockMvc.perform(put("/patients/1/email")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"newEmail\": \"new@example.com\", \"currentPassword\": \"secret123\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("new@example.com"))
+                .andExpect(jsonPath("$.token").value("new-jwt-token"));
+    }
+
+    @Test
+    void changeEmail_rejectsInvalidEmail() throws Exception {
+        authenticateAs(1L, "Patient");
+        mockMvc.perform(put("/patients/1/email")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"newEmail\": \"not-an-email\", \"currentPassword\": \"secret123\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void changePassword_returnsNewRefreshToken() throws Exception {
+        Patient patient = new Patient();
+        patient.setId(1L);
+        patient.setEmail("user@example.com");
+
+        when(patientService.changePassword(1L, "secret123", "newSecret456")).thenReturn(patient);
+        when(refreshTokenService.createRefreshToken("user@example.com", "Patient")).thenReturn("new-refresh");
+
+        authenticateAs(1L, "Patient");
+        mockMvc.perform(put("/patients/1/password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\": \"secret123\", \"newPassword\": \"newSecret456\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.refreshToken").value("new-refresh"));
+    }
+
+    @Test
+    void changePassword_rejectsShortPassword() throws Exception {
+        authenticateAs(1L, "Patient");
+        mockMvc.perform(put("/patients/1/password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\": \"secret123\", \"newPassword\": \"short\"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -232,7 +357,7 @@ public class    PatientControllerTest {
         dto.setId(1L);
         dto.setLastName("Smith");
 
-        when(patientService.updatePatient(eq(1L), any(Patient.class))).thenReturn(updatedPatient);
+        when(patientService.updatePatient(eq(1L), any(Patient.class), eq(null))).thenReturn(updatedPatient);
         when(modelMapper.map(updatedPatient, PatientResponseDto.class)).thenReturn(dto);
 
         String requestBody = """
@@ -241,8 +366,7 @@ public class    PatientControllerTest {
                     "lastName": "Smith",
                     "email": "john@gmail.com",
                     "password": "somepassword",
-                    "phone": "1234567890",
-                    "age": 30
+                    "phone": "1234567890"
                 }
                 """;
 

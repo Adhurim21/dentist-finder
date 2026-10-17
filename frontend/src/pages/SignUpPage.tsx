@@ -10,7 +10,6 @@ function SignUpPage() {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [phone, setPhone] = useState("")
-    const [age, setAge] = useState("")
     const [error, setError] = useState("")
     const [submitting, setSubmitting] = useState(false)
 
@@ -37,7 +36,7 @@ function SignUpPage() {
         try {
             const requestBody =
                 role === "patient"
-                    ? { firstName, lastName, email, password, phone, age: Number(age) }
+                    ? { firstName, lastName, email, password, phone }
                     : {
                           firstName,
                           lastName,
@@ -65,10 +64,12 @@ function SignUpPage() {
             }
             setError("")
             const parsed = JSON.parse(data)
-            localStorage.setItem("token", parsed.token)
-            localStorage.setItem("refreshToken", parsed.refreshToken)
+            const { token, refreshToken, ...user } = parsed
+            localStorage.setItem("token", token)
+            localStorage.setItem("refreshToken", refreshToken)
             localStorage.setItem("userId", parsed.id)
             localStorage.setItem("role", role)
+            localStorage.setItem("user", JSON.stringify(user))
             navigate("/")
         } catch {
             setError("Something went wrong, please try again")
@@ -148,18 +149,6 @@ function SignUpPage() {
                             onChange={(e) => setPhone(e.target.value)}
                         />
                     </div>
-
-                    {role === "patient" && (
-                        <div className="field">
-                            <label htmlFor="age">Age</label>
-                            <input
-                                id="age"
-                                type="number"
-                                value={age}
-                                onChange={(e) => setAge(e.target.value)}
-                            />
-                        </div>
-                    )}
 
                     {role === "dentist" && (
                         <>

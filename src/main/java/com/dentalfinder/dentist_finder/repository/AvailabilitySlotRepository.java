@@ -27,8 +27,8 @@ public interface AvailabilitySlotRepository extends JpaRepository<AvailabilitySl
     List<AvailabilitySlot> findByDentistIdAndStatusAndStartTimeAfterOrderByStartTimeAsc(
             Long dentistId, SlotStatus status, LocalDateTime time);
 
-    List<AvailabilitySlot> findByDentistIdAndStartTimeLessThanAndEndTimeGreaterThan(
-            Long dentistId, LocalDateTime endTime, LocalDateTime startTime);
+    List<AvailabilitySlot> findByDentistIdAndStatusNotAndStartTimeLessThanAndEndTimeGreaterThan(
+            Long dentistId, SlotStatus status, LocalDateTime endTime, LocalDateTime startTime);
 
     @Query("SELECT DISTINCT s.patient FROM AvailabilitySlot s " +
             "WHERE s.dentist.id = :dentistId AND s.patient IS NOT NULL " +
