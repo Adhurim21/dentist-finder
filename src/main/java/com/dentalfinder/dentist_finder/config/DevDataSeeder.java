@@ -54,7 +54,7 @@ public class DevDataSeeder implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // Same plan names as the insurance list in frontend/src/pages/HomePage.tsx
+    // Same plan names (and insert order, which sets the ids) as frontend/src/data/searchOptions.ts
     private static final Map<String, List<String>> PLANS_BY_PROVIDER = new LinkedHashMap<>();
     static {
         PLANS_BY_PROVIDER.put("BrightSmile", List.of("BrightSmile Basic", "BrightSmile Plus"));
@@ -70,7 +70,7 @@ public class DevDataSeeder implements CommandLineRunner {
     private record DemoDentist(String firstName, String lastName, String clinicName, String city, String state,
                                String zipCode, String phone, List<String> specialties, List<String> plans) {}
 
-    // Cities and specialities match the lists in frontend/src/pages/HomePage.tsx
+    // Cities and specialities match the lists in frontend/src/data/searchOptions.ts
     private static final List<DemoDentist> DEMO_DENTISTS = List.of(
             new DemoDentist("Emily", "Carter", "Back Bay Dental", "Boston", "MA", "02116", "6175550101",
                     List.of("General Dentistry", "Cleaning"), List.of("BrightSmile Basic", "ClearPath Dental PPO")),
@@ -164,14 +164,14 @@ public class DevDataSeeder implements CommandLineRunner {
     private void seedOpenSlots(Dentist dentist, int index) {
         LocalDate day = LocalDate.now().plusDays(1 + index % 3);
         int slotsAdded = 0;
-        while (slotsAdded < 4) {
+        while (slotsAdded < 10) {
             if (day.getDayOfWeek() != DayOfWeek.SATURDAY && day.getDayOfWeek() != DayOfWeek.SUNDAY) {
-                LocalTime time = LocalTime.of(9 + (index + slotsAdded) % 7, slotsAdded % 2 == 0 ? 0 : 30);
+                LocalTime time = LocalTime.of(9 + (index + slotsAdded) % 7, slotsAdded % 2 == 0 ? 0 : 45);
                 LocalDateTime start = LocalDateTime.of(day, time);
                 availabilitySlotRepository.save(AvailabilitySlot.builder()
                         .dentist(dentist)
                         .startTime(start)
-                        .endTime(start.plusMinutes(30))
+                        .endTime(start.plusMinutes(45))
                         .status(SlotStatus.OPEN)
                         .build());
                 slotsAdded++;

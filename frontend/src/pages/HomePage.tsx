@@ -1,45 +1,7 @@
 import "../App.css"
 import { type FormEvent, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-
-const specialities = [
-    "General Dentistry",
-    "Cleaning",
-    "Orthodontics",
-    "Pediatric Dentistry",
-    "Cosmetic Dentistry",
-    "Endodontics",
-    "Periodontics",
-    "Oral Surgery",
-    "Prosthodontics",
-    "Implants",
-]
-
-const cities = [
-    "Boston",
-    "Chicago",
-    "Dallas",
-    "Denver",
-    "Houston",
-    "Los Angeles",
-    "Miami",
-    "New York",
-    "San Francisco",
-    "Seattle",
-]
-
-const insurancePlans = [
-    "BrightSmile Basic",
-    "BrightSmile Plus",
-    "ClearPath Dental PPO",
-    "ClearPath Dental HMO",
-    "FamilyCare Dental",
-    "Horizon Tooth Guard",
-    "PearlShield Premier",
-    "SilverCrest Dental",
-    "TrueBite Essentials",
-    "Unity Smile Select",
-]
+import { cities, insurancePlans, specialities } from "../data/searchOptions"
 
 const popularSpecialities = [
     "Cleaning",
@@ -66,7 +28,7 @@ function HomePage() {
         item.toLowerCase().startsWith(speciality.toLowerCase()),
     )
     const filteredInsurances = insurancePlans.filter((item) =>
-        item.toLowerCase().startsWith(insurance.toLowerCase()),
+        item.name.toLowerCase().startsWith(insurance.toLowerCase()),
     )
     const filteredCities = cities.filter((item) =>
         item.toLowerCase().startsWith(city.toLowerCase()),
@@ -77,6 +39,8 @@ function HomePage() {
         const params = new URLSearchParams()
         params.set("city", city)
         if (speciality) params.set("speciality", speciality)
+        const plan = insurancePlans.find((item) => item.name.toLowerCase() === insurance.trim().toLowerCase())
+        if (plan) params.set("insurance", String(plan.id))
         navigate(`/search?${params}`)
     }
 
@@ -152,13 +116,13 @@ function HomePage() {
                             <ul className="suggestions">
                                 {filteredInsurances.map((item) => (
                                     <li
-                                        key={item}
+                                        key={item.id}
                                         onMouseDown={() => {
-                                            setInsurance(item)
+                                            setInsurance(item.name)
                                             setOpenField("")
                                         }}
                                     >
-                                        {item}
+                                        {item.name}
                                     </li>
                                 ))}
                             </ul>
