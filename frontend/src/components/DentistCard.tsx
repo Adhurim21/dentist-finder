@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 
 import DayTimesPanel from "./DayTimesPanel"
+import { bookSlot, getOpenSlots } from "../api/dentistApi"
 
 export type Dentist = {
     id: number
@@ -13,7 +14,6 @@ export type Dentist = {
     clinicName:string
     address:string
 }
-
 export type OpenSlot = { id: number; startTime: string; endTime: string }
 export type OpenDay = { day: string; slots: OpenSlot[] }
 
@@ -39,14 +39,7 @@ function DentistCard({ dentist }: { dentist: Dentist }) {
         }
 
         try {
-            const response = await fetch(`/api/slots/${slot.id}/book/${patientId}?patientNote=${encodeURIComponent(note)}`, {
-                method: "POST",
-                headers: { Authorization: `Bearer ${token}` },
-            })
-            if (!response.ok) {
-                setBookingMessage((await response.text()) || "Booking failed, please try again")
-                return
-            }
+            await bookSlot(slot.id, Number(patientId), note)
             navigate("/booking-confirmed", {
                 state: {
                     dentistName: `Dr. ${dentist.firstName} ${dentist.lastName}`,
@@ -57,20 +50,15 @@ function DentistCard({ dentist }: { dentist: Dentist }) {
                     note:note
                 },
             })
-        } catch {
-            setBookingMessage("Something went wrong, please try again")
+        } catch (e) {
+            setBookingMessage((e as Error).message)
         }
     }
 
     useEffect(() => {
         async function loadOpenDays() {
             try {
-                const response = await fetch(`/api/dentist/${dentist.id}/slots/open`)
-                if (!response.ok) {
-                    setError("Could not load availability")
-                    return
-                }
-                const data = await response.json()
+                const data = await getOpenSlots(dentist.id)
                 setError("")
                 setDays(data)
             } catch {

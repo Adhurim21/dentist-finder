@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import "../App.css"
 import DentistCard, { type Dentist } from "../components/DentistCard"
+import { searchDentists } from "../api/dentistApi"
 
 function getNext14Days() {
     const days: Date[] = []
@@ -32,22 +33,11 @@ function SearchPage() {
         async function loadDentists() {
             setLoading(true)
             try {
-                const params = new URLSearchParams()
-                params.set("city", city)
-                if (speciality) params.set("speciality", speciality)
-                if (insurance) params.set("insurancePlanId", insurance)
-
-                const response = await fetch(`/api/dentists/search?${params}`)
-
-                if (!response.ok) {
-                    setError("Search failed, please try again")
-                    return
-                }
-                const data = await response.json()
+                const data = await searchDentists(city, speciality, insurance)
                 setError("")
-                setDentists(data.content)
-            } catch {
-                setError("Something went wrong, please try again")
+                setDentists(data)
+            } catch (e) {
+                setError((e as Error).message)
             } finally {
                 setLoading(false)
             }
