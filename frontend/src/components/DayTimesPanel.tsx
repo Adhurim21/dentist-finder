@@ -9,13 +9,17 @@ function DayTimesPanel({
     day,
     onClose,
     onBook,
+    bookLabel = "Book",
+    initialNote = "",
 }: {
     day: OpenDay
     onClose: () => void
-    onBook: (slot: OpenSlot, note: string) => void})
+    onBook: (slot: OpenSlot, note: string) => void
+    bookLabel?: string
+    initialNote?: string})
 {
     const [selectedSlot, setSelectedSlot] = useState<OpenSlot | null>(null)
-    const[note,setNote]=useState('')
+    const[note,setNote]=useState(initialNote)
 
     const dateOfSelected = new Date(day.day + "T00:00").toLocaleDateString("en-US", {
         weekday: "short",
@@ -65,7 +69,7 @@ function DayTimesPanel({
                         className="btn btn-primary"
                         onClick={() => onBook(selectedSlot,note)}
                     >
-                        Book
+                        {bookLabel}
                     </button>
 
 

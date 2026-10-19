@@ -1,11 +1,16 @@
 import {useEffect, useState} from "react";
+import {useNavigate} from "react-router-dom";
 import {type Appointment, type AppointmentStatus, getMyAppointments} from "../../api/appointmentsApi";
+import EditAppointmentPanel from "./EditAppointmentPanel";
 
 function AppointmentsTab({patientId}: {patientId: number}) {
     const [appointments, setAppointments] = useState<Appointment[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
     const [filter, setFilter] = useState<AppointmentStatus>("BOOKED")
+    const [editingId, setEditingId] = useState<number | null>(null)
+    const [reloadKey, setReloadKey] = useState(0)
+    const navigate = useNavigate()
 
     useEffect(() => {
         async function loadAppointments() {
@@ -20,9 +25,22 @@ function AppointmentsTab({patientId}: {patientId: number}) {
             }
         }
         loadAppointments()
-    }, [patientId])
+    }, [patientId, reloadKey])
+
+    // After a reschedule or cancel: close the panel and reload the list
+    function handleChanged() {
+        setEditingId(null)
+        setReloadKey((key) => key + 1)
+    }
 
     const shown = appointments.filter((appointment) => appointment.status === filter)
+
+    const statusLabel: Record<AppointmentStatus, string> = {
+        BOOKED: "Upcoming",
+        COMPLETED: "Completed",
+        CANCELLED: "Cancelled",
+        OPEN: "",
+    }
 
     return (
         <section className="profile-appointment">
@@ -31,7 +49,7 @@ function AppointmentsTab({patientId}: {patientId: number}) {
                 <button type="button" className={filter === "COMPLETED" ? "active" : ""} onClick={() => setFilter("COMPLETED")}>Completed</button>
                 <button type="button" className={filter === "CANCELLED" ? "active" : ""} onClick={() => setFilter("CANCELLED")}>Cancelled</button>
             </div>
-            {filter==="BOOKED" &&shown.map((appointment) => (
+            {shown.map((appointment) => (
                 <article key={appointment.id} className="dentist-card">
                     <div className="dentist-info">
                         <div className="dentist-header">
@@ -43,10 +61,41 @@ function AppointmentsTab({patientId}: {patientId: number}) {
                         </div>
                         <p>{appointment.dentist.clinicName}</p>
                         <p className="dentist-location">📍 {appointment.dentist.address}</p>
+                        <p>{statusLabel[appointment.status]}: {new Date(appointment.startTime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p>
+
+                        {appointment.status === "BOOKED" && (
+                            <>
+                                <button type="button" onClick={() => setEditingId(appointment.id)}>Edit appointment</button>
+                                <button type="button">Edit notes</button>
+                            </>
+                        )}
+
+                        {appointment.status == "CANCELLED" && (
+                            <>
+                                <button type="button" onClick={() => navigate(`/dentist/${appointment.dentist.id}`)}>Book again</button>
+                                <button type="button" onClick={() => navigate(`/search?city=${encodeURIComponent(appointment.dentist.city)}`)}>Find Other Dentist</button>
+                            </>
+                        )}
+
+                        {appointment.status == "COMPLETED" && (
+                            <>
+                                <button type="button" onClick={() => navigate(`/dentist/${appointment.dentist.id}`)}>Book again</button>
+                                <button type="button">Write a review</button>
+                            </>
+                        )}
+
+
                     </div>
+                    {editingId === appointment.id && (
+                        <EditAppointmentPanel
+                            appointment={appointment}
+                            patientId={patientId}
+                            onClose={() => setEditingId(null)}
+                            onChanged={handleChanged}
+                        />
+                    )}
                 </article>
             ))}
-
 
             {loading && <p>Loading...</p>}
             {error && <p className="login-error" role="alert">{error}</p>}
