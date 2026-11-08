@@ -11,6 +11,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -219,6 +220,15 @@ public class AvailabilitySlotService {
         return availabilitySlotRepository.save(slot);
     }
 
+    @Scheduled(fixedRate = 60000)
+    @Transactional
+    public void completedPastAppointments() {
+        List<AvailabilitySlot> past=availabilitySlotRepository.findByStatusAndEndTimeBefore(SlotStatus.BOOKED, LocalDateTime.now());
+        past.forEach(slot -> slot.setStatus(SlotStatus.COMPLETED));
+        availabilitySlotRepository.saveAll(past);
+    }
+
+
     public Page<Patient> searchDentistsOwnPatientsBySearchTerm(Long dentistId, String searchTerm, Pageable pageable) {
         if (dentistId == null) {
             throw new IllegalArgumentException("Dentist id is required");
@@ -237,4 +247,5 @@ public class AvailabilitySlotService {
         return slots.stream()
                 .collect(Collectors.groupingBy(slot -> slot.getStartTime().toLocalDate(), TreeMap::new, Collectors.toList()));
     }
+
 }
