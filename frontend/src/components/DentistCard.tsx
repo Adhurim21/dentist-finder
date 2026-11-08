@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 
 import DayTimesPanel from "./DayTimesPanel"
-import { bookSlot, getOpenSlots } from "../api/dentistApi"
+import { getOpenSlots } from "../api/dentistApi"
 
 export type Dentist = {
     id: number
@@ -27,7 +27,7 @@ function DentistCard({ dentist }: { dentist: Dentist }) {
 
 
     const patientId = localStorage.getItem("userId")
-    async function handleBooking(slot: OpenSlot, note: string) {
+    function handleBooking(slot: OpenSlot, note: string) {
         const token = localStorage.getItem("token")
         if (!token) {
             navigate("/login")
@@ -38,21 +38,18 @@ function DentistCard({ dentist }: { dentist: Dentist }) {
             return
         }
 
-        try {
-            await bookSlot(slot.id, Number(patientId), note)
-            navigate("/booking-confirmed", {
-                state: {
-                    dentistName: `Dr. ${dentist.firstName} ${dentist.lastName}`,
-                    startTime: slot.startTime,
-                    endTime: slot.endTime,
-                    clinicName:dentist.clinicName,
-                    address:dentist.address,
-                    note:note
-                },
-            })
-        } catch (e) {
-            setBookingMessage((e as Error).message)
-        }
+        navigate("/booking-confirmed", {
+            state: {
+                slotId: slot.id,
+                patientId: Number(patientId),
+                dentistName: `Dr. ${dentist.firstName} ${dentist.lastName}`,
+                startTime: slot.startTime,
+                endTime: slot.endTime,
+                clinicName: dentist.clinicName,
+                address: dentist.address,
+                note: note,
+            },
+        })
     }
 
     useEffect(() => {

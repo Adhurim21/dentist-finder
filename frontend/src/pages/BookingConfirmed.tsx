@@ -1,7 +1,11 @@
 import "../App.css"
-import { Link, Navigate, useLocation } from "react-router-dom"
+import { useState } from "react"
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom"
+import { bookSlot } from "../api/dentistApi"
 
 type BookingState = {
+    slotId: number
+    patientId: number
     dentistName: string
     startTime: string
     endTime: string
@@ -16,10 +20,27 @@ function formatTime(dateTime: string) {
 
 function BookingConfirmed() {
     const location = useLocation()
+    const navigate = useNavigate()
     const booking = location.state as BookingState | null
+    const [confirmed, setConfirmed] = useState(false)
+    const [saving, setSaving] = useState(false)
+    const [error, setError] = useState("")
 
     if (!booking) {
         return <Navigate to="/" replace />
+    }
+
+    async function handleConfirm() {
+        setSaving(true)
+        setError("")
+        try {
+            await bookSlot(booking!.slotId, booking!.patientId, booking!.note)
+            setConfirmed(true)
+        } catch (e) {
+            setError((e as Error).message)
+        } finally {
+            setSaving(false)
+        }
     }
 
     const date = new Date(booking.startTime).toLocaleDateString("en-US", {
@@ -31,9 +52,18 @@ function BookingConfirmed() {
     return (
         <div className="booking-confirmed-page">
             <div className="booking-confirmed-card">
-                <div className="tick-icon">✓</div>
-                <h1 className="booking-confirmed-title">Booking confirmed</h1>
-                <p className="sub-title">Great, your appointment is all set.</p>
+                {confirmed ? (
+                    <>
+                        <div className="tick-icon">✓</div>
+                        <h1 className="booking-confirmed-title">Booking confirmed</h1>
+                        <p className="sub-title">Great, your appointment is all set.</p>
+                    </>
+                ) : (
+                    <>
+                        <h1 className="booking-confirmed-title">Review your booking</h1>
+                        <p className="sub-title">Check the details, then confirm.</p>
+                    </>
+                )}
 
                 <div className="booking-details">
                     <h3>Booking details</h3>
@@ -67,13 +97,30 @@ function BookingConfirmed() {
                     )}
                 </div>
 
-                <Link to="/" className="btn btn-primary">
-                    Back to home
-                </Link>
+                {error && <p className="login-error" role="alert">{error}</p>}
 
-                <p className="booking-email-note">
-                    We've sent a confirmation email with your booking details.
-                </p>
+                {confirmed ? (
+                    <>
+                        <Link to="/patient-profile" state={{tab:"my appointment"}} className="btn btn-secondary">
+                            Edit appointment
+                        </Link>
+                        <Link to="/" className="btn btn-primary">
+                            Back to home
+                        </Link>
+                        <p className="booking-email-note">
+                            We've sent a confirmation email with your booking details.
+                        </p>
+                    </>
+                ) : (
+                    <>
+                        <button type="button" className="btn btn-primary" onClick={handleConfirm} disabled={saving}>
+                            {saving ? "Booking..." : "Confirm"}
+                        </button>
+                        <button type="button" className="btn btn-secondary" onClick={() => navigate(-1)} disabled={saving}>
+                            Back
+                        </button>
+                    </>
+                )}
             </div>
         </div>
     )
