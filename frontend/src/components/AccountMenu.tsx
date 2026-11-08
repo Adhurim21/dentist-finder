@@ -45,12 +45,16 @@ function AccountMenu(){
                 <li>{user.firstName} {user.lastName}</li>
                 <li>
                     <Link to="/patient-profile" onClick={() => setIsOpen(false)}>Profile</Link>
+                    <Link to="/patient-profile" state={{tab:"my appointment"}} className="btn btn-secondary" onClick={() => setIsOpen(false)}>
+                        My Appointments
+                    </Link>
                 </li>
             </>
         )
     }
 
     async function handleLogOut() {
+        setIsOpen(false)
         await logout()
         navigate("/")
     }
