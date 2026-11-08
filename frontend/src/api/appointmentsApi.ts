@@ -13,6 +13,7 @@ export type Appointment = {
         address: string
         city: string
         state: string
+        phone:string
     }
     startTime: string
     endTime: string

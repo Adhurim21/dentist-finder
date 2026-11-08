@@ -1,7 +1,8 @@
 import {useEffect, useState} from "react";
 import {useNavigate} from "react-router-dom";
-import {type Appointment, type AppointmentStatus, getMyAppointments} from "../../api/appointmentsApi";
+import {type Appointment, type AppointmentStatus, getMyAppointments, updateAppointmentNote} from "../../api/appointmentsApi";
 import EditAppointmentPanel from "./EditAppointmentPanel";
+import PhoneNumber from "../PhoneNumber";
 
 function AppointmentsTab({patientId}: {patientId: number}) {
     const [appointments, setAppointments] = useState<Appointment[]>([])
@@ -10,6 +11,8 @@ function AppointmentsTab({patientId}: {patientId: number}) {
     const [filter, setFilter] = useState<AppointmentStatus>("BOOKED")
     const [editingId, setEditingId] = useState<number | null>(null)
     const [reloadKey, setReloadKey] = useState(0)
+    const [notingId, setNotingId] = useState<number | null>(null)
+    const [noteText, setNoteText] = useState("")
     const navigate = useNavigate()
 
     useEffect(() => {
@@ -31,6 +34,21 @@ function AppointmentsTab({patientId}: {patientId: number}) {
     function handleChanged() {
         setEditingId(null)
         setReloadKey((key) => key + 1)
+    }
+
+    function startEditingNote(appointment: Appointment) {
+        setNotingId(appointment.id)
+        setNoteText(appointment.patientNote ?? "")
+    }
+
+    async function handleSaveNote(appointmentId: number) {
+        try {
+            await updateAppointmentNote(appointmentId, patientId, noteText)
+            setNotingId(null)
+            setReloadKey((key) => key + 1)
+        } catch (e) {
+            setError((e as Error).message)
+        }
     }
 
     const shown = appointments.filter((appointment) => appointment.status === filter)
@@ -59,14 +77,15 @@ function AppointmentsTab({patientId}: {patientId: number}) {
                             </div>
                             <h2>Dr. {appointment.dentist.firstName} {appointment.dentist.lastName}</h2>
                         </div>
-                        <p>{appointment.dentist.clinicName}</p>
+                        <p>🏥 {appointment.dentist.clinicName}</p>
                         <p className="dentist-location">📍 {appointment.dentist.address}</p>
-                        <p>{statusLabel[appointment.status]}: {new Date(appointment.startTime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p>
+                        <p className="dentist-location">📞 <PhoneNumber phone={appointment.dentist.phone} /></p>
+                        <p>🗓️ {statusLabel[appointment.status]}: {new Date(appointment.startTime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p>
 
                         {appointment.status === "BOOKED" && (
                             <>
                                 <button type="button" onClick={() => setEditingId(appointment.id)}>Edit appointment</button>
-                                <button type="button">Edit notes</button>
+                                <button type="button" onClick={() => startEditingNote(appointment)}>Edit notes</button>
                             </>
                         )}
 
@@ -80,11 +99,24 @@ function AppointmentsTab({patientId}: {patientId: number}) {
                         {appointment.status == "COMPLETED" && (
                             <>
                                 <button type="button" onClick={() => navigate(`/dentist/${appointment.dentist.id}`)}>Book again</button>
-                                <button type="button">Write a review</button>
                             </>
                         )}
 
 
+                        {notingId === appointment.id && (
+                            <div className="edit-note">
+                                <textarea
+                                    value={noteText}
+                                    onChange={(e) => setNoteText(e.target.value)}
+                                    placeholder="Note for your dentist"
+                                    rows={4}
+                                />
+                                <div className="edit-appointment-actions">
+                                    <button type="button" onClick={() => handleSaveNote(appointment.id)}>Save note</button>
+                                    <button type="button" onClick={() => setNotingId(null)}>Close</button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                     {editingId === appointment.id && (
                         <EditAppointmentPanel
