@@ -1,4 +1,6 @@
 import { authFetch } from "./authFetch"
+import { readError } from "./readError"
+import type { AppointmentStatus } from "./appointmentsApi"
 import type { Dentist, OpenDay } from "../components/DentistCard"
 
 export type DentistUpdate = {
@@ -9,6 +11,23 @@ export type DentistUpdate = {
     city: string
     state: string
     zipCode: string
+}
+
+// A slot as the dentist sees it: the patient is null while the slot is open
+export type DentistSlot = {
+    id: number
+    patient: {
+        id: number
+        firstName: string
+        lastName: string
+        email: string
+        phone: string
+    } | null
+    startTime: string
+    endTime: string
+    status: AppointmentStatus
+    patientNote: string | null
+    dentistNote: string | null
 }
 
 export async function searchDentists(city: string, speciality: string, insurancePlanId: string): Promise<Dentist[]> {
@@ -61,4 +80,13 @@ export async function bookSlot(slotId: number, patientId: number, note: string) 
     if (!response.ok) {
         throw new Error((await response.text()) || "Booking failed, please try again")
     }
+}
+
+// date is the dentist's local day as YYYY-MM-DD
+export async function getBookedSlotsOnDay(dentistId: number, date: string): Promise<DentistSlot[]> {
+    const response = await authFetch(`/api/dentist/${dentistId}/slots/booked?date=${date}`)
+    if (!response.ok) {
+        throw new Error(await readError(response, "Could not load the appointments"))
+    }
+    return response.json()
 }

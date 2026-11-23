@@ -12,6 +12,7 @@ import SecurityTab from "../components/dentistDashboard/SecurityTab";
 function DentistDashboardPage() {
     const role = localStorage.getItem("role")
     const user = JSON.parse(localStorage.getItem("user") ?? "null")
+    const dentistId = Number(localStorage.getItem("userId"))
     const[activeTab,setActiveTab]=useState("dashboard");
     const navigate = useNavigate()
 
@@ -63,7 +64,7 @@ function DentistDashboardPage() {
 
         <div className="profile-content">
             <h1 className="title-row profile-title">{getTitle()}</h1>
-            {activeTab==="dashboard" && <DashboardTab/>}
+            {activeTab==="dashboard" && <DashboardTab dentistId={dentistId}/>}
             {activeTab==="appointments" && <AppointmentsTab/>}
             {activeTab==="patients" && <PatientsTab/>}
             {activeTab==="schedule" && <ScheduleTab/>}
