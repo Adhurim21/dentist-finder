@@ -82,11 +82,10 @@ export async function bookSlot(slotId: number, patientId: number, note: string) 
     }
 }
 
-// date is the dentist's local day as YYYY-MM-DD
-export async function getBookedSlotsOnDay(dentistId: number, date: string): Promise<DentistSlot[]> {
-    const response = await authFetch(`/api/dentist/${dentistId}/slots/booked?date=${date}`)
+export async function getDentistSlots(dentistId: number): Promise<DentistSlot[]> {
+    const response = await authFetch(`/api/dentist/${dentistId}/slots`)
     if (!response.ok) {
-        throw new Error(await readError(response, "Could not load the appointments"))
+        throw new Error(await readError(response, "Could not load your schedule"))
     }
     return response.json()
 }

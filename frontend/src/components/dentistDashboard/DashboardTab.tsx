@@ -1,18 +1,16 @@
 import {useEffect, useState} from "react";
-import {type DentistSlot, getBookedSlotsOnDay} from "../../api/dentistApi";
+import {type DentistSlot, getDentistSlots} from "../../api/dentistApi";
+import PhoneNumber from "../PhoneNumber";
 
 function DashboardTab({dentistId}: {dentistId: number}) {
-    const [todaySlots, setTodaySlots] = useState<DentistSlot[]>([])
+    const [slots, setSlots] = useState<DentistSlot[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
 
     useEffect(() => {
-        async function loadToday() {
+        async function loadSlots() {
             try {
-                // Washington's date as YYYY-MM-DD ("en-CA" prints the date in that order)
-                const today = new Date().toLocaleDateString("en-CA", {timeZone: "America/Los_Angeles"})
-                const data = await getBookedSlotsOnDay(dentistId, today)
-                setTodaySlots(data)
+                setSlots(await getDentistSlots(dentistId))
                 setError("")
             } catch (e) {
                 setError((e as Error).message)
@@ -20,15 +18,35 @@ function DashboardTab({dentistId}: {dentistId: number}) {
                 setLoading(false)
             }
         }
-        loadToday()
+        loadSlots()
     }, [dentistId])
 
+    // Washington's date (2026-11-23) and time (2026-11-23T08:07:22), the same shape as the slot times
+    const now = new Date().toLocaleString("sv-SE", {timeZone: "America/Los_Angeles"}).replace(" ", "T")
+    const today = now.slice(0, 10)
+    const inAWeek = new Date(new Date(today + "T12:00").getTime() + 7 * 24 * 60 * 60 * 1000)
+        .toLocaleDateString("en-CA")
+
+    const booked = slots.filter((slot) => slot.status === "BOOKED")
+
+    const upcoming = booked
+        .filter((slot) => slot.startTime >= now)
+        .sort((a, b) => a.startTime.localeCompare(b.startTime))
+
+    const cancelled = slots
+        .filter((slot) => slot.status === "CANCELLED")
+        .sort((a, b) => b.startTime.localeCompare(a.startTime))
+
     const stats = [
-        {label: "Today's appointments", value: todaySlots.length},
-        {label: "Next 7 days", value: "–"},
-        {label: "Open slots left", value: "–"},
-        {label: "Completed this month", value: "–"},
+        {label: "Today's appointments", value: booked.filter((slot) => slot.startTime.slice(0, 10) === today).length},
+        {label: "Next 7 days", value: booked.filter((slot) => slot.startTime.slice(0, 10) >= today && slot.startTime.slice(0, 10) < inAWeek).length},
+        {label: "Open slots left", value: slots.filter((slot) => slot.status === "OPEN" && slot.startTime >= now).length},
+        {label: "Completed this month", value: slots.filter((slot) => slot.status === "COMPLETED" && slot.startTime.slice(0, 7) === today.slice(0, 7)).length},
     ]
+
+    function formatDateTime(dateTime: string) {
+        return new Date(dateTime).toLocaleString([], {dateStyle: "medium", timeStyle: "short"})
+    }
 
     return (
         <section className="profile-dashboard">
@@ -50,6 +68,16 @@ function DashboardTab({dentistId}: {dentistId: number}) {
                     </div>
 
                     <ul className="consultation-list">
+                        {upcoming.map((slot) => (
+                            <li key={slot.id} className="consultation">
+                                <p className="consultation-date">{formatDateTime(slot.startTime)}</p>
+                                <p className="consultation-patient">
+                                    {slot.patient?.firstName} {slot.patient?.lastName}
+                                    {slot.patient && <> · <PhoneNumber phone={slot.patient.phone}/></>}
+                                </p>
+                                {slot.patientNote && <p className="consultation-note">"{slot.patientNote}"</p>}
+                            </li>
+                        ))}
                     </ul>
                 </div>
 
@@ -59,6 +87,14 @@ function DashboardTab({dentistId}: {dentistId: number}) {
                     </div>
 
                     <ul className="consultation-list">
+                        {cancelled.map((slot) => (
+                            <li key={slot.id} className="consultation">
+                                <p className="consultation-date">{formatDateTime(slot.startTime)}</p>
+                                <p className="consultation-patient">
+                                    {slot.patient?.firstName} {slot.patient?.lastName}
+                                </p>
+                            </li>
+                        ))}
                     </ul>
                 </div>
             </div>
