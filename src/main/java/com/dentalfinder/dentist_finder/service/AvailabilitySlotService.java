@@ -229,11 +229,6 @@ public class AvailabilitySlotService {
     }
 
 
-    public List<AvailabilitySlot> findBookedSlotsOnDay(Long dentistId, LocalDate day) {
-        return availabilitySlotRepository.findByDentistIdAndStatusAndStartTimeBetweenOrderByStartTimeAsc(
-                dentistId, SlotStatus.BOOKED, day.atStartOfDay(), day.plusDays(1).atStartOfDay());
-    }
-
     public Page<Patient> searchDentistsOwnPatientsBySearchTerm(Long dentistId, String searchTerm, Pageable pageable) {
         if (dentistId == null) {
             throw new IllegalArgumentException("Dentist id is required");

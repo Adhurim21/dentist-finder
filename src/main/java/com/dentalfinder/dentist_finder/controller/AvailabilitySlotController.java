@@ -60,16 +60,6 @@ public class AvailabilitySlotController {
         return days;
     }
 
-    @GetMapping("/dentist/{dentistId}/slots/booked")
-    public List<AvailabilitySlotResponseDto> findBookedSlotsByDay(
-            @PathVariable Long dentistId,
-            @RequestParam LocalDate date) {
-        AuthUtils.requireSelf("Dentist", dentistId);
-        return availabilitySlotService.findBookedSlotsOnDay(dentistId, date).stream()
-                .map(slot -> modelMapper.map(slot, AvailabilitySlotResponseDto.class))
-                .toList();
-    }
-
     @PostMapping("/create/slot/{dentistId}")
     public AvailabilitySlotResponseDto createSlot(
             @PathVariable Long dentistId,
