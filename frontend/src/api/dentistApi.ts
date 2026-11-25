@@ -1,4 +1,5 @@
 import { authFetch } from "./authFetch"
+import { clearSession } from "../auth/logout"
 import { readError } from "./readError"
 import type { AppointmentStatus } from "./appointmentsApi"
 import type { Dentist, OpenDay } from "../components/DentistCard"
@@ -88,4 +89,48 @@ export async function getDentistSlots(dentistId: number): Promise<DentistSlot[]>
         throw new Error(await readError(response, "Could not load your schedule"))
     }
     return response.json()
+}
+
+// Saves the new access token and email so the user stays logged in
+export async function changeEmail(id: number, newEmail: string, currentPassword: string): Promise<Dentist> {
+    const response = await authFetch(`/api/dentists/${id}/email`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ newEmail, currentPassword }),
+    })
+    if (!response.ok) {
+        throw new Error(await readError(response, "Could not change your email"))
+    }
+    const { token, ...dentist } = await response.json()
+    localStorage.setItem("token", token)
+    const user = JSON.parse(localStorage.getItem("user") ?? "{}")
+    localStorage.setItem("user", JSON.stringify({ ...user, email: dentist.email }))
+    return dentist
+}
+
+// Other devices are logged out; this one keeps working with the new refresh token
+export async function changePassword(id: number, currentPassword: string, newPassword: string) {
+    const response = await authFetch(`/api/dentists/${id}/password`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword }),
+    })
+    if (!response.ok) {
+        throw new Error(await readError(response, "Could not change your password"))
+    }
+    const { refreshToken } = await response.json()
+    localStorage.setItem("refreshToken", refreshToken)
+}
+
+// Clears the local session after the account is deleted
+export async function deleteAccount(id: number, currentPassword: string) {
+    const response = await authFetch(`/api/dentists/delete/${id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword }),
+    })
+    if (!response.ok) {
+        throw new Error(await readError(response, "Could not delete your account"))
+    }
+    clearSession()
 }
