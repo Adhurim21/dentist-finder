@@ -169,6 +169,12 @@ public class AvailabilitySlotService {
         }
     }
 
+    // Before a dentist is deleted: all of their slots go with them
+    @Transactional
+    public void deleteSlotsOfDentist(Long dentistId) {
+        availabilitySlotRepository.deleteAll(availabilitySlotRepository.findByDentistId(dentistId));
+    }
+
     private AvailabilitySlot reopenSlot(AvailabilitySlot slot) {
         slot.setStatus(SlotStatus.OPEN);
         slot.setPatient(null);

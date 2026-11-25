@@ -4,10 +4,12 @@ import com.dentalfinder.dentist_finder.model.InsurancePlan;
 import com.dentalfinder.dentist_finder.repository.DentistRepository;
 import com.dentalfinder.dentist_finder.repository.InsurancePlanRepository;
 import com.dentalfinder.dentist_finder.security.LoginAttemptService;
+import com.dentalfinder.dentist_finder.security.RefreshTokenService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,12 +21,16 @@ public class DentistService {
     private final PasswordEncoder passwordEncoder;
     private final InsurancePlanRepository insurancePlanRepository;
     private final LoginAttemptService loginAttemptService;
+    private final RefreshTokenService refreshTokenService;
+    private final AvailabilitySlotService availabilitySlotService;
 
-    public DentistService(DentistRepository dentistRepository, PasswordEncoder passwordEncoder, InsurancePlanRepository insurancePlanRepository, LoginAttemptService loginAttemptService) {
+    public DentistService(DentistRepository dentistRepository, PasswordEncoder passwordEncoder, InsurancePlanRepository insurancePlanRepository, LoginAttemptService loginAttemptService, RefreshTokenService refreshTokenService, AvailabilitySlotService availabilitySlotService) {
         this.dentistRepository = dentistRepository;
         this.passwordEncoder = passwordEncoder;
         this.insurancePlanRepository = insurancePlanRepository;
         this.loginAttemptService = loginAttemptService;
+        this.refreshTokenService = refreshTokenService;
+        this.availabilitySlotService = availabilitySlotService;
     }
 
     public Dentist registerDentist(Dentist newDentist) {
@@ -86,11 +92,44 @@ public class DentistService {
         return dentistRepository.findByLastNameContainingIgnoreCase(lastName);
     }
 
-    public void deleteDentist(Long id) {
-        if (!dentistRepository.existsById(id)) {
-            throw new IllegalArgumentException("Dentist not found");
+    @Transactional
+    public void deleteDentist(Long id, String currentPassword) {
+        Dentist dentist = getDentistWithPassword(id, currentPassword);
+        availabilitySlotService.deleteSlotsOfDentist(id);
+        refreshTokenService.revokeAllForUser(dentist.getEmail(), "Dentist");
+        dentistRepository.delete(dentist);
+    }
+
+    @Transactional
+    public Dentist changeEmail(Long id, String currentPassword, String newEmail) {
+        Dentist dentist = getDentistWithPassword(id, currentPassword);
+        String email = newEmail.strip();
+        if (email.equalsIgnoreCase(dentist.getEmail())) {
+            return dentist;
         }
-        dentistRepository.deleteById(id);
+        if (dentistRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException("There is a dentist who already has this email");
+        }
+        refreshTokenService.changeEmail(dentist.getEmail(), email, "Dentist");
+        dentist.setEmail(email);
+        return dentistRepository.save(dentist);
+    }
+
+    // Signs out every device; the controller hands the current one a new refresh token
+    @Transactional
+    public Dentist changePassword(Long id, String currentPassword, String newPassword) {
+        Dentist dentist = getDentistWithPassword(id, currentPassword);
+        dentist.setPassword(passwordEncoder.encode(newPassword));
+        refreshTokenService.revokeAllForUser(dentist.getEmail(), "Dentist");
+        return dentistRepository.save(dentist);
+    }
+
+    private Dentist getDentistWithPassword(Long id, String currentPassword) {
+        Dentist dentist = getDentistById(id);
+        if (currentPassword == null || !passwordEncoder.matches(currentPassword, dentist.getPassword())) {
+            throw new IllegalArgumentException("Current password is incorrect");
+        }
+        return dentist;
     }
 
     public Dentist removeInsurancePlan(Long dentistId, Long insurancePlanId) {

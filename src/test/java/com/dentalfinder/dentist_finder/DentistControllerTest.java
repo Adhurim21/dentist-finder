@@ -327,8 +327,12 @@ public class DentistControllerTest {
     @Test
     void deleteDentist_returnsNoContent ()throws Exception{
         authenticateAs(1L, "Dentist");
-        mockMvc.perform(delete("/dentists/delete/1"))
+        mockMvc.perform(delete("/dentists/delete/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\": \"secret123\"}"))
                 .andExpect(status().isNoContent());
+
+        verify(dentistService).deleteDentist(1L, "secret123");
     }
 
     @Test

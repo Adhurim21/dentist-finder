@@ -1,6 +1,9 @@
 package com.dentalfinder.dentist_finder.controller;
 
 
+import com.dentalfinder.dentist_finder.dto.DentistDeleteRequestDto;
+import com.dentalfinder.dentist_finder.dto.DentistEmailChangeRequestDto;
+import com.dentalfinder.dentist_finder.dto.DentistPasswordChangeRequestDto;
 import com.dentalfinder.dentist_finder.dto.DentistRegisterRequestDto;
 import com.dentalfinder.dentist_finder.dto.DentistResponseDTO;
 import com.dentalfinder.dentist_finder.dto.DentistUpdateRequestDto;
@@ -150,10 +153,34 @@ public class DentistController {
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Void> deleteDentist(@PathVariable Long id){
+    public ResponseEntity<Void> deleteDentist(@PathVariable Long id, @Valid @RequestBody DentistDeleteRequestDto request){
         AuthUtils.requireSelf("Dentist", id);
-        dentistService.deleteDentist(id);
+        dentistService.deleteDentist(id, request.getCurrentPassword());
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}/email")
+    public DentistResponseDTO changeEmail(@PathVariable Long id, @Valid @RequestBody DentistEmailChangeRequestDto request) {
+        AuthUtils.requireSelf("Dentist", id);
+        Dentist dentist = dentistService.changeEmail(id, request.getCurrentPassword(), request.getNewEmail());
+
+        // The access token's subject is the email, so issue one with the new email
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("role", "Dentist");
+        claims.put("id", dentist.getId());
+        DentistResponseDTO dto = modelMapper.map(dentist, DentistResponseDTO.class);
+        dto.setToken(jwtService.generateToken(dentist.getEmail(), claims));
+        return dto;
+    }
+
+    @PutMapping("/{id}/password")
+    public Map<String, String> changePassword(@PathVariable Long id, @Valid @RequestBody DentistPasswordChangeRequestDto request) {
+        AuthUtils.requireSelf("Dentist", id);
+        Dentist dentist = dentistService.changePassword(id, request.getCurrentPassword(), request.getNewPassword());
+
+        // Every refresh token was revoked; keep this device signed in with a new one
+        String refreshToken = refreshTokenService.createRefreshToken(dentist.getEmail(), "Dentist");
+        return Map.of("refreshToken", refreshToken);
     }
 
     @PostMapping("/refresh")
