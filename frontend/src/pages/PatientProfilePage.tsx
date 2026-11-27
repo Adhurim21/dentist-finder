@@ -2,9 +2,9 @@ import "../App.css"
 import {Navigate, useLocation, useNavigate} from "react-router-dom"
 import {useState} from "react";
 import {logout} from "../auth/logout";
-import DetailsTab from "../components/profile/DetailsTab";
-import AppointmentsTab from "../components/profile/AppointmentsTab";
-import SecurityTab from "../components/profile/SecurityTab";
+import DetailsTab from "../components/patientProfile/DetailsTab";
+import AppointmentsTab from "../components/patientProfile/AppointmentsTab";
+import SecurityTab from "../components/patientProfile/SecurityTab";
 
 
 function PatientProfilePage() {
@@ -47,11 +47,11 @@ function PatientProfilePage() {
     return (
     <div className="patient-profile-page">
         <nav className="profile-sidebar">
-            <button type="button" onClick={()=>setActiveTab("details")}>
+            <button type="button" className={activeTab==="details" ? "active" : ""} onClick={()=>setActiveTab("details")}>
                 My details</button>
-            <button type="button" onClick={()=>setActiveTab("my appointment")}>
+            <button type="button" className={activeTab==="my appointment" ? "active" : ""} onClick={()=>setActiveTab("my appointment")}>
                 My Appointment</button>
-            <button type="button" onClick={()=>setActiveTab("security")}>
+            <button type="button" className={activeTab==="security" ? "active" : ""} onClick={()=>setActiveTab("security")}>
                 Security</button>
             <button type="button" onClick={handleLogOut}>Log out</button>
         </nav>
