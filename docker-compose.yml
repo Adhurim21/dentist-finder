@@ -13,6 +13,7 @@ services:
     depends_on:
       - postgres
     environment:
+      TZ: America/Los_Angeles
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-dentafind}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       DB_USERNAME: ${DB_USERNAME:?set DB_USERNAME in .env (copy .env.example)}
