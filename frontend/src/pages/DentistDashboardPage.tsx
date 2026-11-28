@@ -65,7 +65,7 @@ function DentistDashboardPage() {
         <div className="profile-content">
             <h1 className="title-row profile-title">{getTitle()}</h1>
             {activeTab==="dashboard" && <DashboardTab dentistId={dentistId}/>}
-            {activeTab==="appointments" && <AppointmentsTab/>}
+            {activeTab==="appointments" && <AppointmentsTab dentistId={dentistId}/>}
             {activeTab==="patients" && <PatientsTab/>}
             {activeTab==="schedule" && <ScheduleTab dentistId={dentistId}/>}
             {activeTab==="details" && <DetailsTab/>}

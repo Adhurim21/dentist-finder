@@ -143,3 +143,12 @@ export async function createSlot(dentistId: number, startTime: string, endTime: 
     }
     return response.json()
 }
+
+export async function completeSlot(slotId: number, dentistId: number, dentistNote: string): Promise<DentistSlot> {
+    const params = new URLSearchParams({ dentistNote })
+    const response = await authFetch(`/api/slots/${slotId}/complete/${dentistId}?${params}`, { method: "POST" })
+    if (!response.ok) {
+        throw new Error(await readError(response, "Could not complete the appointment"))
+    }
+    return response.json()
+}
