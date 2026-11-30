@@ -8,8 +8,10 @@ export type Dentist = {
     id: number
     firstName: string
     lastName: string
+    phone: string
     city: string
     state: string
+    zipCode: string
     specialties: string[]
     clinicName:string
     address:string

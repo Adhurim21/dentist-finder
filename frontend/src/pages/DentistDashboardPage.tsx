@@ -68,7 +68,7 @@ function DentistDashboardPage() {
             {activeTab==="appointments" && <AppointmentsTab dentistId={dentistId}/>}
             {activeTab==="patients" && <PatientsTab/>}
             {activeTab==="schedule" && <ScheduleTab dentistId={dentistId}/>}
-            {activeTab==="details" && <DetailsTab/>}
+            {activeTab==="details" && <DetailsTab dentistId={dentistId}/>}
             {activeTab==="security" && <SecurityTab dentistId={dentistId}/>}
         </div>
     </div>
