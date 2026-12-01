@@ -2,6 +2,7 @@ import { authFetch } from "./authFetch"
 import { clearSession } from "../auth/logout"
 import { readError } from "./readError"
 import type { AppointmentStatus } from "./appointmentsApi"
+import type { Patient } from "./patientApi"
 import type { Dentist, OpenDay } from "../components/DentistCard"
 
 export type DentistUpdate = {
@@ -151,4 +152,14 @@ export async function completeSlot(slotId: number, dentistId: number, dentistNot
         throw new Error(await readError(response, "Could not complete the appointment"))
     }
     return response.json()
+}
+
+export async function searchMyPatients(dentistId: number, searchTerm: string): Promise<Patient[]> {
+    const params = new URLSearchParams({ dentistId: String(dentistId), searchTerm })
+    const response = await authFetch(`/api/patients/search/name?${params}`)
+    if (!response.ok) {
+        throw new Error(await readError(response, "Could not load your patients"))
+    }
+    const data = await response.json()
+    return data.content
 }
