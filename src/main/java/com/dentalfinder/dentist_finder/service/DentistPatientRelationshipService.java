@@ -19,10 +19,8 @@ public class DentistPatientRelationshipService {
         if (dentistId == null) {
             throw new IllegalArgumentException("Dentist id is required");
         }
-        if (searchTerm == null || searchTerm.isBlank()) {
-            throw new IllegalArgumentException("Search term is required");
-        }
-        return dentistPatientRelationshipRepository.findPatientsByDentistAndFirstOrLastName(dentistId, searchTerm, pageable);
+        String term = searchTerm == null ? "" : searchTerm.trim();
+        return dentistPatientRelationshipRepository.findPatientsByDentistAndFirstOrLastName(dentistId, term, pageable);
     }
 
 }

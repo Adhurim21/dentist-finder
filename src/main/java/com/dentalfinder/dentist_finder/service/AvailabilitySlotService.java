@@ -1,5 +1,6 @@
 package com.dentalfinder.dentist_finder.service;
 
+import com.dentalfinder.dentist_finder.dto.SlotRangeRequestDto;
 import com.dentalfinder.dentist_finder.model.AvailabilitySlot;
 import com.dentalfinder.dentist_finder.model.Dentist;
 import com.dentalfinder.dentist_finder.model.Patient;
@@ -8,14 +9,14 @@ import com.dentalfinder.dentist_finder.repository.AvailabilitySlotRepository;
 import com.dentalfinder.dentist_finder.repository.DentistRepository;
 import com.dentalfinder.dentist_finder.repository.PatientRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -67,6 +68,43 @@ public class AvailabilitySlotService {
                 .status(SlotStatus.OPEN)
                 .build();
         return availabilitySlotRepository.save(slot);
+    }
+
+    @Transactional
+    public List<AvailabilitySlot> createSlotRange(Long dentistId, SlotRangeRequestDto r) {
+        if (r.getStartDate() == null || r.getEndDate() == null || r.getStartTime() == null || r.getEndTime() == null) {
+            throw new IllegalArgumentException("Dates and times are required");
+        }
+        if (r.getEndDate().isBefore(r.getStartDate())) {
+            throw new IllegalArgumentException("End date can not be before start date");
+        }
+        if (ChronoUnit.DAYS.between(r.getStartDate(), r.getEndDate()) > 92) {
+            throw new IllegalArgumentException("Range can not be longer than 3 months");
+        }
+        if (!r.getStartTime().isBefore(r.getEndTime())) {
+            throw new IllegalArgumentException("Start time must be before end time");
+        }
+        if (r.getSlotMinutes() < 15 || r.getSlotMinutes() > 240) {
+            throw new IllegalArgumentException("Slot length must be between 15 and 240 minutes");
+        }
+        if (r.getDays().isEmpty()) {
+            throw new IllegalArgumentException("Pick at least one day of the week");
+        }
+
+        List<AvailabilitySlot> created = new ArrayList<>();
+        for (LocalDate day = r.getStartDate(); !day.isAfter(r.getEndDate()); day = day.plusDays(1)) {
+            if (!r.getDays().contains(day.getDayOfWeek()) || r.getSkipDates().contains(day)) continue;
+
+            LocalDateTime cursor = day.atTime(r.getStartTime());
+            LocalDateTime dayEnd = day.atTime(r.getEndTime());
+            while (!cursor.plusMinutes(r.getSlotMinutes()).isAfter(dayEnd)) {
+                if (cursor.isAfter(LocalDateTime.now())) {      // quietly skip times already past
+                    created.add(createSlot(dentistId, cursor, cursor.plusMinutes(r.getSlotMinutes())));
+                }
+                cursor = cursor.plusMinutes(r.getSlotMinutes());
+            }
+        }
+        return created;
     }
 
     public AvailabilitySlot bookAppointment(Long slotId, Long patientId, String patientNote) {
@@ -226,23 +264,28 @@ public class AvailabilitySlotService {
         return availabilitySlotRepository.save(slot);
     }
 
+    public AvailabilitySlot saveDentistNote(Long slotId, Long dentistId, String dentistNote) {
+        AvailabilitySlot slot = availabilitySlotRepository.findById(slotId)
+                .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
+        if (!slot.getDentist().getId().equals(dentistId)) {
+            throw new IllegalArgumentException("This slot does not belong to this dentist");
+        }
+        if (slot.getStatus() != SlotStatus.COMPLETED) {
+            throw new IllegalArgumentException("Notes can only be added to completed appointments");
+        }
+        if (dentistNote != null && dentistNote.length() > 255) {
+            throw new IllegalArgumentException("Note cannot exceed 255 characters");
+        }
+        slot.setDentistNote(dentistNote);
+        return availabilitySlotRepository.save(slot);
+    }
+
     @Scheduled(fixedRate = 60000)
     @Transactional
     public void completedPastAppointments() {
         List<AvailabilitySlot> past=availabilitySlotRepository.findByStatusAndEndTimeBefore(SlotStatus.BOOKED, LocalDateTime.now());
         past.forEach(slot -> slot.setStatus(SlotStatus.COMPLETED));
         availabilitySlotRepository.saveAll(past);
-    }
-
-
-    public Page<Patient> searchDentistsOwnPatientsBySearchTerm(Long dentistId, String searchTerm, Pageable pageable) {
-        if (dentistId == null) {
-            throw new IllegalArgumentException("Dentist id is required");
-        }
-        if (searchTerm == null || searchTerm.isBlank()) {
-            throw new IllegalArgumentException("Search term is required");
-        }
-        return availabilitySlotRepository.findPatientsByDentistAndFirstOrLastName(dentistId, searchTerm, pageable);
     }
 
 

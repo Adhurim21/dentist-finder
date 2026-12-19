@@ -3,6 +3,7 @@ package com.dentalfinder.dentist_finder.controller;
 import com.dentalfinder.dentist_finder.dto.AvailabilitySlotResponseDto;
 import com.dentalfinder.dentist_finder.dto.OpenDayDto;
 import com.dentalfinder.dentist_finder.dto.OpenSlotDto;
+import com.dentalfinder.dentist_finder.dto.SlotRangeRequestDto;
 import com.dentalfinder.dentist_finder.model.AvailabilitySlot;
 import com.dentalfinder.dentist_finder.security.AuthUtils;
 import com.dentalfinder.dentist_finder.service.AvailabilitySlotService;
@@ -70,6 +71,15 @@ public class AvailabilitySlotController {
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
 
+    @PostMapping("/dentist/{dentistId}/slots/range")
+    public List<AvailabilitySlotResponseDto> createSlotRange(
+            @PathVariable Long dentistId, @RequestBody SlotRangeRequestDto request) {
+        AuthUtils.requireSelf("Dentist", dentistId);
+        return availabilitySlotService.createSlotRange(dentistId, request).stream()
+                .map(slot -> modelMapper.map(slot, AvailabilitySlotResponseDto.class))
+                .toList();
+    }
+
     @PostMapping("/slots/{slotId}/book/{patientId}")
     public AvailabilitySlotResponseDto bookAppointment(
             @PathVariable Long slotId,
@@ -124,6 +134,15 @@ public class AvailabilitySlotController {
                                                            @RequestParam String dentistNote) {
         AuthUtils.requireSelf("Dentist",dentistId);
         AvailabilitySlot slot = availabilitySlotService.completeAppointment(slotId, dentistId, dentistNote);
+        return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
+    }
+
+    @PutMapping("/slots/{slotId}/note/{dentistId}")
+    public AvailabilitySlotResponseDto saveDentistNote(@PathVariable Long slotId,
+                                                       @PathVariable Long dentistId,
+                                                       @RequestParam String dentistNote) {
+        AuthUtils.requireSelf("Dentist", dentistId);
+        AvailabilitySlot slot = availabilitySlotService.saveDentistNote(slotId, dentistId, dentistNote);
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
 }
