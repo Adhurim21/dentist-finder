@@ -6,11 +6,12 @@ function AppLayout() {
     // Re-render on every navigation so the header re-reads the token after login/logout
     useLocation()
     const token = localStorage.getItem("token")
+    const role = localStorage.getItem("role")
 
     return (
         <div className="app-shell">
             <header className="app-header">
-                <Link to="/" className="app-brand">
+                <Link to={role === "dentist" ? "/dentist-dashboard" : "/"} className="app-brand">
                     DentFind
                 </Link>
                 <nav className="app-nav">

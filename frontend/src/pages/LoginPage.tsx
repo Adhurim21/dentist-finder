@@ -22,7 +22,7 @@ function LoginPage() {
 
     const navigate = useNavigate()
     const location = useLocation()
-    const redirectTo = location.state?.from?.pathname ?? "/"
+    const redirectTo = location.state?.from?.pathname ?? (role === "dentist" ? "/dentist-dashboard" : "/")
 
     if (localStorage.getItem("token")) {
         return <Navigate to={redirectTo} replace />

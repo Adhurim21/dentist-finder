@@ -1,5 +1,5 @@
 import "../App.css"
-import {Navigate, useNavigate} from "react-router-dom"
+import {Navigate, useLocation, useNavigate} from "react-router-dom"
 import {useState} from "react";
 import {logout} from "../auth/logout";
 import DashboardTab from "../components/dentistDashboard/DashboardTab";
@@ -13,10 +13,20 @@ function DentistDashboardPage() {
     const role = localStorage.getItem("role")
     const user = JSON.parse(localStorage.getItem("user") ?? "null")
     const dentistId = Number(localStorage.getItem("userId"))
+    const location = useLocation()
     const[activeTab,setActiveTab]=useState("dashboard");
+    const [lastLocationKey, setLastLocationKey] = useState(location.key)
+    if (lastLocationKey !== location.key) {
+        setLastLocationKey(location.key)
+        setActiveTab("dashboard")
+    }
     const navigate = useNavigate()
 
     const isDentist = role === "dentist" && user !== null
+
+    if (!isDentist) {
+        return <Navigate to="/" replace />
+    }
 
     async function handleLogOut() {
         await logout()
@@ -40,9 +50,7 @@ function DentistDashboardPage() {
         }
     }
 
-    if (!isDentist) {
-        return <Navigate to="/" replace />
-    }
+
 
     return (
     <div className="patient-profile-page">

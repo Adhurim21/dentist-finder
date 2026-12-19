@@ -1,6 +1,6 @@
 import "../App.css"
 import { type FormEvent, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, Navigate, useNavigate } from "react-router-dom"
 import { cities, insurancePlans, specialities } from "../data/searchOptions"
 
 const popularSpecialities = [
@@ -42,6 +42,10 @@ function HomePage() {
         const plan = insurancePlans.find((item) => item.name.toLowerCase() === insurance.trim().toLowerCase())
         if (plan) params.set("insurance", String(plan.id))
         navigate(`/search?${params}`)
+    }
+
+    if (localStorage.getItem("role") === "dentist") {
+        return <Navigate to="/dentist-dashboard" replace />
     }
 
     return (
