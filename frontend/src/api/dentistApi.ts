@@ -24,6 +24,7 @@ export type DentistSlot = {
         lastName: string
         email: string
         phone: string
+        insurancePlanName: string | null
     } | null
     startTime: string
     endTime: string
@@ -136,6 +137,28 @@ export async function deleteAccount(id: number, currentPassword: string) {
     clearSession()
 }
 
+export type SlotRange = {
+    startDate: string
+    endDate: string
+    startTime: string       // "09:00"
+    endTime: string         // "17:00"
+    slotMinutes: number
+    days: string[]          // "MONDAY" ... "FRIDAY"
+    skipDates: string[]     // "2026-12-25"
+}
+
+export async function createSlotRange(dentistId: number, range: SlotRange): Promise<DentistSlot[]> {
+    const response = await authFetch(`/api/dentist/${dentistId}/slots/range`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(range),
+    })
+    if (!response.ok) {
+        throw new Error(await readError(response, "Could not add the slots"))
+    }
+    return response.json()
+}
+
 export async function createSlot(dentistId: number, startTime: string, endTime: string): Promise<DentistSlot> {
     const params = new URLSearchParams({ startTime, endTime })
     const response = await authFetch(`/api/create/slot/${dentistId}?${params}`, { method: "POST" })
@@ -145,11 +168,11 @@ export async function createSlot(dentistId: number, startTime: string, endTime: 
     return response.json()
 }
 
-export async function completeSlot(slotId: number, dentistId: number, dentistNote: string): Promise<DentistSlot> {
+export async function saveDentistNote(slotId: number, dentistId: number, dentistNote: string): Promise<DentistSlot> {
     const params = new URLSearchParams({ dentistNote })
-    const response = await authFetch(`/api/slots/${slotId}/complete/${dentistId}?${params}`, { method: "POST" })
+    const response = await authFetch(`/api/slots/${slotId}/note/${dentistId}?${params}`, { method: "PUT" })
     if (!response.ok) {
-        throw new Error(await readError(response, "Could not complete the appointment"))
+        throw new Error(await readError(response, "Could not save the note"))
     }
     return response.json()
 }
