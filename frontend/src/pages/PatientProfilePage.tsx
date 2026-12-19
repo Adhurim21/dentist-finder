@@ -36,7 +36,7 @@ function PatientProfilePage() {
             case "security":
                 return "Security"
             default:
-                return "My details"
+                return `Welcome back, ${user?.firstName}`
         }
     }
 

@@ -46,7 +46,7 @@ function DentistDashboardPage() {
             case "security":
                 return "Security"
             default:
-                return "Dashboard"
+                return `Welcome Back, Dr. ${user.lastName}`
         }
     }
 
