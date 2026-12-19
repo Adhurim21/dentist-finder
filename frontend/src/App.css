@@ -1568,3 +1568,120 @@ a.login-signup-subtitle {
     font-style: italic;
     color: var(--color-text-muted);
 }
+/* Schedule tab: range form */
+.field-wide { grid-column: 1 / -1; }
+
+.day-picker, .skip-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.day-chip {
+    padding: 8px 18px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface-muted);
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+.day-chip.active {
+    border-color: transparent;
+    background: var(--gradient-primary);
+    color: var(--color-surface);
+}
+
+.skip-row { display: flex; gap: 10px; }
+.skip-row input { flex: 1; }
+
+.skip-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface-muted);
+    font-size: 14px;
+}
+.skip-chip button { border: none; background: none; color: var(--color-text-muted); cursor: pointer; }
+
+/* Patients tab: contact info on one line */
+.patient-info-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    font-size: 15px;
+}
+
+/* Patients tab: visit picker and notes */
+.visit-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.visit-row label { font-size: 15px; font-weight: 500; color: var(--color-label); }
+.visit-row select {
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface-muted);
+    color: var(--color-text);
+    font-size: 15px;
+}
+
+.profile-appointment .patient-notes { display: grid; gap: 8px; margin-top: 12px; }
+.profile-appointment .patient-notes p {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--color-surface-muted);
+    font-size: 14px;
+}
+
+/* Patients tab: search bar */
+.patient-search input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border: 2px solid var(--color-primary-light);
+    border-radius: 10px;
+    background: var(--color-surface-muted);
+    color: var(--color-text);
+    font-size: 16px;
+}
+.patient-search input:focus {
+    outline: none;
+    border-color: var(--color-primary-light);
+    background: var(--color-surface);
+    box-shadow: var(--focus-ring);
+}
+
+/* Details tab: specialties checkbox grid */
+.check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px 16px;
+}
+.field .check-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--color-text);
+    cursor: pointer;
+}
+.patient-edit-details .check-option input {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+    flex: none;
+    accent-color: var(--color-primary-light);
+    cursor: pointer;
+}
+
+/* Search results: same info column width in every card, so the slots line up */
+.dentist-card:has(.dentist-slots) .dentist-info {
+    flex: 0 0 260px;
+    max-width: 100%;
+}
+
+.dentist-card:has(.dentist-slots) .slot-list {
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+}

@@ -21,7 +21,6 @@ function DashboardTab({dentistId}: {dentistId: number}) {
         loadSlots()
     }, [dentistId])
 
-    // Washington's date (2026-11-23) and time (2026-11-23T08:07:22), the same shape as the slot times
     const now = new Date().toLocaleString("sv-SE", {timeZone: "America/Los_Angeles"}).replace(" ", "T")
     const today = now.slice(0, 10)
     const inAWeek = new Date(new Date(today + "T12:00").getTime() + 7 * 24 * 60 * 60 * 1000)
@@ -40,7 +39,7 @@ function DashboardTab({dentistId}: {dentistId: number}) {
     const stats = [
         {label: "Today's appointments", value: booked.filter((slot) => slot.startTime.slice(0, 10) === today).length},
         {label: "Next 7 days", value: booked.filter((slot) => slot.startTime.slice(0, 10) >= today && slot.startTime.slice(0, 10) < inAWeek).length},
-        {label: "Open slots left", value: slots.filter((slot) => slot.status === "OPEN" && slot.startTime >= now).length},
+        {label: "Open slots left today", value: slots.filter((slot) => slot.status === "OPEN" && slot.startTime >= now && slot.startTime.slice(0, 10) === today).length},
         {label: "Completed this month", value: slots.filter((slot) => slot.status === "COMPLETED" && slot.startTime.slice(0, 7) === today.slice(0, 7)).length},
     ]
 
@@ -71,11 +70,17 @@ function DashboardTab({dentistId}: {dentistId: number}) {
                         {upcoming.map((slot) => (
                             <li key={slot.id} className="consultation">
                                 <p className="consultation-date">{formatDateTime(slot.startTime)}</p>
-                                <p className="consultation-patient">
-                                    {slot.patient?.firstName} {slot.patient?.lastName}
-                                    {slot.patient && <> · <PhoneNumber phone={slot.patient.phone}/></>}
+                                {slot.patient && (
+                                    <div className="dentist-info">
+                                        <p className="consultation-patient">{slot.patient.firstName} {slot.patient.lastName}</p>
+                                        <p className="dentist-location">📞 <PhoneNumber phone={slot.patient.phone}/></p>
+                                        <p className="dentist-location">✉️ {slot.patient.email}</p>
+                                        {slot.patient.insurancePlanName && <p>🛡️ {slot.patient.insurancePlanName}</p>}
+                                    </div>
+                                )}
+                                <p className="consultation-note">
+                                    {slot.patientNote ? `"${slot.patientNote}"` : "No note from the patient"}
                                 </p>
-                                {slot.patientNote && <p className="consultation-note">"{slot.patientNote}"</p>}
                             </li>
                         ))}
                     </ul>
