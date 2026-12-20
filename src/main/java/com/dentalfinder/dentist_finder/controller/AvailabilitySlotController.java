@@ -84,9 +84,11 @@ public class AvailabilitySlotController {
     public AvailabilitySlotResponseDto bookAppointment(
             @PathVariable Long slotId,
             @PathVariable Long patientId,
-            @RequestParam String patientNote) {
+            @RequestParam String patientNote,
+            @RequestParam(required = false) String specialty,
+            @RequestParam(required = false) String insurancePlan) {
         AuthUtils.requireSelf("Patient",patientId);
-        AvailabilitySlot slot = availabilitySlotService.bookAppointment(slotId, patientId, patientNote);
+        AvailabilitySlot slot = availabilitySlotService.bookAppointment(slotId, patientId, patientNote, specialty, insurancePlan);
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
 

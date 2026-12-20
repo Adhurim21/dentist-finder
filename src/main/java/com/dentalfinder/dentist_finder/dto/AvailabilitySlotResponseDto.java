@@ -22,4 +22,6 @@ public class AvailabilitySlotResponseDto {
     private SlotStatus status;
     private String patientNote;
     private String dentistNote;
+    private String bookedSpecialty;
+    private String bookedInsurancePlan;
 }

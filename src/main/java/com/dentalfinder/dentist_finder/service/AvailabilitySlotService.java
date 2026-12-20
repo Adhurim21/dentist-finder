@@ -108,6 +108,11 @@ public class AvailabilitySlotService {
     }
 
     public AvailabilitySlot bookAppointment(Long slotId, Long patientId, String patientNote) {
+        return bookAppointment(slotId, patientId, patientNote, null, null);
+    }
+
+    public AvailabilitySlot bookAppointment(Long slotId, Long patientId, String patientNote,
+                                            String specialty, String insurancePlan) {
         if (patientNote != null && patientNote.length() > 255) {
             throw new IllegalArgumentException("Note cannot exceed 255 characters");
         }
@@ -135,6 +140,8 @@ public class AvailabilitySlotService {
         appointmentSlot.setPatient(patient);
         appointmentSlot.setBookedAt(LocalDateTime.now());
         appointmentSlot.setPatientNote(patientNote);
+        appointmentSlot.setBookedSpecialty(specialty);
+        appointmentSlot.setBookedInsurancePlan(insurancePlan);
 
         try {
             return availabilitySlotRepository.save(appointmentSlot);

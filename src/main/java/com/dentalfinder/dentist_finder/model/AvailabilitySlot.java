@@ -37,6 +37,10 @@ public class AvailabilitySlot {
     private String patientNote;
     private String dentistNote;
 
+    // What the patient picked on the dentist's profile page when booking
+    private String bookedSpecialty;
+    private String bookedInsurancePlan;
+
     @Enumerated(EnumType.STRING)
     private SlotStatus status;
 
