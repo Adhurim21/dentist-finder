@@ -75,9 +75,33 @@ export async function getOpenSlots(dentistId: number): Promise<OpenDay[]> {
     return response.json()
 }
 
-export async function bookSlot(slotId: number, patientId: number, note: string) {
+export type SoonestDentist = { dentist: Dentist; nextOpening: string }   // nextOpening = start of the first open slot
+
+// The dentists in these cities whose first open appointment is the soonest
+export async function getSoonestDentists(cities: string[], limit = 4): Promise<SoonestDentist[]> {
+    const lists = await Promise.all(cities.map((city) => searchDentists(city, "", "")))
+    const withOpening = await Promise.all(
+        lists.flat().map(async (dentist) => {
+            try {
+                const days = await getOpenSlots(dentist.id)
+                return { dentist, nextOpening: days[0]?.slots[0]?.startTime ?? "" }
+            } catch {
+                return { dentist, nextOpening: "" }
+            }
+        }),
+    )
+    return withOpening
+        .filter((item) => item.nextOpening)                                   // drop dentists with no openings
+        .sort((a, b) => a.nextOpening.localeCompare(b.nextOpening))           // soonest first
+        .slice(0, limit)
+}
+
+export async function bookSlot(slotId: number, patientId: number, note: string, specialty = "", insurancePlan = "") {
+    const params = new URLSearchParams({ patientNote: note })
+    if (specialty) params.set("specialty", specialty)
+    if (insurancePlan) params.set("insurancePlan", insurancePlan)
     const response = await authFetch(
-        `/api/slots/${slotId}/book/${patientId}?patientNote=${encodeURIComponent(note)}`,
+        `/api/slots/${slotId}/book/${patientId}?${params}`,
         { method: "POST" },
     )
     if (!response.ok) {

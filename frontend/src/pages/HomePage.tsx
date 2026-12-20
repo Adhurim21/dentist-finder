@@ -1,15 +1,9 @@
 import "../App.css"
-import { type FormEvent, useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, Navigate, useNavigate } from "react-router-dom"
-import { cities, insurancePlans, specialities } from "../data/searchOptions"
-
-const popularSpecialities = [
-    "Cleaning",
-    "Orthodontics",
-    "Pediatric Dentistry",
-    "Implants",
-    "Cosmetic Dentistry",
-]
+import SearchBar, { type SearchValues } from "../components/SearchBar"
+import { getSoonestDentists, type SoonestDentist } from "../api/dentistApi"
+import { cities } from "../data/searchOptions"
 
 const steps = [
     { icon: "🔍", title: "Search", text: "Find dentists by city, speciality and insurance plan." },
@@ -17,30 +11,30 @@ const steps = [
     { icon: "✅", title: "Book", text: "Choose a slot and confirm your visit in seconds." },
 ]
 function HomePage() {
-    const [speciality, setSpeciality] = useState("")
-    const [insurance, setInsurance] = useState("")
-    const [city, setCity] = useState("")
-    const [openField, setOpenField] = useState("")
-
     const navigate = useNavigate()
+    const [city, setCity] = useState("")                  // the city picked in the search bar, "" if none yet
+    const [soonest, setSoonest] = useState<SoonestDentist[]>([])
 
-    const filteredSpecialities = specialities.filter((item) =>
-        item.toLowerCase().startsWith(speciality.toLowerCase()),
-    )
-    const filteredInsurances = insurancePlans.filter((item) =>
-        item.name.toLowerCase().startsWith(insurance.toLowerCase()),
-    )
-    const filteredCities = cities.filter((item) =>
-        item.toLowerCase().startsWith(city.toLowerCase()),
-    )
+    // The four dentists with the shortest wait: in the chosen city, or across all cities
+    useEffect(() => {
+        let cancelled = false
+        getSoonestDentists(city ? [city] : cities)
+            .then((result) => {
+                if (!cancelled) setSoonest(result)
+            })
+            .catch(() => {
+                if (!cancelled) setSoonest([])          // the section just does not show
+            })
+        return () => {
+            cancelled = true                             // a newer city replaced this request
+        }
+    }, [city])
 
-    function handleSearch(e: FormEvent) {
-        e.preventDefault()
+    function handleSearch({ city, speciality, insurancePlanId }: SearchValues) {
         const params = new URLSearchParams()
         params.set("city", city)
         if (speciality) params.set("speciality", speciality)
-        const plan = insurancePlans.find((item) => item.name.toLowerCase() === insurance.trim().toLowerCase())
-        if (plan) params.set("insurance", String(plan.id))
+        if (insurancePlanId) params.set("insurance", insurancePlanId)
         navigate(`/search?${params}`)
     }
 
@@ -57,137 +51,7 @@ function HomePage() {
                 </h1>
                 <div className="sub-title">Search by location, speciality, and insurance plan.</div>
 
-                <form className="search-bar" onSubmit={handleSearch}>
-                    <div className="search-group">
-                        <label htmlFor="city">Search city</label>
-                        <input
-                            id="city"
-                            autoComplete="off"
-                            required
-                            className="search-field"
-                            value={city}
-                            type="text"
-                            placeholder="City or Town"
-                            onFocus={() => setOpenField("city")}
-                            onBlur={() => setOpenField("")}
-                            onChange={(e) => {
-                                setCity(e.target.value)
-                                if (e.target.value === "") {
-                                    setOpenField("")
-                                } else {
-                                    setOpenField("city")
-                                }
-                            }}
-                        />
-                        {openField === "city" && filteredCities.length > 0 && (
-                            <ul className="suggestions">
-                                {filteredCities.map((item) => (
-                                    <li
-                                        key={item}
-                                        onMouseDown={() => {
-                                            setCity(item)
-                                            setOpenField("")
-                                        }}
-                                    >
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
-
-                    <div className="search-group">
-                        <label htmlFor="insurance">Search insurance</label>
-                        <input
-                            id="insurance"
-                            autoComplete="off"
-                            className="search-field"
-                            value={insurance}
-                            type="text"
-                            placeholder="Insurance Plan"
-                            onFocus={() => setOpenField("insurance")}
-                            onBlur={() => setOpenField("")}
-                            onChange={(e) => {
-                                setInsurance(e.target.value)
-                                if (e.target.value === "") {
-                                    setOpenField("")
-                                } else {
-                                    setOpenField("insurance")
-                                }
-                            }}
-                        />
-                        {openField === "insurance" && filteredInsurances.length > 0 && (
-                            <ul className="suggestions">
-                                {filteredInsurances.map((item) => (
-                                    <li
-                                        key={item.id}
-                                        onMouseDown={() => {
-                                            setInsurance(item.name)
-                                            setOpenField("")
-                                        }}
-                                    >
-                                        {item.name}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
-
-                    <div className="search-group">
-                        <label htmlFor="speciality">Search speciality</label>
-                        <input
-                            id="speciality"
-                            autoComplete="off"
-                            className="search-field"
-                            value={speciality}
-                            type="text"
-                            placeholder="Speciality"
-                            onFocus={() => setOpenField("speciality")}
-                            onBlur={() => setOpenField("")}
-                            onChange={(e) => {
-                                setSpeciality(e.target.value)
-                                if (e.target.value === "") {
-                                    setOpenField("")
-                                } else {
-                                    setOpenField("speciality")
-                                }
-                            }}
-                        />
-                        {openField === "speciality" && filteredSpecialities.length > 0 && (
-                            <ul className="suggestions">
-                                {filteredSpecialities.map((item) => (
-                                    <li
-                                        key={item}
-                                        onMouseDown={() => {
-                                            setSpeciality(item)
-                                            setOpenField("")
-                                        }}
-                                    >
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
-
-                    <button type="submit" className="btn btn-primary">
-                        Search
-                    </button>
-                </form>
-
-                <div className="popular-specialities">
-                    <span className="popular-label">Popular:</span>
-                    {popularSpecialities.map((item) => (
-                        <button
-                            key={item}
-                            type="button"
-                            className="chip"
-                            onClick={() => setSpeciality(item)}
-                        >
-                            {item}
-                        </button>
-                    ))}
-                </div>
+                <SearchBar showPopular onSearch={handleSearch} onCityChange={setCity} />
             </div>
 
             <section className="how-it-works">
@@ -202,6 +66,42 @@ function HomePage() {
                     ))}
                 </div>
             </section>
+
+            {soonest.length > 0 && (
+                <section className="top-dentists">
+                    <h2 className="section-title">⏱️ Shortest wait {city ? `in ${city}` : "near you"}</h2>
+                    <div className="top-dentist-list">
+                        {soonest.map(({ dentist, nextOpening }) => (
+                            <article key={dentist.id} className="top-dentist-card">
+                                <div className="dentist-image-box">
+                                    {dentist.firstName[0]}
+                                    {dentist.lastName[0]}
+                                </div>
+                                <h3>
+                                    <Link to={`/dentist/${dentist.id}`} className="dentist-name-link">
+                                        Dr. {dentist.firstName} {dentist.lastName}
+                                    </Link>
+                                </h3>
+                                <p className="dentist-location">🏥 {dentist.clinicName}</p>
+                                <p className="dentist-location">
+                                    📍 {dentist.city}, {dentist.state}
+                                </p>
+                                <p className="tag">{dentist.specialties[0]}</p>
+                                <p className="top-dentist-rating">
+                                    ⏱️ Next:{" "}
+                                    {new Date(nextOpening).toLocaleString("en-US", {
+                                        weekday: "short",
+                                        month: "short",
+                                        day: "numeric",
+                                        hour: "numeric",
+                                        minute: "2-digit",
+                                    })}
+                                </p>
+                            </article>
+                        ))}
+                    </div>
+                </section>
+            )}
 
             <div className="dentist-cta">
                 <div>

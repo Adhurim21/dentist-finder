@@ -1,0 +1,207 @@
+import { type FormEvent, useState } from "react"
+import "../App.css"
+import { cities, insurancePlans, specialities } from "../data/searchOptions"
+
+const popularSpecialities = [
+    "Cleaning",
+    "Orthodontics",
+    "Pediatric Dentistry",
+    "Implants",
+    "Cosmetic Dentistry",
+]
+
+export type SearchValues = { city: string, speciality: string, insurancePlanId: string }
+
+type SearchBarProps = {
+    initialCity?: string
+    initialSpeciality?: string
+    initialInsuranceId?: string
+    searchOnPick?: boolean      // search as soon as a suggestion is clicked
+    showPopular?: boolean       // the "Popular" speciality chips under the bar
+    onCityChange?: (city: string) => void   // called with a full city from the list, or "" otherwise
+    onSearch: (values: SearchValues) => void
+}
+
+function SearchBar({
+    initialCity = "",
+    initialSpeciality = "",
+    initialInsuranceId = "",
+    searchOnPick = false,
+    showPopular = false,
+    onCityChange,
+    onSearch,
+}: SearchBarProps) {
+    const [speciality, setSpeciality] = useState(initialSpeciality)
+    const [insurance, setInsurance] = useState(
+        insurancePlans.find((plan) => String(plan.id) === initialInsuranceId)?.name ?? "",
+    )
+    const [city, setCity] = useState(initialCity)
+    const [openField, setOpenField] = useState("")
+
+    const filteredSpecialities = specialities.filter((item) =>
+        item.toLowerCase().startsWith(speciality.toLowerCase()),
+    )
+    const filteredInsurances = insurancePlans.filter((item) =>
+        item.name.toLowerCase().startsWith(insurance.toLowerCase()),
+    )
+    const filteredCities = cities.filter((item) =>
+        item.toLowerCase().startsWith(city.toLowerCase()),
+    )
+
+    // The values default to what is in the boxes; a clicked suggestion passes its own value
+    function search(c = city, s = speciality, i = insurance) {
+        if (!c.trim()) return
+        const plan = insurancePlans.find((item) => item.name.toLowerCase() === i.trim().toLowerCase())
+        onSearch({ city: c, speciality: s, insurancePlanId: plan ? String(plan.id) : "" })
+    }
+
+    function handleSubmit(e: FormEvent) {
+        e.preventDefault()
+        search()
+    }
+
+    return (
+        <>
+            <form className="search-bar" onSubmit={handleSubmit}>
+                <div className="search-group">
+                    <label htmlFor="city">Search city</label>
+                    <input
+                        id="city"
+                        autoComplete="off"
+                        required
+                        className="search-field"
+                        value={city}
+                        type="text"
+                        placeholder="City or Town"
+                        onFocus={() => setOpenField("city")}
+                        onBlur={() => setOpenField("")}
+                        onChange={(e) => {
+                            setCity(e.target.value)
+                            const match = cities.find((item) => item.toLowerCase() === e.target.value.trim().toLowerCase())
+                            onCityChange?.(match ?? "")
+                            if (e.target.value === "") {
+                                setOpenField("")
+                            } else {
+                                setOpenField("city")
+                            }
+                        }}
+                    />
+                    {openField === "city" && filteredCities.length > 0 && (
+                        <ul className="suggestions">
+                            {filteredCities.map((item) => (
+                                <li
+                                    key={item}
+                                    onMouseDown={() => {
+                                        setCity(item)
+                                        onCityChange?.(item)
+                                        setOpenField("")
+                                        if (searchOnPick) search(item)
+                                    }}
+                                >
+                                    {item}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+
+                <div className="search-group">
+                    <label htmlFor="insurance">Search insurance</label>
+                    <input
+                        id="insurance"
+                        autoComplete="off"
+                        className="search-field"
+                        value={insurance}
+                        type="text"
+                        placeholder="Insurance Plan"
+                        onFocus={() => setOpenField("insurance")}
+                        onBlur={() => setOpenField("")}
+                        onChange={(e) => {
+                            setInsurance(e.target.value)
+                            if (e.target.value === "") {
+                                setOpenField("")
+                            } else {
+                                setOpenField("insurance")
+                            }
+                        }}
+                    />
+                    {openField === "insurance" && filteredInsurances.length > 0 && (
+                        <ul className="suggestions">
+                            {filteredInsurances.map((item) => (
+                                <li
+                                    key={item.id}
+                                    onMouseDown={() => {
+                                        setInsurance(item.name)
+                                        setOpenField("")
+                                        if (searchOnPick) search(city, speciality, item.name)
+                                    }}
+                                >
+                                    {item.name}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+
+                <div className="search-group">
+                    <label htmlFor="speciality">Search speciality</label>
+                    <input
+                        id="speciality"
+                        autoComplete="off"
+                        className="search-field"
+                        value={speciality}
+                        type="text"
+                        placeholder="Speciality"
+                        onFocus={() => setOpenField("speciality")}
+                        onBlur={() => setOpenField("")}
+                        onChange={(e) => {
+                            setSpeciality(e.target.value)
+                            if (e.target.value === "") {
+                                setOpenField("")
+                            } else {
+                                setOpenField("speciality")
+                            }
+                        }}
+                    />
+                    {openField === "speciality" && filteredSpecialities.length > 0 && (
+                        <ul className="suggestions">
+                            {filteredSpecialities.map((item) => (
+                                <li
+                                    key={item}
+                                    onMouseDown={() => {
+                                        setSpeciality(item)
+                                        setOpenField("")
+                                        if (searchOnPick) search(city, item, insurance)
+                                    }}
+                                >
+                                    {item}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+
+                <button type="submit" className="btn btn-primary">
+                    Search
+                </button>
+            </form>
+
+            {showPopular && (
+                <div className="popular-specialities">
+                    <span className="popular-label">Popular:</span>
+                    {popularSpecialities.map((item) => (
+                        <button
+                            key={item}
+                            type="button"
+                            className="chip"
+                            onClick={() => setSpeciality(item)}
+                        >
+                            {item}
+                        </button>
+                    ))}
+                </div>
+            )}
+        </>
+    )
+}
+export default SearchBar

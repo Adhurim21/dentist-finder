@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
 
 import DayTimesPanel from "./DayTimesPanel"
-import { getOpenSlots } from "../api/dentistApi"
 
 export type Dentist = {
     id: number
@@ -15,15 +14,13 @@ export type Dentist = {
     specialties: string[]
     clinicName:string
     address:string
+    acceptedInsurancePlans?: { id: number; name: string }[]   // only on the full dentist record, not in search results
 }
 export type OpenSlot = { id: number; startTime: string; endTime: string }
 export type OpenDay = { day: string; slots: OpenSlot[] }
 
-function DentistCard({ dentist }: { dentist: Dentist }) {
+function DentistCard({ dentist, days }: { dentist: Dentist; days: OpenDay[] }) {
     const navigate = useNavigate()
-    const [days, setDays] = useState<OpenDay[]>([])
-    const [error, setError] = useState("")
-    const [loading, setLoading] = useState(true)
     const [selectedDay, setSelectedDay] = useState<OpenDay | null>(null)
     const [bookingMessage, setBookingMessage] = useState("")
 
@@ -54,22 +51,6 @@ function DentistCard({ dentist }: { dentist: Dentist }) {
         })
     }
 
-    useEffect(() => {
-        async function loadOpenDays() {
-            try {
-                const data = await getOpenSlots(dentist.id)
-                setError("")
-                setDays(data)
-            } catch {
-                setError("Could not load availability")
-            } finally {
-                setLoading(false)
-            }
-        }
-
-        loadOpenDays()
-    }, [dentist.id])
-
     return (
         <article className="dentist-card">
             <div className="dentist-info">
@@ -79,11 +60,14 @@ function DentistCard({ dentist }: { dentist: Dentist }) {
                         {dentist.lastName[0]}
                     </div>
                     <h2>
-                        Dr. {dentist.firstName} {dentist.lastName}
+                        <Link to={`/dentist/${dentist.id}`} className="dentist-name-link">
+                            Dr. {dentist.firstName} {dentist.lastName}
+                        </Link>
                     </h2>
                 </div>
+                <p className="dentist-location">🏥 {dentist.clinicName}</p>
                 <p className="dentist-location">
-                    📍 {dentist.city}, {dentist.state}
+                    📍 {dentist.address}, {dentist.city}, {dentist.state}
                 </p>
                 <div className="dentist-speciality">
                     <p className="tag">{dentist.specialties.join(" · ")}</p>
@@ -92,13 +76,7 @@ function DentistCard({ dentist }: { dentist: Dentist }) {
 
             <div className="dentist-slots">
                 <p className="slots-title">Next available</p>
-                {error && (
-                    <p className="login-error" role="alert">
-                        {error}
-                    </p>
-                )}
-                {loading && <p>Loading…</p>}
-                {!loading && !error && days.length === 0 && <p>No availability</p>}
+                {days.length === 0 && <p>No availability</p>}
 
                 <div className="slot-list">
                     {days.map((openDay) => (
