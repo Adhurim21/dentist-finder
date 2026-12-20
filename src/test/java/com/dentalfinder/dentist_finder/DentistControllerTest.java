@@ -2,6 +2,7 @@ package com.dentalfinder.dentist_finder;
 
 import com.dentalfinder.dentist_finder.controller.DentistController;
 import com.dentalfinder.dentist_finder.dto.DentistResponseDTO;
+import com.dentalfinder.dentist_finder.dto.DentistSearchResultDto;
 import com.dentalfinder.dentist_finder.model.Dentist;
 import com.dentalfinder.dentist_finder.model.RefreshToken;
 import com.dentalfinder.dentist_finder.security.AuthenticatedUser;
@@ -83,12 +84,12 @@ public class DentistControllerTest {
         dentist.setId(1L);
         dentist.setFirstName("Mike");
 
-        DentistResponseDTO dto = new DentistResponseDTO();
+        DentistSearchResultDto dto = new DentistSearchResultDto();
         dto.setId(1L);
         dto.setFirstName("Mike");
 
         when(dentistService.searchByFirstName("Mike")).thenReturn(List.of(dentist));
-        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
+        when(modelMapper.map(dentist, DentistSearchResultDto.class)).thenReturn(dto);
 
         mockMvc.perform(get("/dentists/search/firstName").param("firstName", "Mike"))
                 .andExpect(status().isOk())
@@ -104,12 +105,12 @@ public class DentistControllerTest {
         dentist.setId(1L);
         dentist.setLastName("Jones");
 
-        DentistResponseDTO dto=new DentistResponseDTO();
+        DentistSearchResultDto dto=new DentistSearchResultDto();
         dto.setId(1L);
         dto.setLastName("Jones");
 
         when(dentistService.searchByLastName("Jones")).thenReturn(List.of(dentist));
-        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
+        when(modelMapper.map(dentist, DentistSearchResultDto.class)).thenReturn(dto);
 
         mockMvc.perform(get("/dentists/search/lastName").param("lastName","Jones"))
                 .andExpect(status().isOk())
@@ -214,19 +215,21 @@ public class DentistControllerTest {
         dentist.setId(1L);
         dentist.setCity("Boston");
 
-        DentistResponseDTO dto = new DentistResponseDTO();
+        DentistSearchResultDto dto = new DentistSearchResultDto();
         dto.setId(1L);
         dto.setCity("Boston");
 
         Page<Dentist> dentistPage = new PageImpl<>(List.of(dentist));
 
         when(dentistService.search(eq("Boston"), isNull(), isNull(), any(Pageable.class))).thenReturn(dentistPage);
-        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
+        when(modelMapper.map(dentist, DentistSearchResultDto.class)).thenReturn(dto);
 
         mockMvc.perform(get("/dentists/search").param("city", "Boston"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(1))
-                .andExpect(jsonPath("$.content[0].city").value("Boston"));
+                .andExpect(jsonPath("$.content[0].city").value("Boston"))
+                .andExpect(jsonPath("$.content[0].email").doesNotExist())
+                .andExpect(jsonPath("$.content[0].phone").doesNotExist());
     }
 
     @Test
@@ -234,13 +237,13 @@ public class DentistControllerTest {
         Dentist dentist = new Dentist();
         dentist.setId(1L);
 
-        DentistResponseDTO dto = new DentistResponseDTO();
+        DentistSearchResultDto dto = new DentistSearchResultDto();
         dto.setId(1L);
 
         Page<Dentist> dentistPage = new PageImpl<>(List.of(dentist));
 
         when(dentistService.search(eq("Boston"), eq("Cleaning"), eq(3L), any(Pageable.class))).thenReturn(dentistPage);
-        when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
+        when(modelMapper.map(dentist, DentistSearchResultDto.class)).thenReturn(dto);
 
         mockMvc.perform(get("/dentists/search")
                         .param("city", "Boston")

@@ -16,13 +16,8 @@ export const specialities = [
 export const cities = [
     "Boston",
     "Chicago",
-    "Dallas",
-    "Denver",
-    "Houston",
     "Los Angeles",
-    "Miami",
     "New York",
-    "San Francisco",
     "Seattle",
 ]
 

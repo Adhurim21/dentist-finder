@@ -6,6 +6,7 @@ import com.dentalfinder.dentist_finder.dto.DentistEmailChangeRequestDto;
 import com.dentalfinder.dentist_finder.dto.DentistPasswordChangeRequestDto;
 import com.dentalfinder.dentist_finder.dto.DentistRegisterRequestDto;
 import com.dentalfinder.dentist_finder.dto.DentistResponseDTO;
+import com.dentalfinder.dentist_finder.dto.DentistSearchResultDto;
 import com.dentalfinder.dentist_finder.dto.DentistUpdateRequestDto;
 import com.dentalfinder.dentist_finder.dto.LogInRequestDto;
 import com.dentalfinder.dentist_finder.model.Dentist;
@@ -49,27 +50,27 @@ public class DentistController {
 
 
     @GetMapping("/search")
-    public Page<DentistResponseDTO> search(@RequestParam()String city,
-                                           @RequestParam(required = false) String speciality,
-                                           @RequestParam(required = false) Long insurancePlanId,
-                                           Pageable pageable) {
+    public Page<DentistSearchResultDto> search(@RequestParam()String city,
+                                               @RequestParam(required = false) String speciality,
+                                               @RequestParam(required = false) Long insurancePlanId,
+                                               Pageable pageable) {
         Page<Dentist> dentists=dentistService.search(city,speciality,insurancePlanId,pageable);
-            return dentists.map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class));
+            return dentists.map(dentist -> modelMapper.map(dentist, DentistSearchResultDto.class));
         }
 
     @GetMapping("/search/firstName")
-    public List<DentistResponseDTO> searchByFirstName(@RequestParam String firstName) {
+    public List<DentistSearchResultDto> searchByFirstName(@RequestParam String firstName) {
         List<Dentist> dentists = dentistService.searchByFirstName(firstName);
         return dentists.stream()
-                .map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class))
+                .map(dentist -> modelMapper.map(dentist, DentistSearchResultDto.class))
                 .toList();
     }
 
     @GetMapping("/search/lastName")
-    public List<DentistResponseDTO> searchByLastName(@RequestParam String lastName) {
+    public List<DentistSearchResultDto> searchByLastName(@RequestParam String lastName) {
         List<Dentist> dentists = dentistService.searchByLastName(lastName);
         return dentists.stream()
-                .map(dentist -> modelMapper.map(dentist, DentistResponseDTO.class))
+                .map(dentist -> modelMapper.map(dentist, DentistSearchResultDto.class))
                 .toList();
     }
 
