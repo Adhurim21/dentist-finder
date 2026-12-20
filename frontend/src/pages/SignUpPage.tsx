@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react"
 import "../App.css"
 import { useLocation, useNavigate } from "react-router-dom"
+import { signUp } from "../api/authApi"
 
 function SignUpPage() {
     const location = useLocation()
@@ -18,10 +19,6 @@ function SignUpPage() {
     const [city, setCity] = useState("")
     const [state, setState] = useState("")
     const [zipCode, setZipCode] = useState("")
-
-    function getSignUpUrl() {
-        return role === "patient" ? "/api/patients/register" : "/api/dentists/register"
-    }
 
     const navigate = useNavigate()
 
@@ -50,29 +47,11 @@ function SignUpPage() {
                           zipCode,
                       }
 
-            const response = await fetch(getSignUpUrl(), {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(requestBody),
-            })
-
-            const data = await response.text()
-
-            if (!response.ok) {
-                setError(data)
-                return
-            }
+            await signUp(role, requestBody)
             setError("")
-            const parsed = JSON.parse(data)
-            const { token, refreshToken, ...user } = parsed
-            localStorage.setItem("token", token)
-            localStorage.setItem("refreshToken", refreshToken)
-            localStorage.setItem("userId", parsed.id)
-            localStorage.setItem("role", role)
-            localStorage.setItem("user", JSON.stringify(user))
             navigate("/")
-        } catch {
-            setError("Something went wrong, please try again")
+        } catch (e) {
+            setError((e as Error).message)
         } finally {
             setSubmitting(false)
         }

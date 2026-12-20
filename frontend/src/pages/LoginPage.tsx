@@ -1,17 +1,7 @@
 import { useState, type FormEvent } from "react"
 import "../App.css"
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom"
-
-function getErrorMessage(data: string) {
-    if (!data.trim()) return "Login failed, please try again"
-    try {
-        const body = JSON.parse(data)
-        if (body && typeof body === "object") return Object.values(body).join(". ")
-        return String(body)
-    } catch {
-        return data
-    }
-}
+import { login } from "../api/authApi"
 
 function LoginPage() {
     const [role, setRole] = useState("patient")
@@ -28,10 +18,6 @@ function LoginPage() {
         return <Navigate to={redirectTo} replace />
     }
 
-    function getLoginUrl() {
-        return role === "patient" ? "/api/patients/login" : "/api/dentists/login"
-    }
-
     function handleRoleChange(newRole: string) {
         setRole(newRole)
         setError("")
@@ -46,28 +32,11 @@ function LoginPage() {
     async function handleLogin() {
         setSubmitting(true)
         try {
-            const response = await fetch(getLoginUrl(), {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, password }),
-            })
-            const data = await response.text()
-
-            if (!response.ok) {
-                setError(getErrorMessage(data))
-                return
-            }
+            await login(role, email, password)
             setError("")
-            const parsed = JSON.parse(data)
-            const { token, refreshToken, ...user } = parsed
-            localStorage.setItem("token", token)
-            localStorage.setItem("refreshToken", refreshToken)
-            localStorage.setItem("userId", parsed.id)
-            localStorage.setItem("role", role)
-            localStorage.setItem("user", JSON.stringify(user))
             navigate(redirectTo, { replace: true })
-        } catch {
-            setError("Something went wrong, please try again")
+        } catch (e) {
+            setError((e as Error).message)
         } finally {
             setSubmitting(false)
         }
