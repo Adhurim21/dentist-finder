@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import {type Appointment, type AppointmentStatus, getMyAppointments, updateAppointmentNote} from "../../api/appointmentsApi";
 import EditAppointmentPanel from "./EditAppointmentPanel";
 import PhoneNumber from "../PhoneNumber";
@@ -75,7 +75,11 @@ function AppointmentsTab({patientId}: {patientId: number}) {
                                 {appointment.dentist.firstName[0]}
                                 {appointment.dentist.lastName[0]}
                             </div>
-                            <h2>Dr. {appointment.dentist.firstName} {appointment.dentist.lastName}</h2>
+                            <h2>
+                                <Link to={`/dentist/${appointment.dentist.id}`} className="dentist-name-link">
+                                    Dr. {appointment.dentist.firstName} {appointment.dentist.lastName}
+                                </Link>
+                            </h2>
                         </div>
                         <p>🏥 {appointment.dentist.clinicName}</p>
                         <p className="dentist-location">📍 {appointment.dentist.address}</p>

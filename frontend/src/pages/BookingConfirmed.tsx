@@ -12,6 +12,8 @@ type BookingState = {
     clinicName: string
     address: string
     note: string
+    specialty?: string
+    insurancePlan?: string
 }
 
 function formatTime(dateTime: string) {
@@ -34,7 +36,7 @@ function BookingConfirmed() {
         setSaving(true)
         setError("")
         try {
-            await bookSlot(booking!.slotId, booking!.patientId, booking!.note)
+            await bookSlot(booking!.slotId, booking!.patientId, booking!.note, booking!.specialty, booking!.insurancePlan)
             setConfirmed(true)
         } catch (e) {
             setError((e as Error).message)
@@ -89,6 +91,18 @@ function BookingConfirmed() {
                         <span>Address</span>
                         <span>{booking.address}</span>
                     </div>
+                    {booking.specialty && (
+                        <div className="booking-detail-row">
+                            <span>Specialty</span>
+                            <span>{booking.specialty}</span>
+                        </div>
+                    )}
+                    {booking.insurancePlan && (
+                        <div className="booking-detail-row">
+                            <span>Insurance</span>
+                            <span>{booking.insurancePlan}</span>
+                        </div>
+                    )}
                     {booking.note && (
                         <div className="booking-detail-row">
                             <span>Note</span>
