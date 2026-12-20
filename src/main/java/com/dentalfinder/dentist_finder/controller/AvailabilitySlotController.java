@@ -128,15 +128,6 @@ public class AvailabilitySlotController {
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
 
-    @PostMapping("/slots/{slotId}/complete/{dentistId}")
-    public AvailabilitySlotResponseDto completeAppointment(@PathVariable Long slotId,
-                                                           @PathVariable Long dentistId,
-                                                           @RequestParam String dentistNote) {
-        AuthUtils.requireSelf("Dentist",dentistId);
-        AvailabilitySlot slot = availabilitySlotService.completeAppointment(slotId, dentistId, dentistNote);
-        return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
-    }
-
     @PutMapping("/slots/{slotId}/note/{dentistId}")
     public AvailabilitySlotResponseDto saveDentistNote(@PathVariable Long slotId,
                                                        @PathVariable Long dentistId,

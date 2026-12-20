@@ -249,21 +249,6 @@ public class AvailabilitySlotService {
         return availabilitySlotRepository.save(slot);
     }
 
-    public AvailabilitySlot completeAppointment(Long slotId, Long dentistId, String dentistNote) {
-        AvailabilitySlot slot = availabilitySlotRepository.findById(slotId)
-                .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
-
-        if (!slot.getDentist().getId().equals(dentistId))
-            throw new IllegalArgumentException("This slot does not belong to this dentist");
-
-        if (!slot.getStatus().equals(SlotStatus.BOOKED)) {
-            throw new IllegalArgumentException("Only booked slots can be marked complete");
-        }
-        slot.setStatus(SlotStatus.COMPLETED);
-        slot.setDentistNote(dentistNote);
-        return availabilitySlotRepository.save(slot);
-    }
-
     public AvailabilitySlot saveDentistNote(Long slotId, Long dentistId, String dentistNote) {
         AvailabilitySlot slot = availabilitySlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
