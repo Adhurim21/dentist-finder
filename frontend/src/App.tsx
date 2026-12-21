@@ -9,6 +9,7 @@ import DentistDashboardPage from "./pages/DentistDashboardPage.tsx";
 import PatientProfilePage from "./pages/PatientProfilePage.tsx";
 import DentistPage from "./pages/DentistPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
+import ListYourPractice from "./pages/ListYourPractice.tsx";
 
 function App() {
     return (
@@ -22,6 +23,7 @@ function App() {
                 <Route path="/dentist-dashboard" element={<DentistDashboardPage/>}/>
                 <Route path="/patient-profile" element={<PatientProfilePage/>}/>
                 <Route path="/dentist/:id" element={<DentistPage/>}/>
+                <Route path="/list-your-practice" element={<ListYourPractice/>}/>
                 <Route path="*" element={<NotFoundPage/>}/>
             </Route>
         </Routes>
