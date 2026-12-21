@@ -27,6 +27,16 @@
     --color-tip: oklch(93% 0.011 252);
     --font-body: "IBM Plex Sans", -apple-system, system-ui, sans-serif;
 
+    /* Type scale: one size per role */
+    --text-xs: 12px;
+    --text-sm: 14px;
+    --text-base: 16px;
+    --text-lg: 18px;
+    --text-xl: 23px;
+    --text-2xl: 29px;
+    --text-3xl: 34px;
+    --text-display: 44px;
+
     --font-display: "Familjen Grotesk", -apple-system, system-ui, sans-serif;
     --radius-card: 8px;
     --radius-control: 6px;
@@ -56,6 +66,7 @@
 body {
     margin: 0;
     font-family: var(--font-body);
+    line-height: 1.5;
     color: var(--color-text);
     background-color: var(--color-surface);
     -webkit-font-smoothing: antialiased;
@@ -90,6 +101,8 @@ h2,
 h3,
 .app-brand {
     font-family: var(--font-display);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
 }
 
 button:active:not(:disabled),

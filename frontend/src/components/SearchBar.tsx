@@ -128,7 +128,7 @@ function SearchBar({
         <>
             <form className="search-bar" onSubmit={handleSubmit}>
                 <div className="search-group">
-                    <label htmlFor="city">Search city</label>
+                    <label htmlFor="city">City</label>
                     <input
                         id="city"
                         {...comboProps("city", filteredCities.length)}
@@ -177,7 +177,7 @@ function SearchBar({
                 </div>
 
                 <div className="search-group">
-                    <label htmlFor="insurance">Search insurance</label>
+                    <label htmlFor="insurance">Insurance</label>
                     <input
                         id="insurance"
                         {...comboProps("insurance", filteredInsurances.length)}
@@ -225,7 +225,7 @@ function SearchBar({
                 </div>
 
                 <div className="search-group">
-                    <label htmlFor="speciality">Search speciality</label>
+                    <label htmlFor="speciality">Speciality</label>
                     <input
                         id="speciality"
                         {...comboProps("speciality", filteredSpecialities.length)}

@@ -49,7 +49,6 @@ function HomePage() {
                     Find a dentist who takes
                     <br /> your insurance
                 </h1>
-                <div className="sub-title">Search by location, speciality, and insurance plan.</div>
 
                 <SearchBar showPopular onSearch={handleSearch} onCityChange={setCity} />
             </div>
@@ -81,20 +80,21 @@ function HomePage() {
                                         Dr. {dentist.firstName} {dentist.lastName}
                                     </Link>
                                 </h3>
-                                <p className="dentist-location">{dentist.clinicName}</p>
                                 <p className="dentist-location">
-                                    {dentist.city}, {dentist.state}
+                                    {dentist.clinicName}, {dentist.city}, {dentist.state}
                                 </p>
                                 <p className="tag">{dentist.specialties[0]}</p>
-                                <p className="top-dentist-rating">
-                                    Next:{" "}
-                                    {new Date(nextOpening).toLocaleString("en-US", {
-                                        weekday: "short",
-                                        month: "short",
-                                        day: "numeric",
-                                        hour: "numeric",
-                                        minute: "2-digit",
-                                    })}
+                                <p className="top-dentist-next">
+                                    Next opening
+                                    <strong>
+                                        {new Date(nextOpening).toLocaleString("en-US", {
+                                            weekday: "short",
+                                            month: "short",
+                                            day: "numeric",
+                                            hour: "numeric",
+                                            minute: "2-digit",
+                                        })}
+                                    </strong>
                                 </p>
                             </article>
                         ))}
