@@ -128,6 +128,8 @@ public class DentistControllerTest {
         when(dentistService.getDentistById(1L)).thenReturn(dentist);
         when(modelMapper.map(dentist, DentistResponseDTO.class)).thenReturn(dto);
 
+        authenticateAs(1L, "Dentist");      // the full record is only for its owner
+
         mockMvc.perform(get("/dentists/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1));
