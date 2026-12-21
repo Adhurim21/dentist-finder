@@ -47,6 +47,15 @@ export async function searchDentists(city: string, speciality: string, insurance
     return data.content
 }
 
+// The public profile: works without logging in, and has no email or phone
+export async function getDentistProfile(id: number): Promise<Dentist> {
+    const response = await authFetch(`/api/dentists/search/${id}`)
+    if (!response.ok) {
+        throw new Error((await response.text()) || "Could not load the dentist")
+    }
+    return response.json()
+}
+
 export async function getDentist(id: number): Promise<Dentist> {
     const response = await authFetch(`/api/dentists/${id}`)
     if (!response.ok) {

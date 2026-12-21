@@ -94,7 +94,7 @@ function LoginPage() {
                         />
                     </div>
                     <Link to="/signup" className="login-signup-subtitle">
-                        Don't have an account? Sign Up
+                        Don’t have an account? Sign Up
                     </Link>
 
                     {error && (

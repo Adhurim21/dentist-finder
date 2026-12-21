@@ -1,36 +1,50 @@
+/* Hallmark · checked: 2026-12-20 · genre: editorial (inferred)
+ * floor: 4 FAIL open (19, 39a, 39a, 54) · fixed: emoji, contrast, field borders, focus, motion
+ * built: the project · redesign: polish · theme: cobalt (colours, type, corners) · v2.0.0 */
 /* Shared design tokens - change a colour here and it updates everywhere */
 :root {
-    --color-primary: #1d4ed8;
-    --color-primary-light: #3b82f6;
-    --color-primary-dark: #1e3a8a;
-    --color-primary-soft: #eff6ff;
-    --color-primary-tint: #dbeafe;
-    --color-primary-border: #bfdbfe;
+    --color-primary: oklch(51.5% 0.19 258);
+    --color-primary-light: oklch(62% 0.16 256);
+    --color-primary-dark: oklch(21% 0.028 262);
+    --color-primary-soft: oklch(95% 0.028 256);
+    --color-primary-tint: oklch(92% 0.045 255);
+    --color-primary-border: oklch(83% 0.012 252);
 
-    --color-text: #0f172a;
-    --color-text-muted: #475569;
-    --color-text-subtle: #64748b;
-    --color-label: #374151;
+    --color-text: oklch(21% 0.028 262);
+    --color-text-muted: oklch(36% 0.022 260);
+    --color-text-subtle: oklch(50% 0.018 258);
+    --color-label: oklch(28% 0.025 261);
 
-    --color-surface: #ffffff;
-    --color-surface-muted: #f8fafc;
-    --color-border: #e2e8f0;
-    --color-border-strong: #cbd5e1;
+    --color-surface: oklch(99.4% 0.003 250);
+    --color-surface-muted: oklch(96.2% 0.008 252);
+    --color-border: oklch(90% 0.009 252);
+    --color-border-strong: oklch(83% 0.012 252);
+
+    --color-field-border: oklch(60% 0.02 256);
+    --color-focus: oklch(51.5% 0.19 258);
+    --color-success-text: #166534;
+    --color-on-primary-faint: rgba(255, 255, 255, 0.25);
+    --color-tip: oklch(93% 0.011 252);
+    --font-body: "IBM Plex Sans", -apple-system, system-ui, sans-serif;
+
+    --font-display: "Familjen Grotesk", -apple-system, system-ui, sans-serif;
+    --radius-card: 8px;
+    --radius-control: 6px;
 
     --color-error: #b91c1c;
     --color-error-soft: #fef2f2;
     --color-success: #16a34a;
     --color-success-soft: #dcfce7;
 
-    --gradient-primary: linear-gradient(135deg, #3b82f6, #1d4ed8);
-    --gradient-page: linear-gradient(160deg, #eff6ff 0%, #f8fafc 45%, #ffffff 100%);
+    --gradient-primary: linear-gradient(oklch(51.5% 0.19 258), oklch(51.5% 0.19 258));
+    --gradient-page: linear-gradient(oklch(98.6% 0.005 250), oklch(98.6% 0.005 250));
 
-    --shadow-primary: rgba(29, 78, 216, 0.3) 0 8px 20px;
-    --shadow-primary-hover: rgba(29, 78, 216, 0.4) 0 10px 24px;
-    --shadow-popover: rgba(30, 58, 138, 0.12) 0 10px 30px;
-    --shadow-card: rgba(15, 23, 42, 0.08) 0 12px 32px;
-    --shadow-soft: rgba(30, 58, 138, 0.08) 0 6px 20px;
-    --focus-ring: 0 0 0 4px rgba(59, 130, 246, 0.15);
+    --shadow-primary: oklch(30% 0.12 260 / 0.18) 0 2px 6px;
+    --shadow-primary-hover: oklch(30% 0.12 260 / 0.3) 0 4px 10px;
+    --shadow-popover: oklch(21% 0.028 262 / 0.14) 0 10px 30px;
+    --shadow-card: oklch(21% 0.028 262 / 0.07) 0 8px 24px;
+    --shadow-soft: oklch(21% 0.028 262 / 0.06) 0 4px 14px;
+    --shadow-thumb: oklch(30% 0.12 260 / 0.25) 0 2px 8px;
 }
 
 *,
@@ -41,11 +55,7 @@
 
 body {
     margin: 0;
-    font-family:
-        "Manrope",
-        -apple-system,
-        system-ui,
-        sans-serif;
+    font-family: var(--font-body);
     color: var(--color-text);
     background-color: var(--color-surface);
     -webkit-font-smoothing: antialiased;
@@ -53,6 +63,45 @@ body {
 
 /* Visible outline when moving through the page with the keyboard */
 :focus-visible {
-    outline: 3px solid rgba(59, 130, 246, 0.5);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
+}
+
+html,
+body {
+    overflow-x: clip;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+h1,
+h2,
+h3 {
+    text-wrap: balance;
+}
+
+h1,
+h2,
+h3,
+.app-brand {
+    font-family: var(--font-display);
+}
+
+button:active:not(:disabled),
+a.btn:active {
+    opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
 }

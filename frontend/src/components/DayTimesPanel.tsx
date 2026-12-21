@@ -31,7 +31,7 @@ function DayTimesPanel({
         <div className="day-time-panel-card">
             <div className="day-time-panel-header">
                 <h3>{dateOfSelected}</h3>
-                <button type="button" onClick={onClose}>
+                <button type="button" aria-label="Close times" onClick={onClose}>
                     ✕
                 </button>
             </div>
@@ -41,6 +41,7 @@ function DayTimesPanel({
                     <button
                         key={slot.id}
                         type="button"
+                        aria-pressed={slot.id === selectedSlot?.id}
                         className={slot.id === selectedSlot?.id ? "slot selected" : "slot"}
                         onClick={() => setSelectedSlot(slot)}
                     >
@@ -52,13 +53,14 @@ function DayTimesPanel({
             {selectedSlot && (
                 <div className="selected-appointment">
                     <p>
-                        {dateOfSelected} · {formatTime(selectedSlot.startTime)} -{" "}
+                        {dateOfSelected}, {formatTime(selectedSlot.startTime)} to{" "}
                         {formatTime(selectedSlot.endTime)}
                     </p>
 
                     <textarea
                         className="patient-note"
-                        placeholder="Any notes before appoitment  "
+                        aria-label="Note for the dentist"
+                        placeholder="Any notes before the appointment"
                         rows={3}
                         maxLength={255}
                         value={note}

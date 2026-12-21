@@ -19,7 +19,7 @@ export type Dentist = {
 export type OpenSlot = { id: number; startTime: string; endTime: string }
 export type OpenDay = { day: string; slots: OpenSlot[] }
 
-function DentistCard({ dentist, days }: { dentist: Dentist; days: OpenDay[] }) {
+function DentistCard({ dentist, days, failed = false }: { dentist: Dentist; days: OpenDay[]; failed?: boolean }) {
     const navigate = useNavigate()
     const [selectedDay, setSelectedDay] = useState<OpenDay | null>(null)
     const [bookingMessage, setBookingMessage] = useState("")
@@ -33,7 +33,7 @@ function DentistCard({ dentist, days }: { dentist: Dentist; days: OpenDay[] }) {
             return
         }
         if (localStorage.getItem("role") !== "patient") {
-            setBookingMessage("Not a patient can not book")
+            setBookingMessage("Only patient accounts can book")
             return
         }
 
@@ -52,7 +52,15 @@ function DentistCard({ dentist, days }: { dentist: Dentist; days: OpenDay[] }) {
     }
 
     return (
-        <article className="dentist-card">
+        <article
+            className="dentist-card"
+            onKeyDown={(e) => {
+                if (e.key !== "Escape" || !selectedDay) return
+                // back to the day button that opened the times
+                e.currentTarget.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus()
+                setSelectedDay(null)
+            }}
+        >
             <div className="dentist-info">
                 <div className="dentist-header">
                     <div className="dentist-image-box">
@@ -65,18 +73,19 @@ function DentistCard({ dentist, days }: { dentist: Dentist; days: OpenDay[] }) {
                         </Link>
                     </h2>
                 </div>
-                <p className="dentist-location">🏥 {dentist.clinicName}</p>
+                <p className="dentist-location">{dentist.clinicName}</p>
                 <p className="dentist-location">
-                    📍 {dentist.address}, {dentist.city}, {dentist.state}
+                    {dentist.address}, {dentist.city}, {dentist.state}
                 </p>
                 <div className="dentist-speciality">
-                    <p className="tag">{dentist.specialties.join(" · ")}</p>
+                    <p className="tag">{dentist.specialties.join(", ")}</p>
                 </div>
             </div>
 
             <div className="dentist-slots">
                 <p className="slots-title">Next available</p>
-                {days.length === 0 && <p>No availability</p>}
+                {failed && <p>Times could not be loaded. Reload the page to try again.</p>}
+                {!failed && days.length === 0 && <p>No availability</p>}
 
                 <div className="slot-list">
                     {days.map((openDay) => (
@@ -84,6 +93,7 @@ function DentistCard({ dentist, days }: { dentist: Dentist; days: OpenDay[] }) {
                             key={openDay.day}
                             type="button"
                             className="slot"
+                            aria-expanded={selectedDay?.day === openDay.day}
                             onClick={() => setSelectedDay(openDay)}
                         >
                             <span className="slot-date">

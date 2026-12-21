@@ -121,14 +121,11 @@ function BookingConfirmed() {
                         <Link to="/" className="btn btn-primary">
                             Back to home
                         </Link>
-                        <p className="booking-email-note">
-                            We've sent a confirmation email with your booking details.
-                        </p>
                     </>
                 ) : (
                     <>
                         <button type="button" className="btn btn-primary" onClick={handleConfirm} disabled={saving}>
-                            {saving ? "Booking..." : "Confirm"}
+                            {saving ? "Booking…" : "Confirm"}
                         </button>
                         <button type="button" className="btn btn-secondary" onClick={() => navigate(-1)} disabled={saving}>
                             Back

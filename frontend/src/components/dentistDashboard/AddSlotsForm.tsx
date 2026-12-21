@@ -122,7 +122,7 @@ function AddSlotsForm({dentistId, onCreated}: {dentistId: number, onCreated: (sl
             {message && <p role="status">{message}</p>}
 
             <button type="submit" disabled={submitting}>
-                {submitting ? "Adding..." : "Add slots"}
+                {submitting ? "Adding…" : "Add slots"}
             </button>
         </form>
     )

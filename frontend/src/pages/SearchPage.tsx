@@ -4,6 +4,7 @@ import "../App.css"
 import DentistCard, { type Dentist, type OpenDay } from "../components/DentistCard"
 import SearchBar, { type SearchValues } from "../components/SearchBar"
 import { getOpenSlots, searchDentists } from "../api/dentistApi"
+import { cities } from "../data/searchOptions"
 
 type Filters = {
     date: string                    // "" means any day, otherwise "2026-12-22"
@@ -40,7 +41,9 @@ function SearchPage() {
     const [dentists, setDentists] = useState<Dentist[]>([])
     const [openDays, setOpenDays] = useState<Record<number, OpenDay[]>>({})
     const [filters, setFilters] = useState<Filters>(defaultFilters)
+    const [showFilters, setShowFilters] = useState(false)          // only matters on narrow screens
     const [error, setError] = useState("")
+    const [failedIds, setFailedIds] = useState<number[]>([])      // dentists whose times could not be loaded
     const [loading, setLoading] = useState(true)
 
     const [searchParams, setSearchParams] = useSearchParams()
@@ -53,17 +56,20 @@ function SearchPage() {
             setLoading(true)
             try {
                 const data = await searchDentists(city, speciality, insurance)
+                const failed: number[] = []
                 // Every dentist's open days are loaded together, so the filters and the cards share them
                 const entries = await Promise.all(
                     data.map(async (dentist) => {
                         try {
                             return [dentist.id, await getOpenSlots(dentist.id)] as const
                         } catch {
+                            failed.push(dentist.id)
                             return [dentist.id, [] as OpenDay[]] as const   // one failing dentist does not break the page
                         }
                     }),
                 )
                 setError("")
+                setFailedIds(failed)
                 setOpenDays(Object.fromEntries(entries))
                 setDentists(data)
             } catch (e) {
@@ -76,6 +82,8 @@ function SearchPage() {
     }, [city, speciality, insurance])
 
     const shown = applyFilters(dentists, openDays, filters)
+    // Shown on the Filters button, so a hidden filter is not forgotten
+    const activeFilters = [filters.date, filters.onlyToday, filters.onlyOpen, filters.sort !== defaultFilters.sort].filter(Boolean).length
 
     // The cards show only the day that was asked for, if any
     function daysFor(dentist: Dentist) {
@@ -108,9 +116,20 @@ function SearchPage() {
 
             <div className="search-layout">
                 <div className="search-side">
-                <aside className="filter-panel profile-card">
+                <button
+                    type="button"
+                    className="btn btn-secondary filter-toggle"
+                    aria-expanded={showFilters}
+                    aria-controls="filters"
+                    onClick={() => setShowFilters(!showFilters)}
+                >
+                    {showFilters ? "Hide filters" : "Filters"}
+                    {activeFilters > 0 && ` (${activeFilters})`}
+                </button>
+
+                <aside id="filters" className={showFilters ? "filter-panel profile-card open" : "filter-panel profile-card"}>
                     <div className="filter-header">
-                        <h2 className="filter-title">🔎 Filters</h2>
+                        <h2 className="filter-title">Filters</h2>
                         <button type="button" className="filter-clear" onClick={() => setFilters(defaultFilters)}>
                             Clear all
                         </button>
@@ -118,9 +137,10 @@ function SearchPage() {
                     <p className="filter-intro">Narrow down by when you want to be seen.</p>
 
                     <section className="filter-section">
-                        <h3 className="filter-heading">📅 Date</h3>
+                        <h3 className="filter-heading">Date</h3>
                         <input
                             id="filter-date"
+                            aria-label="Date"
                             type="date"
                             className="filter-date"
                             min={new Date().toLocaleDateString("en-CA")}
@@ -131,19 +151,19 @@ function SearchPage() {
                     </section>
 
                     <section className="filter-section">
-                        <h3 className="filter-heading">⏰ Available today</h3>
+                        <h3 className="filter-heading">Available today</h3>
                         <label className="filter-option">
                             <input
                                 type="checkbox"
                                 checked={filters.onlyToday}
                                 onChange={(e) => setFilters({ ...filters, onlyToday: e.target.checked })}
                             />{" "}
-                            Today's available slots
+                            Today’s available slots
                         </label>
                     </section>
 
                     <section className="filter-section">
-                        <h3 className="filter-heading">⚡ Sort by</h3>
+                        <h3 className="filter-heading">Sort by</h3>
                         <label className="filter-option">
                             <input
                                 type="radio"
@@ -165,7 +185,7 @@ function SearchPage() {
                     </section>
 
                     <section className="filter-section">
-                        <h3 className="filter-heading">✅ Availability</h3>
+                        <h3 className="filter-heading">Availability</h3>
                         <label className="filter-option">
                             <input
                                 type="checkbox"
@@ -179,39 +199,45 @@ function SearchPage() {
                 </aside>
 
                 <div className="free-box">
-                    <div className="free-icon">💡</div>
                     <h3 className="free-title">Booking is free</h3>
-                    <p className="free-text">No fees, no hidden costs. Book your visit in under a minute.</p>
+                    <p className="free-text">No fees, no hidden costs.</p>
                     <ul className="free-list">
-                        <li>🗓️ Pick a day and time that suits you</li>
-                        <li>📝 Add a note for the dentist</li>
-                        <li>✅ Confirm instantly</li>
-                        <li>🔁 Change or cancel anytime from your profile</li>
+                        <li>Pick a day and time that suits you</li>
+                        <li>Add a note for the dentist</li>
+                        <li>Confirm instantly</li>
+                        <li>Change or cancel anytime from your profile</li>
                     </ul>
                 </div>
                 </div>
 
                 <div className="search-results">
-            {loading && <p>Loading...</p>}
             {error && (
                 <p className="login-error" role="alert">
                     {error}
                 </p>
             )}
-            {!loading && !error && dentists.length === 0 && <p>No dentists found</p>}
-            {!loading && !error && dentists.length > 0 && shown.length === 0 && (
-                <p>No dentists match these filters. Try another date or clear them.</p>
-            )}
 
-            {!loading && !error && shown.length > 0 && (
-                <>
+            {/* Always on the page, so screen readers hear it when the text changes */}
+            <div role="status">
+                {loading && <p>Loading…</p>}
+                {!loading && !error && dentists.length === 0 && (
+                    <p>No dentists found. We currently cover {cities.join(", ")}.</p>
+                )}
+                {!loading && !error && dentists.length > 0 && shown.length === 0 && (
+                    <p>No dentists match these filters. Try another date or clear them.</p>
+                )}
+                {!loading && !error && shown.length > 0 && (
                     <h1 className="results-title">
                         {shown.length} {shown.length === 1 ? "dentist" : "dentists"} in {city}
                     </h1>
+                )}
+            </div>
 
+            {!loading && !error && shown.length > 0 && (
+                <>
                     <div className="results-list">
                         {shown.map((dentist) => (
-                            <DentistCard key={dentist.id} dentist={dentist} days={daysFor(dentist)} />
+                            <DentistCard key={dentist.id} dentist={dentist} days={daysFor(dentist)} failed={failedIds.includes(dentist.id)} />
                         ))}
                     </div>
                 </>

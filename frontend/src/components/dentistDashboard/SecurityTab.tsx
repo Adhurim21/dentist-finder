@@ -123,7 +123,7 @@ function SecurityTab({dentistId}: {dentistId: number}) {
                     {emailMessage && <p role="status">{emailMessage}</p>}
 
                     <button type="submit" disabled={emailSubmitting}>
-                        {emailSubmitting ? "Saving..." : "Change email"}
+                        {emailSubmitting ? "Saving…" : "Change email"}
                     </button>
                 </form>
                 )}
@@ -170,7 +170,7 @@ function SecurityTab({dentistId}: {dentistId: number}) {
                     {passwordMessage && <p role="status">{passwordMessage}</p>}
 
                     <button type="submit" disabled={passwordSubmitting}>
-                        {passwordSubmitting ? "Saving..." : "Change password"}
+                        {passwordSubmitting ? "Saving…" : "Change password"}
                     </button>
                 </form>
                 )}
@@ -197,7 +197,7 @@ function SecurityTab({dentistId}: {dentistId: number}) {
                     {deleteError && <p className="login-error" role="alert">{deleteError}</p>}
 
                     <button type="submit" className="btn-danger" disabled={deleteSubmitting}>
-                        {deleteSubmitting ? "Deleting..." : "Delete account"}
+                        {deleteSubmitting ? "Deleting…" : "Delete account"}
                     </button>
                 </form>
                 )}

@@ -8,6 +8,7 @@ import BookingConfirmed from "./pages/BookingConfirmed.tsx";
 import DentistDashboardPage from "./pages/DentistDashboardPage.tsx";
 import PatientProfilePage from "./pages/PatientProfilePage.tsx";
 import DentistPage from "./pages/DentistPage.tsx";
+import NotFoundPage from "./pages/NotFoundPage.tsx";
 
 function App() {
     return (
@@ -21,6 +22,7 @@ function App() {
                 <Route path="/dentist-dashboard" element={<DentistDashboardPage/>}/>
                 <Route path="/patient-profile" element={<PatientProfilePage/>}/>
                 <Route path="/dentist/:id" element={<DentistPage/>}/>
+                <Route path="*" element={<NotFoundPage/>}/>
             </Route>
         </Routes>
     )

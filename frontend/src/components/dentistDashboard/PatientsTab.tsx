@@ -3,6 +3,8 @@ import {getDentistSlots, searchMyPatients, type DentistSlot} from "../../api/den
 import type {Patient} from "../../api/patientApi";
 import PhoneNumber from "../PhoneNumber";
 
+const visitLabel: Record<string, string> = {BOOKED: "Upcoming", COMPLETED: "Completed", OPEN: "Open"}
+
 function PatientsTab({dentistId}: {dentistId: number}) {
     const [patients, setPatients] = useState<Patient[]>([])
     const [loading, setLoading] = useState(true)
@@ -41,7 +43,7 @@ function PatientsTab({dentistId}: {dentistId: number}) {
                 <input
                     id="patientSearch"
                     type="search"
-                    placeholder="🔍 Search patients by first or last name"
+                    placeholder="Search patients by first or last name"
                     aria-label="Search patients by first or last name"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -66,7 +68,7 @@ function PatientsTab({dentistId}: {dentistId: number}) {
                                 >
                                     {visits.map((v) => (
                                         <option key={v.id} value={v.id}>
-                                            {new Date(v.startTime).toLocaleDateString()} · {v.status}
+                                            {new Date(v.startTime).toLocaleDateString()}, {visitLabel[v.status] ?? v.status}
                                         </option>
                                     ))}
                                 </select>
@@ -76,15 +78,15 @@ function PatientsTab({dentistId}: {dentistId: number}) {
                             <h2>{patient.firstName} {patient.lastName}</h2>
                         </div>
                         <div className="patient-info-row">
-                            <span>📞 <PhoneNumber phone={patient.phone} /></span>
-                            <span>✉️ {patient.email}</span>
-                            {patient.insurancePlanName && <span>🛡️ {patient.insurancePlanName}</span>}
+                            <span><PhoneNumber phone={patient.phone} /></span>
+                            <span>{patient.email}</span>
+                            {patient.insurancePlanName && <span>{patient.insurancePlanName}</span>}
                         </div>
 
                         {visit && (
                             <div className="patient-notes">
-                                <p>📝 Patient note: {visit.patientNote || "none"}</p>
-                                <p>🩺 Your note: {visit.dentistNote || "none"}</p>
+                                <p>Patient note: {visit.patientNote || "none"}</p>
+                                <p>Your note: {visit.dentistNote || "none"}</p>
                             </div>
                         )}
                     </div>
@@ -92,7 +94,7 @@ function PatientsTab({dentistId}: {dentistId: number}) {
                 )
             })}
 
-            {loading && <p>Loading...</p>}
+            {loading && <p>Loading…</p>}
             {error && <p className="login-error" role="alert">{error}</p>}
             {!loading && !error && patients.length === 0 && <p>No patients found</p>}
         </section>

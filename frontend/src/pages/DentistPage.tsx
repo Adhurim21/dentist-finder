@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import DayTimesPanel from "../components/DayTimesPanel"
 import type { Dentist, OpenDay, OpenSlot } from "../components/DentistCard"
-import { getDentist, getOpenSlots } from "../api/dentistApi"
+import { getDentistProfile, getOpenSlots } from "../api/dentistApi"
 
 const tabs = ["Highlights", "About", "Insurance", "Location"] as const
 
@@ -26,7 +26,7 @@ function DentistPage() {
         async function loadDentist() {
             setLoading(true)
             try {
-                const data = await getDentist(Number(id))
+                const data = await getDentistProfile(Number(id))
                 setDentist(data)
                 setError("")
             } catch (e) {
@@ -85,7 +85,7 @@ function DentistPage() {
         })
     }
 
-    if (loading) return <p>Loading...</p>
+    if (loading) return <p>Loading…</p>
     if (error)
         return (
             <p className="login-error" role="alert">
@@ -108,9 +108,9 @@ function DentistPage() {
                         <h1 className="profile-name">
                             Dr. {dentist.firstName} {dentist.lastName}
                         </h1>
-                        <p className="dentist-location">🏥 {dentist.clinicName}</p>
+                        <p className="dentist-location">{dentist.clinicName}</p>
                         <p className="dentist-location">
-                            📍 {dentist.city}, {dentist.state}
+                            {dentist.city}, {dentist.state}
                         </p>
                     </div>
                 </div>
@@ -131,72 +131,66 @@ function DentistPage() {
                 <div className="profile-tab-body">
                     {tab === "Highlights" && (
                         <>
-                            <h3 className="profile-section-title">🦷 What Dr. {dentist.lastName} treats</h3>
+                            <h3 className="profile-section-title">What Dr. {dentist.lastName} treats</h3>
                             <div className="profile-chips">
                                 {dentist.specialties.map((item) => (
                                     <span key={item} className="profile-chip">{item}</span>
                                 ))}
                             </div>
                             <ul className="profile-facts">
-                                <li>✅ Accepts {plans.length} insurance {plans.length === 1 ? "plan" : "plans"}</li>
+                                <li>Accepts {plans.length} insurance {plans.length === 1 ? "plan" : "plans"}</li>
                                 <li>
                                     {days.length > 0
-                                        ? `📅 Open appointments on ${days.length} upcoming days`
-                                        : "📅 No open appointments right now, check back soon"}
+                                        ? `Open appointments on ${days.length} upcoming days`
+                                        : "No open appointments right now, check back soon"}
                                 </li>
-                                <li>🆓 Booking online is free, with no account fees</li>
-                                <li>⚡ Pick a time in under a minute</li>
-                                <li>📍 Located in {dentist.city}, {dentist.state}</li>
+                                <li>Located in {dentist.city}, {dentist.state}</li>
                             </ul>
                         </>
                     )}
                     {tab === "About" && (
                         <>
-                            <h3 className="profile-section-title">👋 Meet Dr. {dentist.firstName} {dentist.lastName}</h3>
+                            <h3 className="profile-section-title">Meet Dr. {dentist.firstName} {dentist.lastName}</h3>
                             <p>
                                 Dr. {dentist.lastName} sees patients at {dentist.clinicName} in {dentist.city},
                                 {" "}{dentist.state}. The practice focuses on {dentist.specialties.slice(0, 3).join(", ").toLowerCase()}
                                 {dentist.specialties.length > 3 ? " and more" : ""}.
                             </p>
                             <p>
-                                🙂 Every visit starts with a friendly conversation about what you need, so you
-                                always know what to expect before treatment begins.
-                            </p>
-                            <p>
-                                💬 Add a note when you book to tell the dentist about anything they should know,
+                                Add a note when you book to tell the dentist about anything they should know,
                                 such as pain, allergies or questions.
                             </p>
                         </>
                     )}
                     {tab === "Insurance" && (
                         <>
-                            <h3 className="profile-section-title">🛡️ Accepted insurance plans</h3>
+                            <h3 className="profile-section-title">Accepted insurance plans</h3>
                             {plans.length > 0 ? (
                                 <div className="profile-chips">
                                     {plans.map((plan) => (
-                                        <span key={plan.id} className="profile-chip">💳 {plan.name}</span>
+                                        <span key={plan.id} className="profile-chip">{plan.name}</span>
                                     ))}
                                 </div>
                             ) : (
                                 <p>No insurance plans listed yet. Contact the clinic to ask about coverage.</p>
                             )}
                             <p className="profile-note">
-                                ℹ️ Coverage depends on your plan, so confirm the details with your insurer.
+                                Coverage depends on your plan, so confirm the details with your insurer.
                             </p>
                         </>
                     )}
                     {tab === "Location" && (
                         <>
-                            <h3 className="profile-section-title">📍 Find the clinic</h3>
+                            <h3 className="profile-section-title">Find the clinic</h3>
                             <ul className="profile-facts">
-                                <li>🏥 {dentist.clinicName}</li>
-                                <li>🛣️ {dentist.address}</li>
+                                <li>{dentist.clinicName}</li>
+                                <li>{dentist.address}</li>
                                 <li>
-                                    🏙️ {dentist.city}, {dentist.state} {dentist.zipCode}
+                                    {dentist.city}, {dentist.state} {dentist.zipCode}
                                 </li>
                             </ul>
                             <p className="profile-note">
-                                🚗 Arrive about 10 minutes early for your first visit.
+                                Arrive about 10 minutes early for your first visit.
                             </p>
                         </>
                     )}
@@ -204,10 +198,10 @@ function DentistPage() {
             </div>
 
             <div className="dentist-profile-right profile-card">
-            <h2 className="booking-title">📅 Book an appointment for free</h2>
+            <h2 className="booking-title">Book an appointment for free</h2>
 
             <div className="booking-field">
-                <label htmlFor="booking-specialty">🦷 Specialty</label>
+                <label htmlFor="booking-specialty">Specialty</label>
                 <select
                     id="booking-specialty"
                     value={chosenSpecialty}
@@ -221,7 +215,7 @@ function DentistPage() {
             </div>
 
             <div className="booking-field">
-                <label htmlFor="booking-insurance">🛡️ Insurance</label>
+                <label htmlFor="booking-insurance">Insurance</label>
                 <select
                     id="booking-insurance"
                     value={chosenPlanId}
@@ -234,7 +228,7 @@ function DentistPage() {
                 </select>
             </div>
 
-            <p className="slots-title">⏰ Pick a day</p>
+            <p className="slots-title">Pick a day</p>
             {slotsError && (
                 <p className="login-error" role="alert">
                     {slotsError}

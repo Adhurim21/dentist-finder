@@ -6,9 +6,9 @@ import { getSoonestDentists, type SoonestDentist } from "../api/dentistApi"
 import { cities } from "../data/searchOptions"
 
 const steps = [
-    { icon: "🔍", title: "Search", text: "Find dentists by city, speciality and insurance plan." },
-    { icon: "📅", title: "Pick a time", text: "See each dentist's real open appointment slots." },
-    { icon: "✅", title: "Book", text: "Choose a slot and confirm your visit in seconds." },
+    { title: "Search", text: "Find dentists by city, speciality and insurance plan." },
+    { title: "Pick a time", text: "See each dentist's real open appointment slots." },
+    { title: "Book", text: "Choose a slot and confirm your visit in seconds." },
 ]
 function HomePage() {
     const navigate = useNavigate()
@@ -59,7 +59,6 @@ function HomePage() {
                 <div className="steps">
                     {steps.map((step) => (
                         <div key={step.title} className="step-card">
-                            <div className="step-icon">{step.icon}</div>
                             <h3>{step.title}</h3>
                             <p>{step.text}</p>
                         </div>
@@ -69,7 +68,7 @@ function HomePage() {
 
             {soonest.length > 0 && (
                 <section className="top-dentists">
-                    <h2 className="section-title">⏱️ Shortest wait {city ? `in ${city}` : "near you"}</h2>
+                    <h2 className="section-title">Shortest wait {city ? `in ${city}` : "across all cities"}</h2>
                     <div className="top-dentist-list">
                         {soonest.map(({ dentist, nextOpening }) => (
                             <article key={dentist.id} className="top-dentist-card">
@@ -82,13 +81,13 @@ function HomePage() {
                                         Dr. {dentist.firstName} {dentist.lastName}
                                     </Link>
                                 </h3>
-                                <p className="dentist-location">🏥 {dentist.clinicName}</p>
+                                <p className="dentist-location">{dentist.clinicName}</p>
                                 <p className="dentist-location">
-                                    📍 {dentist.city}, {dentist.state}
+                                    {dentist.city}, {dentist.state}
                                 </p>
                                 <p className="tag">{dentist.specialties[0]}</p>
                                 <p className="top-dentist-rating">
-                                    ⏱️ Next:{" "}
+                                    Next:{" "}
                                     {new Date(nextOpening).toLocaleString("en-US", {
                                         weekday: "short",
                                         month: "short",

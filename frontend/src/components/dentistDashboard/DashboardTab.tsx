@@ -37,7 +37,7 @@ function DashboardTab({dentistId}: {dentistId: number}) {
         .sort((a, b) => b.startTime.localeCompare(a.startTime))
 
     const stats = [
-        {label: "Today's appointments", value: booked.filter((slot) => slot.startTime.slice(0, 10) === today).length},
+        {label: "Today’s appointments", value: booked.filter((slot) => slot.startTime.slice(0, 10) === today).length},
         {label: "Next 7 days", value: booked.filter((slot) => slot.startTime.slice(0, 10) >= today && slot.startTime.slice(0, 10) < inAWeek).length},
         {label: "Open slots left today", value: slots.filter((slot) => slot.status === "OPEN" && slot.startTime >= now && slot.startTime.slice(0, 10) === today).length},
         {label: "Completed this month", value: slots.filter((slot) => slot.status === "COMPLETED" && slot.startTime.slice(0, 7) === today.slice(0, 7)).length},
@@ -73,9 +73,9 @@ function DashboardTab({dentistId}: {dentistId: number}) {
                                 {slot.patient && (
                                     <div className="dentist-info">
                                         <p className="consultation-patient">{slot.patient.firstName} {slot.patient.lastName}</p>
-                                        <p className="dentist-location">📞 <PhoneNumber phone={slot.patient.phone}/></p>
-                                        <p className="dentist-location">✉️ {slot.patient.email}</p>
-                                        {slot.patient.insurancePlanName && <p>🛡️ {slot.patient.insurancePlanName}</p>}
+                                        <p className="dentist-location"><PhoneNumber phone={slot.patient.phone}/></p>
+                                        <p className="dentist-location">{slot.patient.email}</p>
+                                        {slot.patient.insurancePlanName && <p>{slot.patient.insurancePlanName}</p>}
                                     </div>
                                 )}
                                 <p className="consultation-note">
@@ -90,6 +90,8 @@ function DashboardTab({dentistId}: {dentistId: number}) {
                     <div className="dashboard-card-header">
                         <h2>Recent cancellations</h2>
                     </div>
+
+                    {!loading && cancelled.length === 0 && <p>No recent cancellations</p>}
 
                     <ul className="consultation-list">
                         {cancelled.map((slot) => (

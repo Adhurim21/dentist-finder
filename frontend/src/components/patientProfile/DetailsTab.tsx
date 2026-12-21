@@ -102,7 +102,7 @@ function DetailsTab({patientId}: {patientId: number}) {
                 {message && <p role="status">{message}</p>}
 
                 <button type="submit" disabled={submitting}>
-                    {submitting ? "Saving..." : "Save"}
+                    {submitting ? "Saving…" : "Save"}
                 </button>
             </form>
         </section>

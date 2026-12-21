@@ -65,22 +65,22 @@ function AppointmentsTab({dentistId}: {dentistId: number}) {
                 return (
                 <article key={slot.id} className="dentist-card">
                     <div className="dentist-info">
-                        <p>🗓️ {statusLabel[slot.status]}: {new Date(slot.startTime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p>
+                        <p>{statusLabel[slot.status]}: {new Date(slot.startTime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p>
                         <div className="dentist-header">
                             <h2>{slot.patient?.firstName} {slot.patient?.lastName}</h2>
                         </div>
-                        {slot.patient && <p className="dentist-location">📞 <PhoneNumber phone={slot.patient.phone} /></p>}
-                        {slot.patient?.insurancePlanName && <p>🛡️ {slot.patient.insurancePlanName}</p>}
+                        {slot.patient && <p className="dentist-location"><PhoneNumber phone={slot.patient.phone} /></p>}
+                        {slot.patient?.insurancePlanName && <p>{slot.patient.insurancePlanName}</p>}
 
                         {slot.status === "BOOKED" && (
                             <>
                                 <p>
-                                    👤 {earlier.length === 0
+                                    {earlier.length === 0
                                         ? "First visit"
                                         : `Returning patient · ${earlier.length} previous ${earlier.length === 1 ? "visit" : "visits"}`}
                                 </p>
                                 {lastVisit?.dentistNote && (
-                                    <p>🩺 Last visit ({new Date(lastVisit.startTime).toLocaleDateString()}): "{lastVisit.dentistNote}"</p>
+                                    <p>Last visit ({new Date(lastVisit.startTime).toLocaleDateString()}): "{lastVisit.dentistNote}"</p>
                                 )}
                             </>
                         )}
@@ -106,7 +106,7 @@ function AppointmentsTab({dentistId}: {dentistId: number}) {
                 )
             })}
 
-            {loading && <p>Loading...</p>}
+            {loading && <p>Loading…</p>}
             {error && <p className="login-error" role="alert">{error}</p>}
             {!loading && !error && shown.length === 0 && <p>No appointments here</p>}
         </section>

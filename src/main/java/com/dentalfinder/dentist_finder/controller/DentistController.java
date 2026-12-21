@@ -2,6 +2,7 @@ package com.dentalfinder.dentist_finder.controller;
 
 
 import com.dentalfinder.dentist_finder.dto.DentistDeleteRequestDto;
+import com.dentalfinder.dentist_finder.dto.DentistProfileDto;
 import com.dentalfinder.dentist_finder.dto.DentistEmailChangeRequestDto;
 import com.dentalfinder.dentist_finder.dto.DentistPasswordChangeRequestDto;
 import com.dentalfinder.dentist_finder.dto.DentistRegisterRequestDto;
@@ -72,6 +73,13 @@ public class DentistController {
         return dentists.stream()
                 .map(dentist -> modelMapper.map(dentist, DentistSearchResultDto.class))
                 .toList();
+    }
+
+    // Public: SecurityConfig permits GET /dentists/search/**
+    @GetMapping("/search/{id}")
+    public DentistProfileDto publicProfile(@PathVariable Long id) {
+        Dentist dentist = dentistService.getDentistById(id);
+        return modelMapper.map(dentist, DentistProfileDto.class);
     }
 
     @GetMapping("/{id}")

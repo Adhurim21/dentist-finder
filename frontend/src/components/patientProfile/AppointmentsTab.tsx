@@ -81,10 +81,10 @@ function AppointmentsTab({patientId}: {patientId: number}) {
                                 </Link>
                             </h2>
                         </div>
-                        <p>🏥 {appointment.dentist.clinicName}</p>
-                        <p className="dentist-location">📍 {appointment.dentist.address}</p>
-                        <p className="dentist-location">📞 <PhoneNumber phone={appointment.dentist.phone} /></p>
-                        <p>🗓️ {statusLabel[appointment.status]}: {new Date(appointment.startTime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p>
+                        <p>{appointment.dentist.clinicName}</p>
+                        <p className="dentist-location">{appointment.dentist.address}</p>
+                        <p className="dentist-location"><PhoneNumber phone={appointment.dentist.phone} /></p>
+                        <p>{statusLabel[appointment.status]}: {new Date(appointment.startTime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p>
 
                         {appointment.status === "BOOKED" && (
                             <>
@@ -133,7 +133,7 @@ function AppointmentsTab({patientId}: {patientId: number}) {
                 </article>
             ))}
 
-            {loading && <p>Loading...</p>}
+            {loading && <p>Loading…</p>}
             {error && <p className="login-error" role="alert">{error}</p>}
             {!loading && !error && shown.length === 0 && <p>No appointments here</p>}
         </section>

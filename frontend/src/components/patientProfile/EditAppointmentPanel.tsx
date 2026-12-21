@@ -58,7 +58,7 @@ function EditAppointmentPanel({
     return (
         <div className="edit-appointment-panel">
             <p className="slots-title">Pick a new time</p>
-            {loading && <p>Loading...</p>}
+            {loading && <p>Loading…</p>}
             {!loading && !error && days.length === 0 && <p>No other times available</p>}
 
             <div className="slot-list">
