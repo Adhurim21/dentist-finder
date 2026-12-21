@@ -19,6 +19,9 @@ function AppLayout() {
                         <AccountMenu/>
                     ):(
                         <>
+                            <Link to="/how-it-works" className="homepage-header">
+                                How It Works
+                            </Link>
                             <Link to="/list-your-practice" className="homepage-header">
                                 List Your Practice
                             </Link>

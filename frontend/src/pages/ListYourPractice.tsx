@@ -44,12 +44,12 @@ function ListYourPractice() {
     }
 
     return (
-        <div className="lyp">
-            <section className="lyp-hero">
-                <div className="lyp-intro">
+        <div className="info-page">
+            <section className="info-hero">
+                <div className="info-intro">
                     <h1>Publish a week of openings at once</h1>
                     <p>Choose your days and hours. Patients book the times you open.</p>
-                    <div className="lyp-actions">
+                    <div className="info-actions">
                         <Link to="/signup" state={{ role: "dentist" }} className="btn btn-primary">
                             Join as a dentist
                         </Link>
@@ -59,9 +59,9 @@ function ListYourPractice() {
                     </div>
                 </div>
 
-                <div className="lyp-panel">
-                    <div className="lyp-panel-inner">
-                        <h2 className="lyp-panel-title">Try your week</h2>
+                <div className="info-panel">
+                    <div className="info-panel-inner">
+                        <h2 className="info-panel-title">Try your week</h2>
 
                         <div className="lyp-field">
                             <span className="lyp-label" id="lyp-days-label">
@@ -151,12 +151,12 @@ function ListYourPractice() {
                 </div>
             </section>
 
-            <section className="lyp-ledger">
+            <section className="info-ledger">
                 <h2>What you manage</h2>
                 <dl>
                     {ledger.map((row) => (
                         <div key={row.name}
-                             className="lyp-ledger-row">
+                             className="info-ledger-row">
                             <dt>{row.name}</dt>
                             <dd>{row.text}</dd>
                         </div>

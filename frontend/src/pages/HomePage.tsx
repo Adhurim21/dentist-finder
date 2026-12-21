@@ -5,11 +5,6 @@ import SearchBar, { type SearchValues } from "../components/SearchBar"
 import { getSoonestDentists, type SoonestDentist } from "../api/dentistApi"
 import { cities } from "../data/searchOptions"
 
-const steps = [
-    { title: "Search", text: "Find dentists by city, speciality and insurance plan." },
-    { title: "Pick a time", text: "See each dentist's real open appointment slots." },
-    { title: "Book", text: "Choose a slot and book it." },
-]
 function HomePage() {
     const navigate = useNavigate()
     const [city, setCity] = useState("")                  // the city picked in the search bar, "" if none yet
@@ -52,18 +47,6 @@ function HomePage() {
 
                 <SearchBar showPopular onSearch={handleSearch} onCityChange={setCity} />
             </div>
-
-            <section className="how-it-works">
-                <h2 className="section-title">How it works</h2>
-                <div className="steps">
-                    {steps.map((step) => (
-                        <div key={step.title} className="step-card">
-                            <h3>{step.title}</h3>
-                            <p>{step.text}</p>
-                        </div>
-                    ))}
-                </div>
-            </section>
 
             {soonest.length > 0 && (
                 <section className="top-dentists">

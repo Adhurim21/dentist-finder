@@ -512,45 +512,11 @@ a.login-signup-subtitle {
     background-color: var(--color-primary-soft);
 }
 
-.how-it-works {
-    padding: 60px 30px;
-    background-color: var(--color-surface);
-}
-
 .section-title {
     margin: 0 0 32px;
     text-align: center;
     font-size: var(--text-3xl);
     color: var(--color-primary-dark);
-}
-
-.steps {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 24px;
-    max-width: 960px;
-    margin: 0 auto;
-}
-
-.step-card {
-    flex: 1 1 240px;
-    padding: 28px 24px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-muted);
-    text-align: center;
-}
-
-.step-card h3 {
-    margin: 0 0 8px;
-    color: var(--color-primary-dark);
-}
-
-.step-card p {
-    margin: 0;
-    color: var(--color-text-muted);
-    line-height: 1.5;
 }
 
 .dentist-cta {
@@ -1311,10 +1277,6 @@ a.login-signup-subtitle {
 
     .search-group {
         flex: none;
-    }
-
-    .how-it-works {
-        padding: 40px 16px;
     }
 
     .dentist-cta {
@@ -2128,15 +2090,14 @@ textarea::placeholder {
     font-variant-numeric: tabular-nums;
 }
 
-.step-card p,
 .dentist-cta p,
 .sub-title,
 .top-dentist-card p {
     text-wrap: pretty;
 }
 
-/* List your practice page */
-.lyp {
+/* Info pages (List your practice, How it works): a headline beside a working panel, then a ruled list */
+.info-page {
     width: 100%;
     max-width: 1100px;
     margin: 0 auto;
@@ -2144,15 +2105,15 @@ textarea::placeholder {
     box-sizing: border-box;
 }
 
-.lyp-hero {
+.info-hero {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 48px;
-    align-items: center;
+    align-items: start;      /* the headline stays put when the panel changes height */
     padding: 24px 0 72px;
 }
 
-.lyp-intro h1 {
+.info-intro h1 {
     margin: 0 0 16px;
     font-size: var(--text-display);
     line-height: 1.1;
@@ -2160,28 +2121,28 @@ textarea::placeholder {
     min-width: 0;
 }
 
-.lyp-intro p {
+.info-intro p {
     margin: 0 0 28px;
     font-size: var(--text-lg);
     color: var(--color-text-muted);
     text-wrap: pretty;
 }
 
-.lyp-actions {
+.info-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
 }
 
 /* A panel with two cut corners, drawn as a 1px rule around a lighter face */
-.lyp-panel {
+.info-panel {
     --cut: 14px;
     padding: 1px;
     background: var(--color-border-strong);
     clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
 }
 
-.lyp-panel-inner {
+.info-panel-inner {
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -2190,7 +2151,7 @@ textarea::placeholder {
     clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
 }
 
-.lyp-panel-title {
+.info-panel-title {
     margin: 0;
     font-size: var(--text-xl);
 }
@@ -2257,6 +2218,7 @@ textarea::placeholder {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-height: 168px;      /* room for all seven days, so toggling a day does not move the page */
 }
 
 .lyp-meter-row {
@@ -2286,21 +2248,21 @@ textarea::placeholder {
     background: var(--color-primary);
 }
 
-.lyp-ledger {
+.info-ledger {
     padding: 0 0 72px;
 }
 
-.lyp-ledger h2 {
+.info-ledger h2 {
     margin: 0 0 20px;
     font-size: var(--text-2xl);
 }
 
-.lyp-ledger dl {
+.info-ledger dl {
     margin: 0;
     border-top: 1px solid var(--color-border-strong);
 }
 
-.lyp-ledger-row {
+.info-ledger-row {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     gap: 32px;
@@ -2308,31 +2270,31 @@ textarea::placeholder {
     border-bottom: 1px solid var(--color-border);
 }
 
-.lyp-ledger dt {
+.info-ledger dt {
     font-family: var(--font-display);
     font-size: var(--text-xl);
     font-weight: 600;
     color: var(--color-primary-dark);
 }
 
-.lyp-ledger dd {
+.info-ledger dd {
     margin: 0;
     color: var(--color-text-muted);
     text-wrap: pretty;
 }
 
-.lyp .dentist-cta {
+.info-page .dentist-cta {
     margin: 0 0 60px;
 }
 
 @media (max-width: 800px) {
-    .lyp-hero {
+    .info-hero {
         grid-template-columns: minmax(0, 1fr);
         gap: 32px;
         padding-bottom: 48px;
     }
 
-    .lyp-intro h1 {
+    .info-intro h1 {
         font-size: var(--text-3xl);
     }
 
@@ -2340,12 +2302,84 @@ textarea::placeholder {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .lyp-panel-inner {
+    .info-panel-inner {
         padding: 20px;
     }
 
-    .lyp-ledger-row {
+    .info-ledger-row {
         grid-template-columns: minmax(0, 1fr);
         gap: 6px;
     }
+}
+
+/* How it works page */
+.hiw-body {
+    min-height: 340px;
+    text-align: left;
+}
+
+.hiw-body p {
+    margin: 0 0 16px;
+    color: var(--color-text-muted);
+    text-wrap: pretty;
+}
+
+.hiw-note {
+    margin-top: 16px;
+    font-size: var(--text-sm);
+}
+
+.hiw-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 16px 0;
+}
+
+.hiw-body .day-chip {
+    min-height: 44px;
+}
+
+.hiw-times {
+    margin-top: 12px;
+}
+
+.hiw-body .btn {
+    margin-top: 16px;
+}
+
+.hiw-days {
+    margin: 12px 0 0;
+}
+
+.hiw-days {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+}
+
+.hiw-days .slot {
+    aspect-ratio: auto;     /* the shared slot is a square; these hold a date and a count */
+    padding: 10px 8px;
+    white-space: nowrap;
+}
+
+.hiw-days .slot.selected {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-surface);
+}
+
+.hiw-days .slot.selected .slot-date,
+.hiw-days .slot.selected .slot-time {
+    color: inherit;
+}
+
+.info-panel .profile-tab {
+    padding: 12px 4px;
+    font-size: var(--text-sm);
+    white-space: nowrap;
+}
+
+.hiw-list {
+    margin: 0 0 20px;
+    padding-left: 20px;
+    color: var(--color-text);
+    line-height: 1.7;
 }
