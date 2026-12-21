@@ -1,12 +1,12 @@
 services:
   postgres:
-    image: postgres:latest
+    image: postgres:18   # same major version as the existing data; bump it on purpose
     environment:
       POSTGRES_DB: ${DB_NAME:-dentafind}
       POSTGRES_USER: ${DB_USERNAME:?set DB_USERNAME in .env (copy .env.example)}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env (copy .env.example)}
     ports:
-      - "${DB_PORT:-5433}:5432"
+      - "127.0.0.1:${DB_PORT:-5433}:5432"   # reachable from this machine only
 
   app:
     build: .

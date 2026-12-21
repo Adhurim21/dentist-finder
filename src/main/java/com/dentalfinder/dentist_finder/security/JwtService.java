@@ -18,7 +18,9 @@ public class JwtService {
     private String secretKeyString;
 
     private SecretKey key;
-    private final long EXPIRATION_TIME = 86400000;
+    // Access tokens are short-lived; the frontend gets a new one with the refresh token
+    @Value("${jwt.access-token-minutes:15}")
+    private long accessTokenMinutes;
 
     @PostConstruct
     public void init() {
@@ -30,7 +32,7 @@ public class JwtService {
                 .claims(claims)
                 .subject(email)
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
+                .expiration(new Date(System.currentTimeMillis() + accessTokenMinutes * 60_000))
                 .signWith(key)
                 .compact();
     }
