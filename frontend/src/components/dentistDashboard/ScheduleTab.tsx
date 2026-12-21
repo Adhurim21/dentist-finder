@@ -4,7 +4,6 @@ import AddSlotsForm from "./AddSlotsForm";
 
 function ScheduleTab({dentistId}: {dentistId: number}) {
     const [slots, setSlots] = useState<DentistSlot[]>([])
-    const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
 
     useEffect(() => {
@@ -14,8 +13,6 @@ function ScheduleTab({dentistId}: {dentistId: number}) {
                 setError("")
             } catch (e) {
                 setError((e as Error).message)
-            } finally {
-                setLoading(false)
             }
         }
         loadSlots()
