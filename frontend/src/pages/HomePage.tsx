@@ -8,7 +8,7 @@ import { cities } from "../data/searchOptions"
 const steps = [
     { title: "Search", text: "Find dentists by city, speciality and insurance plan." },
     { title: "Pick a time", text: "See each dentist's real open appointment slots." },
-    { title: "Book", text: "Choose a slot and confirm your visit in seconds." },
+    { title: "Book", text: "Choose a slot and book it." },
 ]
 function HomePage() {
     const navigate = useNavigate()

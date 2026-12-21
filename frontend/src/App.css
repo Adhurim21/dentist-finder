@@ -2103,3 +2103,10 @@ textarea::placeholder {
 .selected-appointment p {
     font-variant-numeric: tabular-nums;
 }
+
+.step-card p,
+.dentist-cta p,
+.sub-title,
+.top-dentist-card p {
+    text-wrap: pretty;
+}

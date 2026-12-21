@@ -38,6 +38,7 @@ function SearchBar({
     const [city, setCity] = useState(initialCity)
     const [openField, setOpenField] = useState("")
     const insuranceInput = useRef<HTMLInputElement>(null)
+    const cityInput = useRef<HTMLInputElement>(null)
     const [active, setActive] = useState(-1)       // the suggestion highlighted by the arrow keys
 
     const filteredSpecialities = specialities.filter((item) =>
@@ -119,6 +120,13 @@ function SearchBar({
         }
     }
 
+    // A popular speciality: search right away if a city is set, otherwise fill it in and ask for the city
+    function pickPopular(item: string) {
+        setSpeciality(item)
+        if (city.trim()) search(city, item, insurance)
+        else cityInput.current?.focus()
+    }
+
     function handleSubmit(e: FormEvent) {
         e.preventDefault()
         search()
@@ -131,6 +139,7 @@ function SearchBar({
                     <label htmlFor="city">City</label>
                     <input
                         id="city"
+                        ref={cityInput}
                         {...comboProps("city", filteredCities.length)}
                         onKeyDown={(e) => listKeys(e, "city", filteredCities, pickCity)}
                         autoComplete="off"
@@ -157,7 +166,7 @@ function SearchBar({
                         }}
                     />
                     {openField === "city" && filteredCities.length > 0 && (
-                        <ul className="suggestions" id="city-list" role="listbox">
+                        <ul className="suggestions" tabIndex={-1} id="city-list" role="listbox">
                             {filteredCities.map((item, index) => (
                                 <li
                                     key={item}
@@ -205,7 +214,7 @@ function SearchBar({
                         }}
                     />
                     {openField === "insurance" && filteredInsurances.length > 0 && (
-                        <ul className="suggestions" id="insurance-list" role="listbox">
+                        <ul className="suggestions" tabIndex={-1} id="insurance-list" role="listbox">
                             {filteredInsurances.map((item, index) => (
                                 <li
                                     key={item.id}
@@ -251,7 +260,7 @@ function SearchBar({
                         }}
                     />
                     {openField === "speciality" && filteredSpecialities.length > 0 && (
-                        <ul className="suggestions" id="speciality-list" role="listbox">
+                        <ul className="suggestions" tabIndex={-1} id="speciality-list" role="listbox">
                             {filteredSpecialities.map((item, index) => (
                                 <li
                                     key={item}
@@ -283,7 +292,7 @@ function SearchBar({
                             key={item}
                             type="button"
                             className="chip"
-                            onClick={() => setSpeciality(item)}
+                            onClick={() => pickPopular(item)}
                         >
                             {item}
                         </button>
