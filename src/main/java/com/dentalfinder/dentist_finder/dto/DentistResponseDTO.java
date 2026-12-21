@@ -24,6 +24,7 @@ public class DentistResponseDTO {
     private String state;
     private String zipCode;
     private List<String> specialties;
+    private String about;
     private String token;
     private String refreshToken;
     private List<InsurancePlan> acceptedInsurancePlans;

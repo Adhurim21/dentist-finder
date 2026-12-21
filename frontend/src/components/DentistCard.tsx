@@ -14,6 +14,7 @@ export type Dentist = {
     specialties: string[]
     clinicName:string
     address:string
+    about?: string                                            // written by the dentist; may be empty
     acceptedInsurancePlans?: { id: number; name: string }[]   // only on the full dentist record, not in search results
 }
 export type OpenSlot = { id: number; startTime: string; endTime: string }

@@ -2383,3 +2383,60 @@ textarea::placeholder {
     color: var(--color-text);
     line-height: 1.7;
 }
+
+/* Dentist dashboard: preview of the public profile */
+.details-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 640px;
+    margin-top: 20px;
+}
+
+.details-preview-note {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-wrap: pretty;
+}
+
+.profile-details .profile-tabs + .patient-edit-details {
+    margin-top: 20px;
+}
+
+/* About you: a text box styled like the other form fields */
+.patient-edit-details textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border: 1px solid var(--color-field-border);
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface-muted);
+    color: var(--color-text);
+    font-size: var(--text-base);
+    font-family: inherit;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.patient-edit-details textarea:focus {
+    background-color: var(--color-surface);
+}
+
+.patient-edit-details textarea:hover:not(:focus) {
+    border-color: var(--color-primary);
+}
+
+.field-hint {
+    align-self: flex-end;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* The dentist's own words: keep their line breaks and break very long words */
+.profile-about {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+}

@@ -11,6 +11,7 @@ import com.dentalfinder.dentist_finder.dto.DentistSearchResultDto;
 import com.dentalfinder.dentist_finder.dto.DentistUpdateRequestDto;
 import com.dentalfinder.dentist_finder.dto.LogInRequestDto;
 import com.dentalfinder.dentist_finder.model.Dentist;
+import com.dentalfinder.dentist_finder.model.InsurancePlan;
 import com.dentalfinder.dentist_finder.model.RefreshToken;
 import com.dentalfinder.dentist_finder.security.AuthUtils;
 import com.dentalfinder.dentist_finder.security.JwtService;
@@ -84,6 +85,7 @@ public class DentistController {
 
     @GetMapping("/{id}")
     public DentistResponseDTO getDentistById(@PathVariable Long id) {
+        AuthUtils.requireSelf("Dentist", id);        // the full record has email and phone: only its owner may read it
         Dentist dentist = dentistService.getDentistById(id);
         return modelMapper.map(dentist, DentistResponseDTO.class);
     }
@@ -156,6 +158,13 @@ public class DentistController {
         updatedInfo.setCity(request.getCity());
         updatedInfo.setState(request.getState());
         updatedInfo.setZipCode(request.getZipCode());
+        updatedInfo.setAbout(request.getAbout());
+        if (request.getInsurancePlanIds() != null) {
+            // Only the ids are known here; the service loads the real plans
+            updatedInfo.setAcceptedInsurancePlans(request.getInsurancePlanIds().stream()
+                    .map(planId -> InsurancePlan.builder().id(planId).build())
+                    .toList());
+        }
 
         Dentist updatedDentist = dentistService.updateDentist(id, updatedInfo);
         return modelMapper.map(updatedDentist, DentistResponseDTO.class);

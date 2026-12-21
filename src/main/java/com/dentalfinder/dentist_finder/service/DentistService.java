@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -165,6 +166,21 @@ public class DentistService {
         dentist.setCity(updatedInfo.getCity());
         dentist.setState(updatedInfo.getState());
         dentist.setZipCode(updatedInfo.getZipCode());
+        if (updatedInfo.getAbout() != null) {
+            // Blank text clears it, so the About tab disappears from the public profile
+            dentist.setAbout(updatedInfo.getAbout().isBlank() ? null : updatedInfo.getAbout().strip());
+        }
+        if (updatedInfo.getAcceptedInsurancePlans() != null) {
+            List<Long> planIds = updatedInfo.getAcceptedInsurancePlans().stream()
+                    .map(InsurancePlan::getId)
+                    .distinct()
+                    .toList();
+            List<InsurancePlan> plans = insurancePlanRepository.findAllById(planIds);
+            if (plans.size() != planIds.size()) {
+                throw new IllegalArgumentException("Insurance Plan not found");
+            }
+            dentist.setAcceptedInsurancePlans(new ArrayList<>(plans));
+        }
         return dentistRepository.save(dentist);
     }
 

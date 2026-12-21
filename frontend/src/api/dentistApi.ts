@@ -13,6 +13,8 @@ export type DentistUpdate = {
     city: string
     state: string
     zipCode: string
+    about?: string                   // the dentist's own description; an empty text clears it
+    insurancePlanIds?: number[]      // the plans this dentist accepts; leave out to keep them as they are
 }
 
 // A slot as the dentist sees it: the patient is null while the slot is open

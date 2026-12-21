@@ -78,6 +78,11 @@ public class Dentist {
     @ElementCollection 
     private List<String> specialties;
 
+    // Written by the dentist; shown on their public profile
+    @Column(length = 1000)
+    @Size(max = 1000, message = "About cannot exceed 1000 characters")
+    private String about;
+
     @ManyToMany
     @JoinTable(
         name = "dentist_insurance_plan",

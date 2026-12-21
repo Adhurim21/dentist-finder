@@ -24,5 +24,6 @@ public class DentistProfileDto {
     private String state;
     private String zipCode;
     private List<String> specialties;
+    private String about;
     private List<InsurancePlan> acceptedInsurancePlans;
 }

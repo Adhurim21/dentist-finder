@@ -29,6 +29,13 @@ public class DentistUpdateRequestDto {
 
     private List<String> specialties;
 
+    // The insurance plans this dentist accepts. Leave it out to keep the current plans.
+    private List<Long> insurancePlanIds;
+
+    // Leave it out to keep the current text; an empty text clears it
+    @Size(max = 1000, message = "About cannot exceed 1000 characters")
+    private String about;
+
     @NotBlank(message = "City is required")
     @Size(max = 100, message = "City cannot exceed 100 characters")
     private String city;
