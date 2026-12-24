@@ -8,7 +8,9 @@ without having to call or text the office.
 
 **Built with:** Spring Boot (Java 17), PostgreSQL, React (Vite, TypeScript), Docker
 
-![Home page](docs/screenshots/home.png)
+[![Home page](docs/screenshots/home.png)](docs/tour/2.md)
+
+**[Take the screenshot tour →](docs/tour/2.md)** (or click the picture)
 
 ## Highlights
 
@@ -18,20 +20,6 @@ without having to call or text the office.
 - 💬 Cancellations come with a reason, from either side
 - 🕒 Appointment times follow the clinic's time zone
 - 🔐 Short-lived sign-in tokens and lockout after repeated failed logins
-
-## A quick look
-
-**Search by city, insurance and specialty**, with open days on every result.
-
-![Search results with filters](docs/screenshots/search.png)
-
-**Your search carries into the booking**, so the dentist knows why you're coming and which insurance you'll use.
-
-![Reviewing a booking](docs/screenshots/review-booking.png)
-
-**Dentists cancel with a reason** the patient can see.
-
-![Cancelling with a reason](docs/screenshots/cancel-reason.png)
 
 ## Also included
 
