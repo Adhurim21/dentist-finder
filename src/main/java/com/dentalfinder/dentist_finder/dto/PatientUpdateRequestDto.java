@@ -1,8 +1,8 @@
 package com.dentalfinder.dentist_finder.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -10,7 +10,6 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class PatientUpdateRequestDto {
 
     @NotBlank(message = "First name is required")
@@ -23,8 +22,13 @@ public class PatientUpdateRequestDto {
 
     @NotBlank(message = "Phone is required")
     @Size(max = 20, message = "Phone cannot exceed 20 characters")
+    @Pattern(regexp = PhoneNumbers.PATTERN, message = PhoneNumbers.MESSAGE)
     private String phone;
 
     // null removes the patient's insurance plan
     private Long insurancePlanId;
+
+    public void setPhone(String phone) {
+        this.phone = PhoneNumbers.normalize(phone);
+    }
 }

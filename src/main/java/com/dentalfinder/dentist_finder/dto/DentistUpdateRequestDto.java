@@ -1,8 +1,8 @@
 package com.dentalfinder.dentist_finder.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -12,7 +12,6 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class DentistUpdateRequestDto {
 
     @NotBlank(message = "First name is required")
@@ -25,6 +24,7 @@ public class DentistUpdateRequestDto {
 
     @NotBlank(message = "Phone is required")
     @Size(max = 20, message = "Phone cannot exceed 20 characters")
+    @Pattern(regexp = PhoneNumbers.PATTERN, message = PhoneNumbers.MESSAGE)
     private String phone;
 
     private List<String> specialties;
@@ -47,4 +47,8 @@ public class DentistUpdateRequestDto {
     @NotBlank(message = "Zip code is required")
     @Size(max = 20, message = "Zip code cannot exceed 20 characters")
     private String zipCode;
+
+    public void setPhone(String phone) {
+        this.phone = PhoneNumbers.normalize(phone);
+    }
 }
