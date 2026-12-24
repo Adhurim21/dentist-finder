@@ -41,6 +41,10 @@ public class AvailabilitySlot {
     private String bookedSpecialty;
     private String bookedInsurancePlan;
 
+    // Who cancelled: true for the dentist, false for the patient, empty if not cancelled
+    private Boolean cancelledByDentist;
+    private String cancellationReason;
+
     @Enumerated(EnumType.STRING)
     private SlotStatus status;
 

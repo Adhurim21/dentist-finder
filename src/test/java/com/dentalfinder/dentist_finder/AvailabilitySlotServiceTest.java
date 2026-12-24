@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
@@ -122,5 +123,57 @@ public class AvailabilitySlotServiceTest {
         AvailabilitySlot created = slotService.createSlot(5L, start, end);
 
         assertEquals(SlotStatus.OPEN, created.getStatus());
+    }
+
+    @Test
+    void bookAppointment_pastInTheClinicsTimeZone_throws() {
+        dentist.setState("NY");
+        slot.setStatus(SlotStatus.OPEN);
+        slot.setStartTime(LocalDateTime.now(ZoneId.of("America/New_York")).minusHours(1));
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> slotService.bookAppointment(10L, 1L, ""));
+        assertEquals("This slot is in the past", e.getMessage());
+    }
+
+    @Test
+    void createSlot_stillAheadInTheClinicsTimeZone_isAllowed() {
+        dentist.setState("Hawaii");
+        LocalDateTime start = LocalDateTime.now(ZoneId.of("Pacific/Honolulu")).plusHours(1);
+
+        AvailabilitySlot created = slotService.createSlot(5L, start, start.plusMinutes(30));
+
+        assertEquals(SlotStatus.OPEN, created.getStatus());
+    }
+
+    @Test
+    void cancelByDentist_cancelsWithoutReopeningTheTime() {
+        AvailabilitySlot result = slotService.cancelByDentist(10L, 5L, " I am sick ");
+
+        assertEquals(SlotStatus.CANCELLED, result.getStatus());
+        assertEquals(Boolean.TRUE, result.getCancelledByDentist());
+        assertEquals("I am sick", result.getCancellationReason());
+        verify(slotRepository, times(1)).save(any());
+    }
+
+    @Test
+    void cancelByDentist_otherDentist_throws() {
+        assertThrows(IllegalArgumentException.class, () -> slotService.cancelByDentist(10L, 6L, "I am sick"));
+        verify(slotRepository, never()).save(any());
+    }
+
+    @Test
+    void cancelByDentist_withoutReason_throws() {
+        assertThrows(IllegalArgumentException.class, () -> slotService.cancelByDentist(10L, 5L, "  "));
+        verify(slotRepository, never()).save(any());
+    }
+
+    @Test
+    void cancelAppointment_savesThePatientsReason() {
+        AvailabilitySlot result = slotService.cancelAppointment(10L, 1L, " Out of town ");
+
+        assertEquals(Boolean.FALSE, result.getCancelledByDentist());
+        assertEquals("Out of town", result.getCancellationReason());
+        assertEquals("old note", result.getPatientNote());
     }
 }

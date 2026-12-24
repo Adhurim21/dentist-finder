@@ -4,7 +4,7 @@ import "../App.css"
 import DentistCard, { type Dentist, type OpenDay } from "../components/DentistCard"
 import SearchBar, { type SearchValues } from "../components/SearchBar"
 import { getOpenSlots, searchDentists } from "../api/dentistApi"
-import { cities } from "../data/searchOptions"
+import { cities, insurancePlans } from "../data/searchOptions"
 
 type Filters = {
     date: string                    // "" means any day, otherwise "2026-12-22"
@@ -237,7 +237,14 @@ function SearchPage() {
                 <>
                     <div className="results-list">
                         {shown.map((dentist) => (
-                            <DentistCard key={dentist.id} dentist={dentist} days={daysFor(dentist)} failed={failedIds.includes(dentist.id)} />
+                            <DentistCard
+                                key={dentist.id}
+                                dentist={dentist}
+                                days={daysFor(dentist)}
+                                failed={failedIds.includes(dentist.id)}
+                                speciality={speciality}
+                                insurancePlan={insurancePlans.find((plan) => String(plan.id) === insurance)?.name}
+                            />
                         ))}
                     </div>
                 </>

@@ -21,7 +21,9 @@ function DashboardTab({dentistId}: {dentistId: number}) {
         loadSlots()
     }, [dentistId])
 
-    const now = new Date().toLocaleString("sv-SE", {timeZone: "America/Los_Angeles"}).replace(" ", "T")
+    // "Today" is the clinic's today; every slot here belongs to the same dentist
+    const timeZone = slots[0]?.dentist.timeZone
+    const now = new Date().toLocaleString("sv-SE", {timeZone}).replace(" ", "T")
     const today = now.slice(0, 10)
     const inAWeek = new Date(new Date(today + "T12:00").getTime() + 7 * 24 * 60 * 60 * 1000)
         .toLocaleDateString("en-CA")

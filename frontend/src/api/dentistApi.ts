@@ -20,6 +20,7 @@ export type DentistUpdate = {
 // A slot as the dentist sees it: the patient is null while the slot is open
 export type DentistSlot = {
     id: number
+    dentist: { timeZone: string }
     patient: {
         id: number
         firstName: string
@@ -33,6 +34,10 @@ export type DentistSlot = {
     status: AppointmentStatus
     patientNote: string | null
     dentistNote: string | null
+    cancelledByDentist: boolean | null
+    cancellationReason: string | null
+    bookedSpecialty: string | null
+    bookedInsurancePlan: string | null
 }
 
 export async function searchDentists(city: string, speciality: string, insurancePlanId: string): Promise<Dentist[]> {
@@ -117,6 +122,14 @@ export async function bookSlot(slotId: number, patientId: number, note: string, 
     )
     if (!response.ok) {
         throw new Error((await response.text()) || "Booking failed, please try again")
+    }
+}
+
+export async function cancelByDentist(slotId: number, dentistId: number, reason: string): Promise<void> {
+    const params = new URLSearchParams({ reason })
+    const response = await authFetch(`/api/slots/${slotId}/dentist-cancel/${dentistId}?${params}`, { method: "POST" })
+    if (!response.ok) {
+        throw new Error((await response.text()) || "Could not cancel the appointment")
     }
 }
 

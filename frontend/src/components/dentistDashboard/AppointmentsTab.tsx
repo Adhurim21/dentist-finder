@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import type {AppointmentStatus} from "../../api/appointmentsApi";
-import {type DentistSlot, getDentistSlots, saveDentistNote} from "../../api/dentistApi";
+import {cancelByDentist, type DentistSlot, getDentistSlots, saveDentistNote} from "../../api/dentistApi";
 import PhoneNumber from "../PhoneNumber";
 
 function AppointmentsTab({dentistId}: {dentistId: number}) {
@@ -10,6 +10,8 @@ function AppointmentsTab({dentistId}: {dentistId: number}) {
     const [filter, setFilter] = useState<AppointmentStatus>("BOOKED")
     const [reloadKey, setReloadKey] = useState(0)
     const [drafts, setDrafts] = useState<Record<number, string>>({})   // slotId -> unsaved note text
+    const [cancellingId, setCancellingId] = useState<number | null>(null)
+    const [reason, setReason] = useState("")
 
     useEffect(() => {
         async function loadSlots() {
@@ -28,6 +30,16 @@ function AppointmentsTab({dentistId}: {dentistId: number}) {
     async function handleSubmitNote(slot: DentistSlot) {
         try {
             await saveDentistNote(slot.id, dentistId, drafts[slot.id] ?? slot.dentistNote ?? "")
+            setReloadKey((key) => key + 1)
+        } catch (e) {
+            setError((e as Error).message)
+        }
+    }
+
+    async function handleCancel(slot: DentistSlot) {
+        try {
+            await cancelByDentist(slot.id, dentistId, reason)
+            setCancellingId(null)
             setReloadKey((key) => key + 1)
         } catch (e) {
             setError((e as Error).message)
@@ -69,6 +81,9 @@ function AppointmentsTab({dentistId}: {dentistId: number}) {
                         <div className="dentist-header">
                             <h2>{slot.patient?.firstName} {slot.patient?.lastName}</h2>
                         </div>
+                        {slot.cancelledByDentist && <p>Cancelled by the dentist</p>}
+                        {slot.cancelledByDentist === false && <p>Cancelled by the patient</p>}
+                        {slot.cancellationReason && <p>Reason: "{slot.cancellationReason}"</p>}
                         {slot.patient && <p className="dentist-location"><PhoneNumber phone={slot.patient.phone} /></p>}
                         {slot.patient?.insurancePlanName && <p>{slot.patient.insurancePlanName}</p>}
 
@@ -85,7 +100,32 @@ function AppointmentsTab({dentistId}: {dentistId: number}) {
                             </>
                         )}
 
+                        {slot.bookedSpecialty && <p>Visit for: {slot.bookedSpecialty}</p>}
+                        {slot.bookedInsurancePlan && <p>Insurance for this visit: {slot.bookedInsurancePlan}</p>}
                         {slot.patientNote && <p>Patient note: "{slot.patientNote}"</p>}
+
+                        {slot.status === "BOOKED" && cancellingId !== slot.id && (
+                            <div className="edit-appointment-actions">
+                                <button type="button" onClick={() => { setCancellingId(slot.id); setReason("") }}>Cancel appointment</button>
+                            </div>
+                        )}
+
+                        {slot.status === "BOOKED" && cancellingId === slot.id && (
+                            <div className="edit-note">
+                                <textarea
+                                    value={reason}
+                                    onChange={(e) => setReason(e.target.value)}
+                                    aria-label="Reason for cancelling"
+                                    placeholder="Reason for cancelling (the patient will see it)"
+                                    rows={3}
+                                    maxLength={255}
+                                />
+                                <div className="edit-appointment-actions">
+                                    <button type="button" disabled={!reason.trim()} onClick={() => handleCancel(slot)}>Confirm cancellation</button>
+                                    <button type="button" onClick={() => setCancellingId(null)}>Keep appointment</button>
+                                </div>
+                            </div>
+                        )}
 
                         {slot.status === "COMPLETED" && (
                             <div className="edit-note">

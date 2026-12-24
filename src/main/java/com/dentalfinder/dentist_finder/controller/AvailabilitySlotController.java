@@ -95,9 +95,18 @@ public class AvailabilitySlotController {
     @PostMapping("/slots/{slotId}/cancel/{patientId}")
     public AvailabilitySlotResponseDto cancelAppointment(@PathVariable Long slotId,
                                                          @PathVariable Long patientId,
-                                                         @RequestParam String patientNote) {
+                                                         @RequestParam(required = false) String reason) {
         AuthUtils.requireSelf("Patient",patientId);
-        AvailabilitySlot slot = availabilitySlotService.cancelAppointment(slotId, patientId, patientNote);
+        AvailabilitySlot slot = availabilitySlotService.cancelAppointment(slotId, patientId, reason);
+        return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
+    }
+
+    @PostMapping("/slots/{slotId}/dentist-cancel/{dentistId}")
+    public AvailabilitySlotResponseDto cancelByDentist(@PathVariable Long slotId,
+                                                       @PathVariable Long dentistId,
+                                                       @RequestParam String reason) {
+        AuthUtils.requireSelf("Dentist", dentistId);
+        AvailabilitySlot slot = availabilitySlotService.cancelByDentist(slotId, dentistId, reason);
         return modelMapper.map(slot, AvailabilitySlotResponseDto.class);
     }
 

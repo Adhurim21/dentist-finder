@@ -1,4 +1,5 @@
 package com.dentalfinder.dentist_finder.model;
+import com.dentalfinder.dentist_finder.service.ClinicTime;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -90,4 +91,9 @@ public class Dentist {
         inverseJoinColumns = @JoinColumn(name = "insurance_plan_id")
     )
     private List<InsurancePlan> acceptedInsurancePlans;
+
+    // Not a column: worked out from the state, and copied into the dentist's responses
+    public String getTimeZone() {
+        return ClinicTime.zoneOf(this).getId();
+    }
 }

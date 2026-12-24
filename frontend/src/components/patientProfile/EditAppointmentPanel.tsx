@@ -20,6 +20,8 @@ function EditAppointmentPanel({
     const [selectedDay, setSelectedDay] = useState<OpenDay | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
+    const [cancelling, setCancelling] = useState(false)
+    const [reason, setReason] = useState("")
 
     useEffect(() => {
         async function loadOpenDays() {
@@ -46,9 +48,8 @@ function EditAppointmentPanel({
     }
 
     async function handleCancel() {
-        if (!window.confirm("Cancel this appointment?")) return
         try {
-            await cancelAppointment(appointment.id, patientId)
+            await cancelAppointment(appointment.id, patientId, reason)
             onChanged()
         } catch (e) {
             setError((e as Error).message)
@@ -94,10 +95,27 @@ function EditAppointmentPanel({
 
             {error && <p className="login-error" role="alert">{error}</p>}
 
-            <div className="edit-appointment-actions">
-                <button type="button" className="btn-danger" onClick={handleCancel}>Cancel appointment</button>
-                <button type="button" onClick={onClose}>Close</button>
-            </div>
+            {cancelling ? (
+                <div className="edit-note">
+                    <textarea
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        aria-label="Reason for cancelling"
+                        placeholder="Reason for cancelling (optional, the dentist will see it)"
+                        rows={3}
+                        maxLength={255}
+                    />
+                    <div className="edit-appointment-actions">
+                        <button type="button" className="btn-danger" onClick={handleCancel}>Confirm cancellation</button>
+                        <button type="button" onClick={() => setCancelling(false)}>Keep appointment</button>
+                    </div>
+                </div>
+            ) : (
+                <div className="edit-appointment-actions">
+                    <button type="button" className="btn-danger" onClick={() => setCancelling(true)}>Cancel appointment</button>
+                    <button type="button" onClick={onClose}>Close</button>
+                </div>
+            )}
         </div>
     )
 }

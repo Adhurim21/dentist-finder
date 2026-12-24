@@ -48,7 +48,7 @@ public class AvailabilitySlotService {
         if (!startTime.isBefore(endTime)) {
             throw new IllegalArgumentException("Start time can not be before end time");
         }
-        if (startTime.isBefore(LocalDateTime.now())) {
+        if (startTime.isBefore(ClinicTime.now(dentist))) {
             throw new IllegalArgumentException("Can not book a slot in the past ");
         }
 
@@ -91,6 +91,10 @@ public class AvailabilitySlotService {
             throw new IllegalArgumentException("Pick at least one day of the week");
         }
 
+        Dentist dentist = dentistRepository.findById(dentistId)
+                .orElseThrow(() -> new IllegalArgumentException("Dentist not found"));
+        LocalDateTime now = ClinicTime.now(dentist);
+
         List<AvailabilitySlot> created = new ArrayList<>();
         for (LocalDate day = r.getStartDate(); !day.isAfter(r.getEndDate()); day = day.plusDays(1)) {
             if (!r.getDays().contains(day.getDayOfWeek()) || r.getSkipDates().contains(day)) continue;
@@ -98,7 +102,7 @@ public class AvailabilitySlotService {
             LocalDateTime cursor = day.atTime(r.getStartTime());
             LocalDateTime dayEnd = day.atTime(r.getEndTime());
             while (!cursor.plusMinutes(r.getSlotMinutes()).isAfter(dayEnd)) {
-                if (cursor.isAfter(LocalDateTime.now())) {      // quietly skip times already past
+                if (cursor.isAfter(now)) {      // quietly skip times already past
                     created.add(createSlot(dentistId, cursor, cursor.plusMinutes(r.getSlotMinutes())));
                 }
                 cursor = cursor.plusMinutes(r.getSlotMinutes());
@@ -124,7 +128,7 @@ public class AvailabilitySlotService {
             throw new IllegalArgumentException("Slot is not available");
         }
 
-        if (appointmentSlot.getStartTime().isBefore(LocalDateTime.now())) {
+        if (appointmentSlot.getStartTime().isBefore(ClinicTime.now(appointmentSlot.getDentist()))) {
             throw new IllegalArgumentException("This slot is in the past");
         }
 
@@ -152,7 +156,7 @@ public class AvailabilitySlotService {
 
     // Keeps the cancelled booking for the patient's history and opens a new slot at the same time
     @Transactional
-    public AvailabilitySlot cancelAppointment(Long slotId, Long patientId, String patientNote) {
+    public AvailabilitySlot cancelAppointment(Long slotId, Long patientId, String reason) {
         AvailabilitySlot appointmentSlot = availabilitySlotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
 
@@ -163,11 +167,18 @@ public class AvailabilitySlotService {
             throw new IllegalArgumentException("This appointment does not belong to this patient");
         }
 
-        if (appointmentSlot.getStartTime().isBefore(LocalDateTime.now())) {
+        if (appointmentSlot.getStartTime().isBefore(ClinicTime.now(appointmentSlot.getDentist()))) {
             throw new IllegalArgumentException("This appointment has already passed");
         }
 
         appointmentSlot.setStatus(SlotStatus.CANCELLED);
+        appointmentSlot.setCancelledByDentist(false);
+        if (reason != null && !reason.isBlank()) {     // optional for patients
+            if (reason.length() > 255) {
+                throw new IllegalArgumentException("Reason cannot exceed 255 characters");
+            }
+            appointmentSlot.setCancellationReason(reason.strip());
+        }
         AvailabilitySlot cancelled = availabilitySlotRepository.save(appointmentSlot);
 
         availabilitySlotRepository.save(AvailabilitySlot.builder()
@@ -177,6 +188,34 @@ public class AvailabilitySlotService {
                 .status(SlotStatus.OPEN)
                 .build());
         return cancelled;
+    }
+
+    // The dentist can't make it: the booking is cancelled and the time is not reopened
+    public AvailabilitySlot cancelByDentist(Long slotId, Long dentistId, String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException("Please give a reason for cancelling");
+        }
+        if (reason.length() > 255) {
+            throw new IllegalArgumentException("Reason cannot exceed 255 characters");
+        }
+
+        AvailabilitySlot slot = availabilitySlotRepository.findById(slotId)
+                .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
+
+        if (!slot.getDentist().getId().equals(dentistId)) {
+            throw new IllegalArgumentException("This slot does not belong to this dentist");
+        }
+        if (slot.getStatus() != SlotStatus.BOOKED) {
+            throw new IllegalArgumentException("Only booked appointments can be cancelled");
+        }
+        if (slot.getStartTime().isBefore(ClinicTime.now(slot.getDentist()))) {
+            throw new IllegalArgumentException("This appointment has already passed");
+        }
+
+        slot.setStatus(SlotStatus.CANCELLED);
+        slot.setCancelledByDentist(true);
+        slot.setCancellationReason(reason.strip());
+        return availabilitySlotRepository.save(slot);
     }
 
     public AvailabilitySlot updatePatientNote(Long slotId, Long patientId, String patientNote) {
@@ -193,7 +232,7 @@ public class AvailabilitySlotService {
         if (appointmentSlot.getStatus() != SlotStatus.BOOKED) {
             throw new IllegalArgumentException("Only booked appointments can be edited");
         }
-        if (appointmentSlot.getStartTime().isBefore(LocalDateTime.now())) {
+        if (appointmentSlot.getStartTime().isBefore(ClinicTime.now(appointmentSlot.getDentist()))) {
             throw new IllegalArgumentException("This appointment has already passed");
         }
 
@@ -201,14 +240,20 @@ public class AvailabilitySlotService {
         return availabilitySlotRepository.save(appointmentSlot);
     }
 
-    // Before a patient is deleted: upcoming bookings go back to open, past slots just lose the patient
+    // Before a patient is deleted: upcoming bookings go back to open, past slots are kept with nothing about the patient
     @Transactional
     public void releaseSlotsOfPatient(Long patientId) {
         for (AvailabilitySlot slot : availabilitySlotRepository.findByPatientId(patientId)) {
-            if (slot.getStatus() == SlotStatus.BOOKED && slot.getStartTime().isAfter(LocalDateTime.now())) {
+            if (slot.getStatus() == SlotStatus.BOOKED && slot.getStartTime().isAfter(ClinicTime.now(slot.getDentist()))) {
                 reopenSlot(slot);
             } else {
                 slot.setPatient(null);
+                slot.setBookedAt(null);
+                slot.setPatientNote(null);
+                slot.setDentistNote(null);
+                slot.setBookedSpecialty(null);
+                slot.setBookedInsurancePlan(null);
+                slot.setCancellationReason(null);
                 availabilitySlotRepository.save(slot);
             }
         }
@@ -225,13 +270,17 @@ public class AvailabilitySlotService {
         slot.setPatient(null);
         slot.setBookedAt(null);
         slot.setPatientNote(null);
+        slot.setDentistNote(null);
+        slot.setBookedSpecialty(null);
+        slot.setBookedInsurancePlan(null);
         return availabilitySlotRepository.save(slot);
     }
 
     @Transactional
     public AvailabilitySlot rescheduleAppointment(Long currentSlotId, Long newSlotId, Long patientId, String patientNote) {
-        cancelAppointment(currentSlotId, patientId, patientNote);
-        return bookAppointment(newSlotId, patientId, patientNote);
+        AvailabilitySlot old = cancelAppointment(currentSlotId, patientId, null);
+        return bookAppointment(newSlotId, patientId, patientNote,
+                old.getBookedSpecialty(), old.getBookedInsurancePlan());
     }
 
     public AvailabilitySlot updateSlot(Long slotId, LocalDateTime startTime, LocalDateTime endTime, Long dentistId) {
@@ -244,7 +293,7 @@ public class AvailabilitySlotService {
         if (!startTime.isBefore(endTime))
             throw new IllegalArgumentException("Start time must be before end time");
 
-        if (startTime.isBefore(LocalDateTime.now()))
+        if (startTime.isBefore(ClinicTime.now(slot.getDentist())))
             throw new IllegalArgumentException("Cannot update a slot to a time in the past");
 
         if (slot.getStatus() != SlotStatus.OPEN) {
@@ -275,15 +324,21 @@ public class AvailabilitySlotService {
     @Scheduled(fixedRate = 60000)
     @Transactional
     public void completedPastAppointments() {
-        List<AvailabilitySlot> past=availabilitySlotRepository.findByStatusAndEndTimeBefore(SlotStatus.BOOKED, LocalDateTime.now());
+        List<AvailabilitySlot> past=availabilitySlotRepository.findByStatusAndEndTimeBefore(SlotStatus.BOOKED, ClinicTime.latestNow())
+                .stream()
+                .filter(slot -> slot.getEndTime().isBefore(ClinicTime.now(slot.getDentist())))
+                .toList();
         past.forEach(slot -> slot.setStatus(SlotStatus.COMPLETED));
         availabilitySlotRepository.saveAll(past);
     }
 
 
     public Map<LocalDate, List<AvailabilitySlot>> findOpenSlotsGroupedByDay(Long dentistId) {
+        LocalDateTime now = dentistRepository.findById(dentistId)
+                .map(ClinicTime::now)
+                .orElseGet(LocalDateTime::now);
         List<AvailabilitySlot> slots = availabilitySlotRepository
-                .findByDentistIdAndStatusAndStartTimeAfterOrderByStartTimeAsc(dentistId, SlotStatus.OPEN, LocalDateTime.now());
+                .findByDentistIdAndStatusAndStartTimeAfterOrderByStartTimeAsc(dentistId, SlotStatus.OPEN, now);
 
         return slots.stream()
                 .collect(Collectors.groupingBy(slot -> slot.getStartTime().toLocalDate(), TreeMap::new, Collectors.toList()));

@@ -23,6 +23,7 @@ public class DentistResponseDTO {
     private String city;
     private String state;
     private String zipCode;
+    private String timeZone;
     private List<String> specialties;
     private String about;
     private String token;

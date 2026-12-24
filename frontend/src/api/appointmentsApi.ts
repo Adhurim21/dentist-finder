@@ -20,6 +20,8 @@ export type Appointment = {
     status: AppointmentStatus
     patientNote: string | null
     dentistNote: string | null
+    cancelledByDentist: boolean | null
+    cancellationReason: string | null
 }
 
 export async function getMyAppointments(patientId: number): Promise<Appointment[]> {
@@ -30,8 +32,9 @@ export async function getMyAppointments(patientId: number): Promise<Appointment[
     return response.json()
 }
 
-export async function cancelAppointment(slotId: number, patientId: number): Promise<Appointment> {
-    const response = await authFetch(`/api/slots/${slotId}/cancel/${patientId}?patientNote=`, {
+export async function cancelAppointment(slotId: number, patientId: number, reason: string): Promise<Appointment> {
+    const params = new URLSearchParams({ reason })
+    const response = await authFetch(`/api/slots/${slotId}/cancel/${patientId}?${params}`, {
         method: "POST",
     })
     if (!response.ok) {

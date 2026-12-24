@@ -20,7 +20,19 @@ export type Dentist = {
 export type OpenSlot = { id: number; startTime: string; endTime: string }
 export type OpenDay = { day: string; slots: OpenSlot[] }
 
-function DentistCard({ dentist, days, failed = false }: { dentist: Dentist; days: OpenDay[]; failed?: boolean }) {
+function DentistCard({
+    dentist,
+    days,
+    failed = false,
+    speciality = "",
+    insurancePlan = "",
+}: {
+    dentist: Dentist
+    days: OpenDay[]
+    failed?: boolean
+    speciality?: string
+    insurancePlan?: string
+}) {
     const navigate = useNavigate()
     const [selectedDay, setSelectedDay] = useState<OpenDay | null>(null)
     const [bookingMessage, setBookingMessage] = useState("")
@@ -48,6 +60,8 @@ function DentistCard({ dentist, days, failed = false }: { dentist: Dentist; days
                 clinicName: dentist.clinicName,
                 address: dentist.address,
                 note: note,
+                specialty: dentist.specialties.find((s) => s.toLowerCase() === speciality.toLowerCase()),
+                insurancePlan: insurancePlan,
             },
         })
     }
