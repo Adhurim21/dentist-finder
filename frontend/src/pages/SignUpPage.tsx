@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react"
 import "../App.css"
 import { useLocation, useNavigate } from "react-router-dom"
 import { signUp } from "../api/authApi"
-import { states } from "../data/searchOptions"
+import { insurancePlans, specialities, states } from "../data/searchOptions"
 
 function SignUpPage() {
     const location = useLocation()
@@ -20,6 +20,8 @@ function SignUpPage() {
     const [city, setCity] = useState("")
     const [state, setState] = useState("")
     const [zipCode, setZipCode] = useState("")
+    const [selectedSpecialties, setSelectedSpecialties] = useState<string[]>([])
+    const [selectedPlanIds, setSelectedPlanIds] = useState<number[]>([])
 
     const navigate = useNavigate()
 
@@ -30,6 +32,11 @@ function SignUpPage() {
     }
 
     async function handleSignUp() {
+        // Without a specialty the dentist would not show up when patients search by one
+        if (role === "dentist" && selectedSpecialties.length === 0) {
+            setError("Pick at least one specialty")
+            return
+        }
         setSubmitting(true)
         try {
             const requestBody =
@@ -46,6 +53,8 @@ function SignUpPage() {
                           city,
                           state,
                           zipCode,
+                          specialties: selectedSpecialties,
+                          insurancePlanIds: selectedPlanIds,
                       }
 
             await signUp(role, requestBody)
@@ -67,18 +76,22 @@ function SignUpPage() {
                             role === "dentist" ? "role-toggle-thumb dentist" : "role-toggle-thumb"
                         }
                     ></div>
-                    <span
+                    <button
+                        type="button"
                         className={role === "patient" ? "toggle-option active" : "toggle-option"}
+                        aria-pressed={role === "patient"}
                         onClick={() => setRole("patient")}
                     >
                         Patient
-                    </span>
-                    <span
+                    </button>
+                    <button
+                        type="button"
                         className={role === "dentist" ? "toggle-option active" : "toggle-option"}
+                        aria-pressed={role === "dentist"}
                         onClick={() => setRole("dentist")}
                     >
                         Dentist
-                    </span>
+                    </button>
                 </div>
 
                 <form className="login-signUp-fields" onSubmit={handleSubmit}>
@@ -176,6 +189,42 @@ function SignUpPage() {
                                     value={zipCode}
                                     onChange={(e) => setZipCode(e.target.value)}
                                 />
+                            </div>
+                            <div className="field">
+                                <label>Specialties</label>
+                                <div className="check-grid">
+                                    {specialities.map((specialty) => (
+                                        <label key={specialty} className="check-option">
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedSpecialties.includes(specialty)}
+                                                onChange={() => setSelectedSpecialties(
+                                                    selectedSpecialties.includes(specialty)
+                                                        ? selectedSpecialties.filter((s) => s !== specialty)
+                                                        : [...selectedSpecialties, specialty])}
+                                            />
+                                            {specialty}
+                                        </label>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="field">
+                                <label>Insurance plans you accept</label>
+                                <div className="check-grid">
+                                    {insurancePlans.map((plan) => (
+                                        <label key={plan.id} className="check-option">
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedPlanIds.includes(plan.id)}
+                                                onChange={() => setSelectedPlanIds(
+                                                    selectedPlanIds.includes(plan.id)
+                                                        ? selectedPlanIds.filter((id) => id !== plan.id)
+                                                        : [...selectedPlanIds, plan.id])}
+                                            />
+                                            {plan.name}
+                                        </label>
+                                    ))}
+                                </div>
                             </div>
                         </>
                     )}

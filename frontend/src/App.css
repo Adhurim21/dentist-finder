@@ -2442,3 +2442,17 @@ textarea::placeholder {
     overflow-wrap: anywhere;
     text-wrap: pretty;
 }
+
+/* Sign-up: the text field styles must not stretch the checkboxes, and the card is narrow */
+.login-signUp-fields .check-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.login-signUp-fields .check-option input {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+    flex: none;
+    accent-color: var(--color-primary-light);
+}
+
+/* Schedule tab: open slots grouped by day */
+.open-day h3 { margin: 12px 0 8px; font-size: var(--text-base); }

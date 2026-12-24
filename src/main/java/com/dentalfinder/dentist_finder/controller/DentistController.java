@@ -104,6 +104,11 @@ public class DentistController {
         newDentist.setState(request.getState());
         newDentist.setZipCode(request.getZipCode());
         newDentist.setSpecialties(request.getSpecialties());
+        if (request.getInsurancePlanIds() != null) {
+            newDentist.setAcceptedInsurancePlans(request.getInsurancePlanIds().stream()
+                    .map(planId -> InsurancePlan.builder().id(planId).build())
+                    .toList());
+        }
 
         Dentist savedDentist = dentistService.registerDentist(newDentist);
         Map<String, Object> claims = new HashMap<>();

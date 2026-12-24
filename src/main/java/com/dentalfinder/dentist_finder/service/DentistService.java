@@ -53,8 +53,22 @@ public class DentistService {
 
         requireKnownState(newDentist.getState());
 
+        if (newDentist.getAcceptedInsurancePlans() != null) {
+            newDentist.setAcceptedInsurancePlans(loadPlans(newDentist.getAcceptedInsurancePlans()));
+        }
+
         newDentist.setPassword(passwordEncoder.encode(newDentist.getPassword()));
         return dentistRepository.save(newDentist);
+    }
+
+    // The request only carries ids; every one of them has to be a real plan
+    private List<InsurancePlan> loadPlans(List<InsurancePlan> chosen) {
+        List<Long> planIds = chosen.stream().map(InsurancePlan::getId).distinct().toList();
+        List<InsurancePlan> plans = insurancePlanRepository.findAllById(planIds);
+        if (plans.size() != planIds.size()) {
+            throw new IllegalArgumentException("Insurance Plan not found");
+        }
+        return new ArrayList<>(plans);
     }
 
     private void requireKnownState(String state) {
@@ -180,15 +194,7 @@ public class DentistService {
             dentist.setAbout(updatedInfo.getAbout().isBlank() ? null : updatedInfo.getAbout().strip());
         }
         if (updatedInfo.getAcceptedInsurancePlans() != null) {
-            List<Long> planIds = updatedInfo.getAcceptedInsurancePlans().stream()
-                    .map(InsurancePlan::getId)
-                    .distinct()
-                    .toList();
-            List<InsurancePlan> plans = insurancePlanRepository.findAllById(planIds);
-            if (plans.size() != planIds.size()) {
-                throw new IllegalArgumentException("Insurance Plan not found");
-            }
-            dentist.setAcceptedInsurancePlans(new ArrayList<>(plans));
+            dentist.setAcceptedInsurancePlans(loadPlans(updatedInfo.getAcceptedInsurancePlans()));
         }
         return dentistRepository.save(dentist);
     }

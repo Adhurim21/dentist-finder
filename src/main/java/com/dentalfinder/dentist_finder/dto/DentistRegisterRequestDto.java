@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -14,7 +13,6 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class DentistRegisterRequestDto {
 
     @NotBlank(message = "First name is required")
@@ -41,6 +39,7 @@ public class DentistRegisterRequestDto {
 
     @NotBlank(message = "Phone is required")
     @Size(max = 20, message = "Phone cannot exceed 20 characters")
+    @Pattern(regexp = PhoneNumbers.PATTERN, message = PhoneNumbers.MESSAGE)
     private String phone;
 
     @NotBlank(message = "Address is required")
@@ -60,4 +59,10 @@ public class DentistRegisterRequestDto {
     private String zipCode;
 
     private List<String> specialties;
+
+    private List<Long> insurancePlanIds;
+
+    public void setPhone(String phone) {
+        this.phone = PhoneNumbers.normalize(phone);
+    }
 }
