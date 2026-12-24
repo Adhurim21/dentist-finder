@@ -1,6 +1,6 @@
 import {type FormEvent, useEffect, useState} from "react";
 import {getDentist, getOpenSlots, updateDentist} from "../../api/dentistApi";
-import {insurancePlans, specialities} from "../../data/searchOptions";
+import {insurancePlans, specialities, states} from "../../data/searchOptions";
 import DentistProfileCard from "../DentistProfileCard";
 import type {Dentist} from "../DentistCard";
 
@@ -166,7 +166,12 @@ function DetailsTab({dentistId}: {dentistId: number}) {
                 </div>
                 <div className="field">
                     <label htmlFor="state">State</label>
-                    <input id="state" type="text" required value={state} onChange={(e) => setState(e.target.value)}/>
+                    <select id="state" required value={state} onChange={(e) => setState(e.target.value)}>
+                        <option value="">Choose a state</option>
+                        {states.map((item) => (
+                            <option key={item.code} value={item.code}>{item.name}</option>
+                        ))}
+                    </select>
                 </div>
                 <div className="field">
                     <label htmlFor="zipCode">Zip code</label>

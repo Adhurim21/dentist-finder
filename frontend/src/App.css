@@ -338,7 +338,8 @@
     color: var(--color-label);
 }
 
-.login-signUp-fields input {
+.login-signUp-fields input,
+.login-signUp-fields select {
     width: 100%;
     box-sizing: border-box;
     padding: 16px 18px;
@@ -352,7 +353,8 @@
         background-color 0.15s ease;
 }
 
-.login-signUp-fields input:focus {
+.login-signUp-fields input:focus,
+.login-signUp-fields select:focus {
     background-color: var(--color-surface);
 }
 

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react"
 import "../App.css"
 import { useLocation, useNavigate } from "react-router-dom"
 import { signUp } from "../api/authApi"
+import { states } from "../data/searchOptions"
 
 function SignUpPage() {
     const location = useLocation()
@@ -160,12 +161,12 @@ function SignUpPage() {
                             </div>
                             <div className="field">
                                 <label htmlFor="state">State</label>
-                                <input
-                                    id="state"
-                                    type="text"
-                                    value={state}
-                                    onChange={(e) => setState(e.target.value)}
-                                />
+                                <select id="state" value={state} onChange={(e) => setState(e.target.value)}>
+                                    <option value="">Choose a state</option>
+                                    {states.map((item) => (
+                                        <option key={item.code} value={item.code}>{item.name}</option>
+                                    ))}
+                                </select>
                             </div>
                             <div className="field">
                                 <label htmlFor="zipCode">Zip Code</label>
