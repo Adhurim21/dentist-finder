@@ -35,8 +35,9 @@ export async function getMyAppointments(patientId: number): Promise<Appointment[
 
 export async function cancelAppointment(slotId: number, patientId: number, reason: string): Promise<Appointment> {
     const params = new URLSearchParams({ reason })
-    const response = await authFetch(`/api/slots/${slotId}/cancel/${patientId}?${params}`, {
+    const response = await authFetch(`/api/slots/${slotId}/cancel/${patientId}`, {
         method: "POST",
+        body: params,
     })
     if (!response.ok) {
         throw new Error(await readError(response, "Could not cancel the appointment"))
@@ -56,8 +57,9 @@ export async function rescheduleAppointment(
         patientId: String(patientId),
         patientNote,
     })
-    const response = await authFetch(`/api/slots/${currentSlotId}/reschedule?${params}`, {
+    const response = await authFetch(`/api/slots/${currentSlotId}/reschedule`, {
         method: "POST",
+        body: params,
     })
     if (!response.ok) {
         throw new Error(await readError(response, "Could not reschedule the appointment"))
@@ -67,8 +69,9 @@ export async function rescheduleAppointment(
 
 export async function updateAppointmentNote(slotId: number, patientId: number, patientNote: string): Promise<Appointment> {
     const params = new URLSearchParams({ patientNote })
-    const response = await authFetch(`/api/slots/${slotId}/note/${patientId}?${params}`, {
+    const response = await authFetch(`/api/slots/${slotId}/note/${patientId}`, {
         method: "POST",
+        body: params,
     })
     if (!response.ok) {
         throw new Error(await readError(response, "Could not save the note"))
