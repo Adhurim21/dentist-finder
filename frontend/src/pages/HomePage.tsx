@@ -3,7 +3,6 @@ import { useEffect, useState } from "react"
 import { Link, Navigate, useNavigate } from "react-router-dom"
 import SearchBar, { type SearchValues } from "../components/SearchBar"
 import { getSoonestDentists, type SoonestDentist } from "../api/dentistApi"
-import { cities } from "../data/searchOptions"
 
 function HomePage() {
     const navigate = useNavigate()
@@ -13,7 +12,7 @@ function HomePage() {
     // The four dentists with the shortest wait: in the chosen city, or across all cities
     useEffect(() => {
         let cancelled = false
-        getSoonestDentists(city ? [city] : cities)
+        getSoonestDentists(city)
             .then((result) => {
                 if (!cancelled) setSoonest(result)
             })

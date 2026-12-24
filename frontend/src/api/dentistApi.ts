@@ -41,18 +41,26 @@ export type DentistSlot = {
     bookedInsurancePlan: string | null
 }
 
+// The server sends lists a page at a time; this collects every page
+async function allPages<T>(load: (page: number) => Promise<Response>, failure: string): Promise<T[]> {
+    const items: T[] = []
+    for (let page = 0; ; page++) {
+        const response = await load(page)
+        if (!response.ok) {
+            throw new Error(await readError(response, failure))
+        }
+        const data = await response.json()
+        items.push(...data.content)
+        if (data.last) return items
+    }
+}
+
 export async function searchDentists(city: string, speciality: string, insurancePlanId: string): Promise<Dentist[]> {
-    const params = new URLSearchParams()
-    params.set("city", city)
+    const params = new URLSearchParams({ city, size: "100", sort: "id" })
     if (speciality) params.set("speciality", speciality)
     if (insurancePlanId) params.set("insurancePlanId", insurancePlanId)
 
-    const response = await fetch(`/api/dentists/search?${params}`)
-    if (!response.ok) {
-        throw new Error("Search failed, please try again")
-    }
-    const data = await response.json()
-    return data.content
+    return allPages((page) => fetch(`/api/dentists/search?${params}&page=${page}`), "Search failed, please try again")
 }
 
 // The public profile: works without logging in, and has no email or phone
@@ -94,33 +102,21 @@ export async function getOpenSlots(dentistId: number): Promise<OpenDay[]> {
 
 export type SoonestDentist = { dentist: Dentist; nextOpening: string }   // nextOpening = start of the first open slot
 
-// The dentists in these cities whose first open appointment is the soonest
-export async function getSoonestDentists(cities: string[], limit = 4): Promise<SoonestDentist[]> {
-    const lists = await Promise.all(cities.map((city) => searchDentists(city, "", "")))
-    const withOpening = await Promise.all(
-        lists.flat().map(async (dentist) => {
-            try {
-                const days = await getOpenSlots(dentist.id)
-                return { dentist, nextOpening: days[0]?.slots[0]?.startTime ?? "" }
-            } catch {
-                return { dentist, nextOpening: "" }
-            }
-        }),
-    )
-    return withOpening
-        .filter((item) => item.nextOpening)                                   // drop dentists with no openings
-        .sort((a, b) => a.nextOpening.localeCompare(b.nextOpening))           // soonest first
-        .slice(0, limit)
+// The dentists whose first open appointment is the soonest: in one city, or everywhere if city is ""
+export async function getSoonestDentists(city: string): Promise<SoonestDentist[]> {
+    const params = new URLSearchParams({ city })
+    const response = await fetch(`/api/dentists/search/soonest?${params}`)
+    if (!response.ok) {
+        throw new Error("Could not load the shortest waits")
+    }
+    return response.json()
 }
 
 export async function bookSlot(slotId: number, patientId: number, note: string, specialty = "", insurancePlan = "") {
     const params = new URLSearchParams({ patientNote: note })
     if (specialty) params.set("specialty", specialty)
     if (insurancePlan) params.set("insurancePlan", insurancePlan)
-    const response = await authFetch(
-        `/api/slots/${slotId}/book/${patientId}?${params}`,
-        { method: "POST" },
-    )
+    const response = await authFetch(`/api/slots/${slotId}/book/${patientId}`, { method: "POST", body: params })
     if (!response.ok) {
         throw new Error((await response.text()) || "Booking failed, please try again")
     }
@@ -128,7 +124,7 @@ export async function bookSlot(slotId: number, patientId: number, note: string, 
 
 export async function cancelByDentist(slotId: number, dentistId: number, reason: string): Promise<void> {
     const params = new URLSearchParams({ reason })
-    const response = await authFetch(`/api/slots/${slotId}/dentist-cancel/${dentistId}?${params}`, { method: "POST" })
+    const response = await authFetch(`/api/slots/${slotId}/dentist-cancel/${dentistId}`, { method: "POST", body: params })
     if (!response.ok) {
         throw new Error((await response.text()) || "Could not cancel the appointment")
     }
@@ -219,7 +215,7 @@ export async function createSlot(dentistId: number, startTime: string, endTime: 
 
 export async function saveDentistNote(slotId: number, dentistId: number, dentistNote: string): Promise<DentistSlot> {
     const params = new URLSearchParams({ dentistNote })
-    const response = await authFetch(`/api/slots/${slotId}/note/${dentistId}?${params}`, { method: "PUT" })
+    const response = await authFetch(`/api/slots/${slotId}/note/${dentistId}`, { method: "PUT", body: params })
     if (!response.ok) {
         throw new Error(await readError(response, "Could not save the note"))
     }
@@ -227,11 +223,13 @@ export async function saveDentistNote(slotId: number, dentistId: number, dentist
 }
 
 export async function searchMyPatients(dentistId: number, searchTerm: string): Promise<Patient[]> {
-    const params = new URLSearchParams({ dentistId: String(dentistId), searchTerm })
-    const response = await authFetch(`/api/patients/search/name?${params}`)
+    const params = new URLSearchParams({ dentistId: String(dentistId), searchTerm, size: "100" })
+    return allPages((page) => authFetch(`/api/patients/search/name?${params}&page=${page}`), "Could not load your patients")
+}
+
+export async function deleteSlot(slotId: number, dentistId: number): Promise<void> {
+    const response = await authFetch(`/api/slots/${slotId}/${dentistId}`, { method: "DELETE" })
     if (!response.ok) {
-        throw new Error(await readError(response, "Could not load your patients"))
+        throw new Error(await readError(response, "Could not delete the slot"))
     }
-    const data = await response.json()
-    return data.content
 }

@@ -1,6 +1,8 @@
 package com.dentalfinder.dentist_finder.controller;
 
 import com.dentalfinder.dentist_finder.dto.AvailabilitySlotResponseDto;
+import com.dentalfinder.dentist_finder.dto.DentistSearchResultDto;
+import com.dentalfinder.dentist_finder.dto.SoonestOpeningDto;
 import com.dentalfinder.dentist_finder.dto.OpenDayDto;
 import com.dentalfinder.dentist_finder.dto.OpenSlotDto;
 import com.dentalfinder.dentist_finder.dto.SlotRangeRequestDto;
@@ -59,6 +61,21 @@ public class AvailabilitySlotController {
             days.add(new OpenDayDto(entry.getKey(), slots));
         }
         return days;
+    }
+
+    // Public: SecurityConfig permits GET /dentists/search/**
+    @GetMapping("/dentists/search/soonest")
+    public List<SoonestOpeningDto> findSoonestOpenings(@RequestParam(required = false) String city) {
+        return availabilitySlotService.findSoonestOpenings(city, 4).stream()
+                .map(slot -> new SoonestOpeningDto(
+                        modelMapper.map(slot.getDentist(), DentistSearchResultDto.class), slot.getStartTime()))
+                .toList();
+    }
+
+    @DeleteMapping("/slots/{slotId}/{dentistId}")
+    public void deleteOpenSlot(@PathVariable Long slotId, @PathVariable Long dentistId) {
+        AuthUtils.requireSelf("Dentist", dentistId);
+        availabilitySlotService.deleteOpenSlot(slotId, dentistId);
     }
 
     @PostMapping("/create/slot/{dentistId}")

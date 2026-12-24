@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -216,6 +217,35 @@ public class AvailabilitySlotService {
         slot.setCancelledByDentist(true);
         slot.setCancellationReason(reason.strip());
         return availabilitySlotRepository.save(slot);
+    }
+
+    // Only an open slot can be removed: anything that was booked is part of the history
+    public void deleteOpenSlot(Long slotId, Long dentistId) {
+        AvailabilitySlot slot = availabilitySlotRepository.findById(slotId)
+                .orElseThrow(() -> new IllegalArgumentException("Slot not found"));
+        if (!slot.getDentist().getId().equals(dentistId)) {
+            throw new IllegalArgumentException("This slot does not belong to this dentist");
+        }
+        if (slot.getStatus() != SlotStatus.OPEN) {
+            throw new IllegalArgumentException("Only open slots can be deleted");
+        }
+        availabilitySlotRepository.delete(slot);
+    }
+
+    // The first open slot of each dentist, soonest first; a blank city means every city
+    public List<AvailabilitySlot> findSoonestOpenings(String city, int limit) {
+        String wanted = city == null ? "" : city.trim();
+        // Yesterday as the cut-off covers every time zone; each slot is then checked against its own clinic's clock
+        return availabilitySlotRepository
+                .findByStatusAndStartTimeAfterOrderByStartTimeAsc(SlotStatus.OPEN, ClinicTime.latestNow().minusDays(1))
+                .stream()
+                .filter(slot -> wanted.isEmpty() || slot.getDentist().getCity().equalsIgnoreCase(wanted))
+                .filter(slot -> slot.getStartTime().isAfter(ClinicTime.now(slot.getDentist())))
+                .collect(Collectors.toMap(slot -> slot.getDentist().getId(), slot -> slot, (first, later) -> first, LinkedHashMap::new))
+                .values()
+                .stream()
+                .limit(limit)
+                .toList();
     }
 
     public AvailabilitySlot updatePatientNote(Long slotId, Long patientId, String patientNote) {

@@ -176,4 +176,21 @@ public class AvailabilitySlotServiceTest {
         assertEquals("Out of town", result.getCancellationReason());
         assertEquals("old note", result.getPatientNote());
     }
+
+    @Test
+    void deleteOpenSlot_removesTheDentistsOwnOpenSlot() {
+        slot.setStatus(SlotStatus.OPEN);
+
+        slotService.deleteOpenSlot(10L, 5L);
+
+        verify(slotRepository).delete(slot);
+    }
+
+    @Test
+    void deleteOpenSlot_bookedOrSomeoneElses_throws() {
+        assertThrows(IllegalArgumentException.class, () -> slotService.deleteOpenSlot(10L, 5L));
+        slot.setStatus(SlotStatus.OPEN);
+        assertThrows(IllegalArgumentException.class, () -> slotService.deleteOpenSlot(10L, 6L));
+        verify(slotRepository, never()).delete(any());
+    }
 }

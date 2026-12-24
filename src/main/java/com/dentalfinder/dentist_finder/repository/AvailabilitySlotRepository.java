@@ -25,6 +25,8 @@ public interface AvailabilitySlotRepository extends JpaRepository<AvailabilitySl
     List<AvailabilitySlot> findByDentistIdAndStatusNotAndStartTimeLessThanAndEndTimeGreaterThan(
             Long dentistId, SlotStatus status, LocalDateTime endTime, LocalDateTime startTime);
 
+    List<AvailabilitySlot> findByStatusAndStartTimeAfterOrderByStartTimeAsc(SlotStatus status, LocalDateTime time);
+
     List<AvailabilitySlot>findByStatusAndEndTimeBefore(SlotStatus status, LocalDateTime time);
 
 }
