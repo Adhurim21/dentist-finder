@@ -51,6 +51,7 @@ class DentistPlansTest {
         Dentist info = new Dentist();
         info.setFirstName("Emily");
         info.setLastName("Carter");
+        info.setState("MA");
         info.setAcceptedInsurancePlans(plans);
         return dentistService.updateDentist(1L, info);
     }
@@ -98,6 +99,7 @@ class DentistPlansTest {
         Dentist info = new Dentist();
         info.setFirstName("Emily");
         info.setLastName("Carter");
+        info.setState("MA");
         info.setAbout(about);
         return dentistService.updateDentist(1L, info);
     }
@@ -117,5 +119,14 @@ class DentistPlansTest {
     void about_leftOut_keepsTheCurrentText() {
         dentist.setAbout("Old text");
         assertEquals("Old text", updateAbout(null).getAbout());
+    }
+
+    @Test
+    void update_withAnUnknownState_isRejectedAndNothingIsSaved() {
+        Dentist info = new Dentist();
+        info.setState("New Yrok");
+
+        assertThrows(IllegalArgumentException.class, () -> dentistService.updateDentist(1L, info));
+        verify(dentistRepository, never()).save(any(Dentist.class));
     }
 }

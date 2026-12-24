@@ -51,8 +51,16 @@ public class DentistService {
             throw new IllegalArgumentException("Dentist already has an account with this email");
         }
 
+        requireKnownState(newDentist.getState());
+
         newDentist.setPassword(passwordEncoder.encode(newDentist.getPassword()));
         return dentistRepository.save(newDentist);
+    }
+
+    private void requireKnownState(String state) {
+        if (!ClinicTime.isKnownState(state)) {
+            throw new IllegalArgumentException("Choose a US state");
+        }
     }
 
     public Dentist login(String email, String password) {
@@ -159,6 +167,7 @@ public class DentistService {
     public Dentist updateDentist(Long id, Dentist updatedInfo) {
         Dentist dentist = dentistRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("No Dentist Found"));
+        requireKnownState(updatedInfo.getState());
         dentist.setFirstName(updatedInfo.getFirstName());
         dentist.setLastName(updatedInfo.getLastName());
         dentist.setPhone(updatedInfo.getPhone());

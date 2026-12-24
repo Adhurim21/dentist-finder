@@ -79,10 +79,17 @@ public final class ClinicTime {
         ZONES.put(name.toUpperCase(Locale.ROOT), ZoneId.of(zone));
     }
 
+    private static String key(String state) {
+        return state == null ? "" : state.strip().toUpperCase(Locale.ROOT);
+    }
+
+    public static boolean isKnownState(String state) {
+        return ZONES.containsKey(key(state));
+    }
+
     // Accepts "NY" or "New York"; an unknown state falls back to the server's zone
     public static ZoneId zoneOf(Dentist dentist) {
-        String state = dentist.getState() == null ? "" : dentist.getState().strip().toUpperCase(Locale.ROOT);
-        return ZONES.getOrDefault(state, ZoneId.systemDefault());
+        return ZONES.getOrDefault(key(dentist.getState()), ZoneId.systemDefault());
     }
 
     public static LocalDateTime now(Dentist dentist) {
