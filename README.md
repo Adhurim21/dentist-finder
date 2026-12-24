@@ -10,39 +10,33 @@ without having to call or text the office.
 
 ![Home page](docs/screenshots/home.png)
 
-## For patients
+## Highlights
 
-### Search by city, insurance and specialty
-Every result shows the open days up front. Filter by date or "available today", and sort by soonest.
+- 🔎 Search by city, insurance and specialty, with open days shown on every result
+- 📅 Book, reschedule or cancel online, no phone call needed
+- 📝 The dentist sees why you're coming and which insurance you'll use
+- 💬 Cancellations come with a reason, from either side
+- 🕒 Appointment times follow the clinic's time zone
+- 🔐 Short-lived sign-in tokens and lockout after repeated failed logins
+
+## A quick look
+
+**Search by city, insurance and specialty**, with open days on every result.
 
 ![Search results with filters](docs/screenshots/search.png)
 
-### Pick a time and add a note
-![Picking a time](docs/screenshots/pick-time.png)
-
-### Your search carries into the booking
-The specialty and insurance you searched for are filled in for you, and the dentist sees them.
+**Your search carries into the booking**, so the dentist knows why you're coming and which insurance you'll use.
 
 ![Reviewing a booking](docs/screenshots/review-booking.png)
 
-### Dentist profiles
-![Dentist profile and booking](docs/screenshots/profile.png)
+**Dentists cancel with a reason** the patient can see.
 
-### Manage your appointments
-Reschedule, edit your note or cancel online.
-
-![Patient appointments](docs/screenshots/appointments.png)
-
-## For dentists
-
-### Dashboard
-![Dentist dashboard](docs/screenshots/dashboard.png)
-
-### Cancel with a reason the patient can see
 ![Cancelling with a reason](docs/screenshots/cancel-reason.png)
 
-### Add slots in bulk and remove the ones you don't want
-![Schedule with open slots](docs/screenshots/schedule.png)
+## Also included
+
+- Patients can reschedule, edit their note and view their history.
+- Dentists get a dashboard, add open slots in bulk and edit their public profile.
 
 ## Run it
 
