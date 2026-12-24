@@ -15,22 +15,19 @@ function AppLayout() {
                     DentFind
                 </Link>
                 <nav className="app-nav">
-                    {token?(
-                        <AccountMenu/>
-                    ):(
+                    {role !== "dentist" && (
                         <>
-                            <Link to="/how-it-works" className="homepage-header">
-                                How It Works
-                            </Link>
-                            <Link to="/list-your-practice" className="homepage-header">
-                                List Your Practice
-                            </Link>
-                            <Link to="/login" className="btn btn-secondary">
-                                Log In
-                            </Link>
-                            <Link to="/signup" className="btn btn-primary">
-                                Sign Up
-                            </Link>
+                            <Link to="/how-it-works" className="homepage-header">How It Works</Link>
+                            <Link to="/list-your-practice" className="homepage-header">List Your Practice</Link>
+                        </>
+                    )}
+
+                    {token ? (
+                        <AccountMenu/>
+                    ) : (
+                        <>
+                            <Link to="/login" className="btn btn-secondary">Log In</Link>
+                            <Link to="/signup" className="btn btn-primary">Sign Up</Link>
                         </>
                     )}
                 </nav>
