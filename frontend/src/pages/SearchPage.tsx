@@ -17,16 +17,18 @@ const defaultFilters: Filters = { date: "", onlyToday: false, onlyOpen: false, s
 
 const openCount = (days: OpenDay[]) => days.reduce((total, day) => total + day.slots.length, 0)
 
+// Today's date where the clinic is, as "2026-12-23"
+const clinicToday = (timeZone?: string) => new Date().toLocaleDateString("en-CA", { timeZone })
+
 // One place for every filter rule and the sort order
 function applyFilters(dentists: Dentist[], openDays: Record<number, OpenDay[]>, filters: Filters) {
-    const today = new Date().toLocaleDateString("en-CA")
     const daysOf = (dentist: Dentist) => openDays[dentist.id] ?? []
 
     return dentists
         .filter((dentist) => {
             const days = daysOf(dentist)
             if (filters.onlyOpen && days.length === 0) return false
-            if (filters.onlyToday && !days.some((day) => day.day === today)) return false
+            if (filters.onlyToday && !days.some((day) => day.day === clinicToday(dentist.timeZone))) return false
             if (filters.date && !days.some((day) => day.day === filters.date)) return false
             return true
         })
@@ -87,7 +89,7 @@ function SearchPage() {
 
     // The cards show only the day that was asked for, if any
     function daysFor(dentist: Dentist) {
-        const today = new Date().toLocaleDateString("en-CA")
+        const today = clinicToday(dentist.timeZone)
         return (openDays[dentist.id] ?? []).filter(
             (day) => (!filters.date || day.day === filters.date) && (!filters.onlyToday || day.day === today),
         )
@@ -143,7 +145,7 @@ function SearchPage() {
                             aria-label="Date"
                             type="date"
                             className="filter-date"
-                            min={new Date().toLocaleDateString("en-CA")}
+                            min={dentists.map((dentist) => clinicToday(dentist.timeZone)).sort()[0]}
                             value={filters.date}
                             onChange={(e) => setFilters({ ...filters, date: e.target.value })}
                         />

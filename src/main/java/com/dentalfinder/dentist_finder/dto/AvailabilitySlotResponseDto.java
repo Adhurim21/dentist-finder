@@ -26,4 +26,5 @@ public class AvailabilitySlotResponseDto {
     private String bookedInsurancePlan;
     private Boolean cancelledByDentist;
     private String cancellationReason;
+    private Boolean rescheduled;
 }

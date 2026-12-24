@@ -45,6 +45,9 @@ public class AvailabilitySlot {
     private Boolean cancelledByDentist;
     private String cancellationReason;
 
+    // True on the old time of an appointment the patient moved
+    private Boolean rescheduled;
+
     @Enumerated(EnumType.STRING)
     private SlotStatus status;
 

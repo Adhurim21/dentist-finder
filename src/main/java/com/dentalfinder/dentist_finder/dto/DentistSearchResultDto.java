@@ -22,5 +22,6 @@ public class DentistSearchResultDto {
     private String city;
     private String state;
     private String zipCode;
+    private String timeZone;
     private List<String> specialties;
 }

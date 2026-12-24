@@ -79,10 +79,10 @@ function AppointmentsTab({dentistId}: {dentistId: number}) {
                     <div className="dentist-info">
                         <p>{statusLabel[slot.status]}: {new Date(slot.startTime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p>
                         <div className="dentist-header">
-                            <h2>{slot.patient?.firstName} {slot.patient?.lastName}</h2>
+                            <h2>{slot.patient ? `${slot.patient.firstName} ${slot.patient.lastName}` : "Deleted patient"}</h2>
                         </div>
                         {slot.cancelledByDentist && <p>Cancelled by the dentist</p>}
-                        {slot.cancelledByDentist === false && <p>Cancelled by the patient</p>}
+                        {slot.cancelledByDentist === false && <p>{slot.rescheduled ? "Moved to another time by the patient" : "Cancelled by the patient"}</p>}
                         {slot.cancellationReason && <p>Reason: "{slot.cancellationReason}"</p>}
                         {slot.patient && <p className="dentist-location"><PhoneNumber phone={slot.patient.phone} /></p>}
                         {slot.patient?.insurancePlanName && <p>{slot.patient.insurancePlanName}</p>}

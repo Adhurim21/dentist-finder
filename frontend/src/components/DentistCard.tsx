@@ -11,6 +11,7 @@ export type Dentist = {
     city: string
     state: string
     zipCode: string
+    timeZone?: string
     specialties: string[]
     clinicName:string
     address:string

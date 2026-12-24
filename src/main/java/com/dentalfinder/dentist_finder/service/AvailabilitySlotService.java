@@ -279,6 +279,7 @@ public class AvailabilitySlotService {
     @Transactional
     public AvailabilitySlot rescheduleAppointment(Long currentSlotId, Long newSlotId, Long patientId, String patientNote) {
         AvailabilitySlot old = cancelAppointment(currentSlotId, patientId, null);
+        old.setRescheduled(true);
         return bookAppointment(newSlotId, patientId, patientNote,
                 old.getBookedSpecialty(), old.getBookedInsurancePlan());
     }

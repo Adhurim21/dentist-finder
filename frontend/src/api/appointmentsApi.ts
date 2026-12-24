@@ -22,6 +22,7 @@ export type Appointment = {
     dentistNote: string | null
     cancelledByDentist: boolean | null
     cancellationReason: string | null
+    rescheduled: boolean | null
 }
 
 export async function getMyAppointments(patientId: number): Promise<Appointment[]> {

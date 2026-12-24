@@ -35,7 +35,7 @@ function DashboardTab({dentistId}: {dentistId: number}) {
         .sort((a, b) => a.startTime.localeCompare(b.startTime))
 
     const cancelled = slots
-        .filter((slot) => slot.status === "CANCELLED")
+        .filter((slot) => slot.status === "CANCELLED" && !slot.rescheduled)
         .sort((a, b) => b.startTime.localeCompare(a.startTime))
 
     const stats = [
@@ -100,7 +100,7 @@ function DashboardTab({dentistId}: {dentistId: number}) {
                             <li key={slot.id} className="consultation">
                                 <p className="consultation-date">{formatDateTime(slot.startTime)}</p>
                                 <p className="consultation-patient">
-                                    {slot.patient?.firstName} {slot.patient?.lastName}
+                                    {slot.patient ? `${slot.patient.firstName} ${slot.patient.lastName}` : "Deleted patient"}
                                 </p>
                             </li>
                         ))}

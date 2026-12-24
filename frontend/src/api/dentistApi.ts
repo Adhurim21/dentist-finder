@@ -36,6 +36,7 @@ export type DentistSlot = {
     dentistNote: string | null
     cancelledByDentist: boolean | null
     cancellationReason: string | null
+    rescheduled: boolean | null
     bookedSpecialty: string | null
     bookedInsurancePlan: string | null
 }

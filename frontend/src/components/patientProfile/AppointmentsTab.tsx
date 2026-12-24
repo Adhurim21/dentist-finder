@@ -86,6 +86,7 @@ function AppointmentsTab({patientId}: {patientId: number}) {
                         <p className="dentist-location"><PhoneNumber phone={appointment.dentist.phone} /></p>
                         <p>{statusLabel[appointment.status]}: {new Date(appointment.startTime).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p>
                         {appointment.cancelledByDentist && <p>Cancelled by the dentist</p>}
+                        {appointment.rescheduled && <p>You moved this to another time</p>}
                         {appointment.cancellationReason && <p>Reason: "{appointment.cancellationReason}"</p>}
 
                         {appointment.status === "BOOKED" && (
