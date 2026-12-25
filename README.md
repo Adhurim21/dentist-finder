@@ -3,8 +3,7 @@
 A demo web app for finding a dentist who takes your insurance and booking a visit
 without having to call or text the office.
 
-> **This is a demo.** All dentists, clinics, patients, phone numbers and insurance plans are fictional,
-> and no real appointments are made. Dentist photos are AI-generated. Any resemblance to real people or businesses is a coincidence.
+> **This is a demo.**  All dentists, clinics, patients, phone numbers and insurance plans are fictional, and no real appointments are made. Any resemblance to real people or businesses is a coincidence.
 
 **Built with:** Spring Boot (Java 17), PostgreSQL, React (Vite, TypeScript), Docker
 
