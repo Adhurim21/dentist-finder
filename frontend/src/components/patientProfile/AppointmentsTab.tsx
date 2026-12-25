@@ -3,6 +3,7 @@ import {Link, useNavigate} from "react-router-dom";
 import {type Appointment, type AppointmentStatus, getMyAppointments, updateAppointmentNote} from "../../api/appointmentsApi";
 import EditAppointmentPanel from "./EditAppointmentPanel";
 import PhoneNumber from "../PhoneNumber";
+import DentistPhoto from "../DentistPhoto"
 
 function AppointmentsTab({patientId}: {patientId: number}) {
     const [appointments, setAppointments] = useState<Appointment[]>([])
@@ -71,10 +72,7 @@ function AppointmentsTab({patientId}: {patientId: number}) {
                 <article key={appointment.id} className="dentist-card">
                     <div className="dentist-info">
                         <div className="dentist-header">
-                            <div className="dentist-image-box">
-                                {appointment.dentist.firstName[0]}
-                                {appointment.dentist.lastName[0]}
-                            </div>
+                            <DentistPhoto dentist={appointment.dentist} />
                             <h2>
                                 <Link to={`/dentist/${appointment.dentist.id}`} className="dentist-name-link">
                                     Dr. {appointment.dentist.firstName} {appointment.dentist.lastName}

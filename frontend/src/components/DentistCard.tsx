@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 
 import DayTimesPanel from "./DayTimesPanel"
+import DentistPhoto from "./DentistPhoto"
 
 export type Dentist = {
     id: number
@@ -79,10 +80,7 @@ function DentistCard({
         >
             <div className="dentist-info">
                 <div className="dentist-header">
-                    <div className="dentist-image-box">
-                        {dentist.firstName[0]}
-                        {dentist.lastName[0]}
-                    </div>
+                    <DentistPhoto dentist={dentist} />
                     <h2>
                         <Link to={`/dentist/${dentist.id}`} className="dentist-name-link">
                             Dr. {dentist.firstName} {dentist.lastName}

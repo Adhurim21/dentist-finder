@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { Link, Navigate, useNavigate } from "react-router-dom"
 import SearchBar, { type SearchValues } from "../components/SearchBar"
 import { getSoonestDentists, type SoonestDentist } from "../api/dentistApi"
+import DentistPhoto from "../components/DentistPhoto"
 
 function HomePage() {
     const navigate = useNavigate()
@@ -53,10 +54,7 @@ function HomePage() {
                     <div className="top-dentist-list">
                         {soonest.map(({ dentist, nextOpening }) => (
                             <article key={dentist.id} className="top-dentist-card">
-                                <div className="dentist-image-box">
-                                    {dentist.firstName[0]}
-                                    {dentist.lastName[0]}
-                                </div>
+                                <DentistPhoto dentist={dentist} />
                                 <h3>
                                     <Link to={`/dentist/${dentist.id}`} className="dentist-name-link">
                                         Dr. {dentist.firstName} {dentist.lastName}

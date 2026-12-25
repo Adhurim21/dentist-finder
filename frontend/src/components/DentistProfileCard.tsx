@@ -1,5 +1,6 @@
 import { useState } from "react"
 import type { Dentist } from "./DentistCard"
+import DentistPhoto from "./DentistPhoto"
 
 type TabName = "Highlights" | "About" | "Insurance" | "Location"
 
@@ -14,10 +15,7 @@ function DentistProfileCard({ dentist, openDayCount }: { dentist: Dentist; openD
     return (
             <div className="dentist-profile-left profile-card">
                 <div className="profile-header">
-                    <div className="dentist-image-box profile-avatar">
-                        {dentist.firstName[0]}
-                        {dentist.lastName[0]}
-                    </div>
+                    <DentistPhoto dentist={dentist} className="profile-avatar" />
                     <div>
                         <h1 className="profile-name">
                             Dr. {dentist.firstName} {dentist.lastName}

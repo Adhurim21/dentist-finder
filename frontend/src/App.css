@@ -598,6 +598,13 @@ a.login-signup-subtitle {
     font-weight: 700;
 }
 
+.dentist-image-box img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}
+
 .dentist-info {
     text-align: left;
     flex: 0 2 auto;
