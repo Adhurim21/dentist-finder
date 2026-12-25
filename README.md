@@ -4,13 +4,17 @@ A demo web app for finding a dentist who takes your insurance and booking a visi
 without having to call or text the office.
 
 > **This is a demo.** All dentists, clinics, patients, phone numbers and insurance plans are fictional,
-> and no real appointments are made. Any resemblance to real people or businesses is a coincidence.
+> and no real appointments are made. Dentist photos are AI-generated. Any resemblance to real people or businesses is a coincidence.
 
 **Built with:** Spring Boot (Java 17), PostgreSQL, React (Vite, TypeScript), Docker
 
-[![Home page](docs/screenshots/home.png)](docs/tour/2.md)
+[![Home page](docs/screenshots/home.png)](docs/tour/1.md)
 
-**[Take the screenshot tour →](docs/tour/2.md)** (or click the picture)
+**[Take the screenshot tour →](docs/tour/1.md)** (12 steps, from searching to a cancelled visit)
+
+- **As a patient:** [Start with what matters](docs/tour/1.md) → [Compare who has time](docs/tour/2.md) → [Get to know the dentist](docs/tour/3.md) → [Pick a time](docs/tour/4.md) → [Check before you confirm](docs/tour/5.md) → [Manage your visits](docs/tour/6.md)
+- **As a dentist:** [Set up your practice](docs/tour/7.md) → [Open up time](docs/tour/8.md) → [See the day at a glance](docs/tour/9.md) → [Know your patients](docs/tour/10.md) → [Plans change](docs/tour/11.md)
+- **Back to the patient:** [The patient is not left guessing](docs/tour/12.md)
 
 ## Highlights
 
